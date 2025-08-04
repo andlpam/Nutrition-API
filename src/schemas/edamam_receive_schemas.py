@@ -1,7 +1,7 @@
 
 from pydantic import BaseModel, Field, ConfigDict, HttpUrl
-from typing import Annotated, List, Optional, Dict, Any
-from enums import MealType, ImageSizes, ResponseStatusEdamam
+from typing import Annotated, List, Optional, Dict
+from enums import MealType, ResponseStatusEdamam
 
 
 class ReceiveBaseModel(BaseModel):

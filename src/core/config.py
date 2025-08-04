@@ -9,14 +9,27 @@ class Settings(BaseSettings):
     POSTGRES_DB : str
     POSTGRES_SERVER : str
     DATABASE_URL : str = ""
+    
     CONNECTION_DEFS : str
+    CITTATION_NEEDED : str
+    
+    FAT_SECRET_CLIENT_KEY : str
+    FAT_SECRET_CLIENT_ID_KEY : str
+    FAT_SECRET_API_URL: str
+    
+    EDAMAM_API_KEY : str
+    EDAMAM_API_ID : str
+    EDAMAM_API_URL: str 
     
     JWT_SECRET_KEY: str
-    JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 24 * 7 * 60 #1 week
+    JWT_ALGORITHM: str 
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 24 * 7 * 60
     
+      
+    USDA_API_URL : str 
     USDA_API_KEY: str
-    OPEN_FOOD_FACTS_API_URL: str = "https://world.openfoodfacts.org/api/v2"
+    
+    OPEN_FOOD_FACTS_API_URL: str
     
     class Config:
         env_file=".env"

@@ -11,10 +11,6 @@ class MealPlanBase(BaseModel):
     logged_carbs_g : Optional[float]
     logged_fat_g : Optional[float]
     
-    daily_plan : Optional["DailyPlan"]
-    meal : Optional["Meal"]
-    food : Optional["Food"]
-
 class MealPlanCreate(BaseModel):
     
     

@@ -1,15 +1,12 @@
-
 from pydantic import BaseModel, Field, ConfigDict, HttpUrl
 from typing import Annotated, List, Optional, Dict
 from enums import MealType, ResponseStatusEdamam
 
 
 class ReceiveBaseModel(BaseModel):
-    model_config = ConfigDict(
-        strict=True,
-        populate_by_name=True,
-        extra="ignore"
-    )
+    model_config = ConfigDict(strict=True,
+                              populate_by_name=True,
+                              extra="ignore")
 
 
 class Link(ReceiveBaseModel):
@@ -71,14 +68,17 @@ class Recipe(ReceiveBaseModel):
     ingredient_lines: Annotated[List[str], Field(alias="ingredientLines")]
     ingredients: List[Ingredient]
     calories: float
-    total_co2_emissions: Annotated[Optional[float], Field(None, alias="totalCO2Emissions")]
-    co2_emissions_class: Annotated[Optional[str], Field(None, alias="co2EmissionsClass")]
+    total_co2_emissions: Annotated[Optional[float],
+                                   Field(None, alias="totalCO2Emissions")]
+    co2_emissions_class: Annotated[Optional[str],
+                                   Field(None, alias="co2EmissionsClass")]
     total_weight: Annotated[float, Field(alias="totalWeight")]
     total_time: Annotated[Optional[float], Field(None, alias="totalTime")]
     cuisine_type: Annotated[List[str], Field(alias="cuisineType")]
     meal_type: Annotated[List[MealType], Field(alias="mealType")]
     dish_type: Annotated[List[str], Field(alias="dishType")]
-    total_nutrients: Annotated[Dict[str, NutrientInfo], Field(alias="totalNutrients")]
+    total_nutrients: Annotated[Dict[str, NutrientInfo],
+                               Field(alias="totalNutrients")]
     total_daily: Annotated[Dict[str, NutrientInfo], Field(alias="totalDaily")]
     digest: List[Digest]
 

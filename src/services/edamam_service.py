@@ -58,60 +58,61 @@ class EdamamService:
         except httpx.HTTPStatusError as http_error:
             status_code = http_error.response.status_code
             
-            if status_code == 400:
-                # Bad Request - Invalid parameters or request format
-                try:
-                    error_detail = http_error.response.json()
-                except:
-                    error_detail = http_error.response.text
+            match status_code:
+                case 400:
+                    # Bad Request - Invalid parameters or request format
+                    try:
+                        error_detail = http_error.response.json()
+                    except:
+                        error_detail = http_error.response.text
+                        
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"Invalid request parameters sent to Edamam API: {error_detail}"
+                    )
                     
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"Invalid request parameters sent to Edamam API: {error_detail}"
-                )
+                case 401:
+                    # Unauthorized - Invalid API credentials
+                    raise HTTPException(
+                        status_code=status.HTTP_401_UNAUTHORIZED,
+                        detail="Invalid Edamam API credentials. Please check your API key and app ID."
+                    )
+                    
+                case 403:
+                    # Forbidden - API access denied
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="Access denied to Edamam API. Check your subscription plan and permissions."
+                    )
                 
-            elif status_code == 401:
-                # Unauthorized - Invalid API credentials
-                raise HTTPException(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Invalid Edamam API credentials. Please check your API key and app ID."
-                )
-                
-            elif status_code == 403:
-                # Forbidden - API access denied
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Access denied to Edamam API. Check your subscription plan and permissions."
-                )
-                
-            elif status_code == 429:
-                # Too Many Requests - Rate limit exceeded
-                raise HTTPException(
-                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                    detail="Edamam API rate limit exceeded. Please try again later."
-                )
-                
-            elif status_code == 500:
-                # Internal Server Error
-                raise HTTPException(
-                    status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail="Edamam API is experiencing internal issues. Please try again later."
-                )
-                
-            elif status_code == 503:
-                # Service Unavailable
-                raise HTTPException(
-                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                    detail="Edamam API is temporarily unavailable. Please try again later."
-                )
-                
-            else:
-                # Other HTTP errors
-                raise HTTPException(
-                    status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail=f"Edamam API returned error {status_code}: {http_error.response.text}"
-                )
-                
+                case 429:
+                    # Too Many Requests - Rate limit exceeded
+                    raise HTTPException(
+                        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                        detail="Edamam API rate limit exceeded. Please try again later."
+                    )
+                    
+                case 500:
+                    # Internal Server Error
+                    raise HTTPException(
+                        status_code=status.HTTP_502_BAD_GATEWAY,
+                        detail="Edamam API is experiencing internal issues. Please try again later."
+                    )
+                    
+                case 503:
+                    # Service Unavailable
+                    raise HTTPException(
+                        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                        detail="Edamam API is temporarily unavailable. Please try again later."
+                    )
+                    
+                case _:
+                    # Other HTTP errors
+                    raise HTTPException(
+                        status_code=status.HTTP_502_BAD_GATEWAY,
+                        detail=f"Edamam API returned error {status_code}: {http_error.response.text}"
+                    )
+                    
         except httpx.RequestError as request_error:
             # Network errors, timeouts, connection issues
             raise HTTPException(

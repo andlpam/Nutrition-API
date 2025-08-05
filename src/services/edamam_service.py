@@ -63,13 +63,12 @@ class EdamamService:
                 try:
                     error_detail = http_error.response.json()
                 except:
-                    
                     error_detail = http_error.response.text
                     
-                    raise HTTPException(
-                        status_code=status.HTTP_400_BAD_REQUEST,
-                        detail=f"Invalid request parameters sent to Edamam API: {error_detail}"
-                    )
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Invalid request parameters sent to Edamam API: {error_detail}"
+                )
                 
             elif status_code == 401:
                 # Unauthorized - Invalid API credentials

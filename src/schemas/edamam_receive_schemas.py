@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, ConfigDict, HttpUrl
 from typing import Annotated, List, Optional, Dict
-from enums import MealType, ResponseStatusEdamam
+from src.schemas.enums import MealType, ResponseStatusEdamam
 
 
 class ReceiveBaseModel(BaseModel):

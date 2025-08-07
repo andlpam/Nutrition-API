@@ -3,3 +3,49 @@ modules = ["web", "python-3.12"]
 [nix]
 channel = "stable-25_05"
 packages = ["cargo", "libiconv", "libxcrypt", "rustc"]
+
+[workflows]
+runButton = "Start Server"
+
+[[workflows.workflow]]
+name = "Test APIs"
+author = 37432905
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python test_apis.py"
+
+[[workflows.workflow]]
+name = "Full API Test Suite"
+author = 37432905
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "echo \"🧪 Running Unit Tests...\""
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python -m pytest tests/unit/ -v"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "echo \"\""
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "echo \"🌐 Running API Integration Tests...\""
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python test_apis.py"
+
+[[workflows.workflow]]
+name = "Start Server"
+author = 37432905
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "uvicorn src.main:app --host 0.0.0.0 --port 5000 --reload"

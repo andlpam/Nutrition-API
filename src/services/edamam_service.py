@@ -194,14 +194,14 @@ class EdamamService:
                     )
                 case 500:
                     raise HTTPException(
-                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR_BAD_GATEWAY,
+                        status_code=status.HTTP_502_BAD_GATEWAY,
                         detail="Edamam validation API is experiencing internal issues."
                     )
 
                 case 503:
                     raise HTTPException(
                         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                        detail="Edamam API is temporarily unvailable. Please try again later."
+                        detail="Edamam API is temporarily unavailable. Please try again later."
                     )
                 
                 case _:

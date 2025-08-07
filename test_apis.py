@@ -6,8 +6,8 @@ Test script for Edamam and FatSecret APIs
 import asyncio
 import json
 from src.services.edamam_service import EdamamService
-from src.services.fat_secret_service import FatSecretService
-from src.schemas.edamam_request_schemas import MealPlanRequest, Plan, Accept, Fit, Exclude
+from .src.services.fat_secret_service import FatSecretService
+from .src.schemas.edamam_request_schemas import MealPlanRequest, Plan, Accept, Fit, Exclude
 from src.core.config import get_settings
 
 async def test_edamam_api():

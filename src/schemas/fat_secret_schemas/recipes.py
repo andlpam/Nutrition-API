@@ -1,7 +1,12 @@
 from typing import List, Optional, Any
 from pydantic import BaseModel, model_validator, Field, ConfigDict, field_validator
-from .base import BaseRecipe, PaginatedResponse, RecipeSummary, BaseModelConfig
+from .base import BaseRecipe, PaginatedResponse, BaseModelConfig
 
+
+# Recipe summary model
+class RecipeSummary(BaseRecipe):
+    recipe_image: Optional[str] = None
+    recipe_description: Optional[str] = None
 
 # Models for the 'directions' nested list
 class Direction(BaseModelConfig):
@@ -27,7 +32,7 @@ class Ingredient(BaseModelConfig):
     def coerce_ids_to_int(cls, v: Any) -> int:
         return int(v)
 
-class IngredientListWrapper(BaseModel):
+class IngredientListWrapper(BaseModelConfig):
     ingredient: List[Ingredient]
 
 # Wrapper for the 'serving_sizes' list
@@ -44,15 +49,13 @@ class RecipeDetailed(RecipeSummary):
     
 
 # The final top-level response model
-class RecipeGetResponse(BaseModel):
+class RecipeGetResponse(BaseModelConfig):
     recipe: RecipeDetailed
 
 
-class RecipeSummary(BaseRecipe):
-    recipe_image: Optional[str]
-    recipe_description: Optional[str]
 
-class RecipeListWrapper(BaseModel):
+
+class RecipeListWrapper(BaseModelConfig):
     recipe: List
 
 class RecipesSearchResponse(PaginatedResponse):

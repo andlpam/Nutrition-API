@@ -1,6 +1,5 @@
 from pydantic import BaseModel, field_validator, Field, ConfigDict
 from typing import TypeVar, Generic, List, Any, Optional
-from pydantic.generics import GenericModel
 
 
 class BaseModelConfig(BaseModel):
@@ -71,7 +70,7 @@ class Serving(BaseModelConfig):
 
 T = TypeVar('T')
 
-class PaginatedResponse(GenericModel, Generic[T]):
+class PaginatedResponse(BaseModelConfig, Generic[T]):
     page_number: int
     max_results: int
     total_results: int

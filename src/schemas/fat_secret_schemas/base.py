@@ -1,17 +1,24 @@
-from pydantic import BaseModel, field_validator, Field
+from pydantic import BaseModel, field_validator, Field, ConfigDict
 from typing import TypeVar, Generic, List, Any, Optional
 from pydantic.generics import GenericModel
 
 
-class BaseFood(BaseModel):
+class BaseModelConfig(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+        extra="ignore",
+        strict=False
+    )
+
+class BaseFood(BaseModelConfig):
     food_id: int
     food_name: str
 
-class BaseRecipe(BaseModel):
+class BaseRecipe(BaseModelConfig):
     recipe_id: int
     recipe_name: str
 
-class Serving(BaseModel):
+class Serving(BaseModelConfig):
     # Core serving identifiers
     serving_id: int
     serving_description: str

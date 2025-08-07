@@ -1,14 +1,14 @@
 from typing import List, Optional
 from pydantic import BaseModel, model_validator, Any
-from src.schemas.fat_secret_schemas.base import BaseFood, PaginatedResponse
+from .base import BaseFood, PaginatedResponse, BaseModelConfig
 # from.base import BaseFood # Assuming base models are in base.py
 
-class FoodSummary(BaseFood):
+class FoodSummary(BaseModelConfig):
     food_type: str
     brand_name: Optional[str]
     food_url: str
 
-class FoodListWrapper(BaseModel):
+class FoodListWrapper(BaseModelConfig):
     food: List
 
 class FoodsSearchResponse(PaginatedResponse):
@@ -33,11 +33,11 @@ class FoodsSearchResponse(PaginatedResponse):
                 return restructured_data
         return data
     
-class ServingListWrapper(BaseModel):
+class ServingListWrapper(BaseModelConfig):
     serving: List
 
 class FoodDetailed(FoodSummary):
     servings: ServingListWrapper
 
-class FoodGetResponse(BaseModel):
+class FoodGetResponse(BaseModelConfig):
     food: FoodDetailed

@@ -1,11 +1,10 @@
 from typing import List, Optional, Any
 from pydantic import BaseModel, model_validator, Field, ConfigDict, field_validator
-from src.schemas.fat_secret_schemas.base import BaseRecipe, PaginatedResponse
-from src.schemas.fat_secret_schemas.base import Serving, RecipeSummary
+from .base import BaseRecipe, PaginatedResponse, RecipeSummary, BaseModelConfig
 
 
 # Models for the 'directions' nested list
-class Direction(BaseModel):
+class Direction(BaseModelConfig):
     direction_number: int
     direction_description: str
 
@@ -14,11 +13,11 @@ class Direction(BaseModel):
     def coerce_str_to_int(cls, v: Any) -> int:
         return int(v)
 
-class DirectionListWrapper(BaseModel):
+class DirectionListWrapper(BaseModelConfig):
     direction: List
 
 # Model for the 'ingredients' nested list
-class Ingredient(BaseModel):
+class Ingredient(BaseModelConfig):
     food_id: int  # The critical link to the Food entity
     serving_id: int # The link to a specific serving of that food
     ingredient_description: str
@@ -32,29 +31,22 @@ class IngredientListWrapper(BaseModel):
     ingredient: List[Ingredient]
 
 # Wrapper for the 'serving_sizes' list
-class RecipeServingSizesWrapper(BaseModel):
+class RecipeServingSizesWrapper(BaseModelConfig):
     serving: List
 
 # The main detailed recipe model
 class RecipeDetailed(RecipeSummary):
+    
     directions: DirectionListWrapper
     ingredients: IngredientListWrapper
     # Use an alias to map the API's 'serving_sizes' key to a more consistent internal name
     servings: RecipeServingSizesWrapper = Field(alias='serving_sizes')
+    
 
 # The final top-level response model
 class RecipeGetResponse(BaseModel):
     recipe: RecipeDetailed
 
-
-class RecipeDetailed(RecipeSummary):
-    #... other fields...
-    servings: RecipeServingSizesWrapper = Field(alias='serving_sizes')
-
-    model_config = ConfigDict(
-        populate_by_name=True,
-        extra='ignore',
-    )
 
 class RecipeSummary(BaseRecipe):
     recipe_image: Optional[str]

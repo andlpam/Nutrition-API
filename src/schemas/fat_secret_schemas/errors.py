@@ -1,9 +1,10 @@
 # In schemas/errors.py
 from pydantic import BaseModel
+from .base import BaseModelConfig
 
-class ErrorWrapper(BaseModel):
+class ErrorWrapper(BaseModelConfig):
     code: int
     message: str
 
-class FatSecretError(BaseModel):
+class FatSecretError(BaseModelConfig):
     error: ErrorWrapper

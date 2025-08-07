@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     
     EDAMAM_API_KEY : str
     EDAMAM_API_ID : str
-    EDAMAM_API_URL: str 
+    EDAMAM_API_URL: str = "https://platform.fatsecret.com" 
     
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str 

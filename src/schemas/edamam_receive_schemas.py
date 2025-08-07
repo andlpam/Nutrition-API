@@ -6,7 +6,7 @@ from enums import MealType, ResponseStatusEdamam
 class ReceiveBaseModel(BaseModel):
     model_config = ConfigDict(strict=True,
                               populate_by_name=True,
-                              extra="ignore")
+                              extra="forbid")
 
 
 class Link(ReceiveBaseModel):

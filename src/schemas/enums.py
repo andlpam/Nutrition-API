@@ -37,7 +37,30 @@ class UserObjective(str, Enum):
     MAINTENANCE = "Maintenance"
     PERFORMANCE = "Performance"
 
+class FoodTypeFatSecret(str, Enum):
+    BRANDED = "Brand"
+    GENERIC = "Generic"
 
+class FoodImageFatSecret(str,Enum):
+    STANDARD = "Standard"
+    ISOLATED = "Isolated"
+
+class ValuesFatSecret(str, Enum):
+    TRUE = "1"
+    FALSE = "0"
+    UNKNOWN = "-1"
+
+class DefaultFatSecret(str,Enum):
+    YES = "1"
+    NO = "0"
+
+class RatingFatSecret(str,Enum):
+    ONE = "1"
+    TWO = "2"
+    THREE = "3"
+    FOUR = "4"
+    FIVE = "5"
+    NOT_RATED = "Not Rated"
 class DietLabel(EnumsCaseInsensitive):
     BALANCED = "balanced"
     HIGH_PROTEIN = "high-protein"

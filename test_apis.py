@@ -6,8 +6,9 @@ Test script for Edamam and FatSecret APIs
 import asyncio
 import json
 from src.services.edamam_service import EdamamService
-from .src.services.fat_secret_service import FatSecretService
-from .src.schemas.edamam_request_schemas import MealPlanRequest, Plan, Accept, Fit, Exclude
+from src.services.fat_secret_service import FatSecretService
+from src.schemas.edamam_request_schemas import MealPlanRequest, Plan, Predicate, Range
+from src.schemas.enums import NutrientTag
 from src.core.config import get_settings
 
 async def test_edamam_api():
@@ -20,24 +21,18 @@ async def test_edamam_api():
         # Test meal plan request
         meal_plan_data = MealPlanRequest(
             plan=Plan(
-                accept=Accept(
-                    all=[
+                accept=Predicate({
+                    "all": [
                         {"health": ["vegetarian"]},
                         {"diet": ["balanced"]}
                     ]
-                ),
-                fit=Fit(
-                    ENERC_KCAL={"min": 1800, "max": 2200}
-                ),
-                exclude=Exclude(
-                    all=[
-                        {"health": ["tree-nut-free"]},
-                        {"dish": ["drinks"]}
-                    ]
-                )
+                }),
+                fit={
+                    NutrientTag.ENERGY: Range(min=1800, max=2200)
+                },
+                exclude=[]
             ),
-            size=7,
-            plan_type="week"
+            size=7
         )
         
         print("📋 Testing meal planner...")

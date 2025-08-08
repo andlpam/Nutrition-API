@@ -1,21 +1,95 @@
-from pydantic import BaseModel, Field, PositiveInt, ConfigDict, PositiveFloat
+
+from pydantic import BaseModel, Field, PositiveInt, ConfigDict, PositiveFloat, EmailStr
 from typing import Optional, List, Annotated 
 from datetime import datetime
-from enums import UserSex, UserActivity, UserEthnicity, UserObjective
+from .enums import UserSex, UserActivity, UserEthnicity, UserObjective, TrainingTypes
+from .nutrition_plan_schemas import NutritionPlanList
 
 class UserParametersInput(BaseModel):
-    model_config = ConfigDict(
-        populate_by_name=True
-    )
-    sex : UserSex
-    age : PositiveInt
-    height : Annotated[PositiveFloat, Field(lt=2.60)]
-    weight : Annotated[PositiveFloat, Field(lt=635.5)]
-    ethnicity : UserEthnicity
-    activity : UserActivity
-    objective : UserObjective
+    """Schema for user parameter input during registration"""
+    model_config = ConfigDict(populate_by_name=True)
+    
+    sex: UserSex
+    age: PositiveInt
+    height: Annotated[PositiveFloat, Field(lt=2.60)]
+    weight: Annotated[PositiveFloat, Field(lt=635.5)]
+    ethnicity: UserEthnicity
+    activity: UserActivity
+    objective: UserObjective
     body_fat_percentage: Annotated[Optional[PositiveFloat], Field(gt=0, lt=100, default=None, alias="bodyFatPercentage")] = None
 
+class UserBase(BaseModel):
+    """Base user schema with common fields"""
+    full_name: str = Field(..., max_length=100)
+    email: EmailStr = Field(..., max_length=100)
+    age: Optional[int] = Field(None, ge=0, le=150)
+    sex: Optional[str] = Field(None, max_length=10)
+    ethnicity: Optional[str] = Field(None, max_length=50)
     
-     
+    height_cm: Optional[float] = Field(None, ge=0, le=260)
+    weight_kg: Optional[float] = Field(None, ge=0, le=635.5)
+    training_type: TrainingTypes
     
+    dietary_preferences: Optional[str] = Field(None, max_length=500)
+    dietary_dislikes: Optional[str] = Field(None, max_length=500)
+    allergies: Optional[str] = Field(None, max_length=500)
+    intolerances: Optional[str] = Field(None, max_length=500)
+    dietary_approach: Optional[str] = Field(None, max_length=100)
+    
+    is_active: bool = Field(True)
+
+class UserCreate(UserBase):
+    """Schema for creating a new user"""
+    password: str = Field(..., min_length=8, max_length=100)
+
+class UserUpdate(BaseModel):
+    """Schema for updating a user"""
+    full_name: Optional[str] = Field(None, max_length=100)
+    age: Optional[int] = Field(None, ge=0, le=150)
+    sex: Optional[str] = Field(None, max_length=10)
+    ethnicity: Optional[str] = Field(None, max_length=50)
+    
+    height_cm: Optional[float] = Field(None, ge=0, le=260)
+    weight_kg: Optional[float] = Field(None, ge=0, le=635.5)
+    training_type: Optional[TrainingTypes] = None
+    
+    dietary_preferences: Optional[str] = Field(None, max_length=500)
+    dietary_dislikes: Optional[str] = Field(None, max_length=500)
+    allergies: Optional[str] = Field(None, max_length=500)
+    intolerances: Optional[str] = Field(None, max_length=500)
+    dietary_approach: Optional[str] = Field(None, max_length=100)
+    
+    is_active: Optional[bool] = None
+
+class UserRead(UserBase):
+    """Schema for reading a user (excludes password)"""
+    model_config = ConfigDict(from_attributes=True)
+    
+    id: int
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+class UserWithNutritionPlans(UserRead):
+    """Schema for user with nutrition plans"""
+    nutri_plans: List[NutritionPlanList] = []
+
+class UserList(BaseModel):
+    """Schema for listing users"""
+    model_config = ConfigDict(from_attributes=True)
+    
+    id: int
+    full_name: str
+    email: EmailStr
+    training_type: TrainingTypes
+    is_active: bool
+    created_at: datetime
+
+class UserLogin(BaseModel):
+    """Schema for user login"""
+    email: EmailStr
+    password: str
+
+class UserPasswordChange(BaseModel):
+    """Schema for changing user password"""
+    current_password: str
+    new_password: str = Field(..., min_length=8, max_length=100)

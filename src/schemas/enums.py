@@ -5,22 +5,22 @@ class UserSex(str,Enum):
     FEMALE = "female"
 
 class EnumsCaseInsensitive(str,Enum):
-    
+
     @classmethod
     def _missing_(cls,value):
         if isinstance(value,str):
-            
+
             for member in cls:
                 if value.lower() == member.value.lower():
                     return member
-        return None    
+        return None
 class UserActivity(int, Enum):
     SEDENTARY = 1
     LIGHT_EXERCISE = 2
     MODERATE_EXERCISE = 3
     HEAVY_EXERCISE = 4
     ATHLETE = 5
-    
+
 class UserEthnicity(str, Enum):
     AFRICAN_CARIBBEAN = "African Caribbean"
     BLACK_AFRICAN = "Black African"
@@ -68,18 +68,15 @@ class DietLabel(EnumsCaseInsensitive):
     LOW_CARB = "low-carb"
     LOW_FAT = "low-fat"
     LOW_SODIUM = "low-sodium"
-    
+
 #Enums for the real application---------------------------------------
-    
+
 class MealTypes(EnumsCaseInsensitive):
+    BREAKFAST = "breakfast"
     LUNCH = "lunch"
     DINNER = "dinner"
-    BREAKFAST = "breakfast"
     SNACK = "snack"
-    MID_MORNING_SNACK = "mid_morning_snack"
-    MID_AFTERNOON_SNACK = "mid_afternoon_snack"
-    MID_NIGHT_SNACK = "mid_night_snack"
-    
+
 
 class TrainingTypes(EnumsCaseInsensitive):
     STRENGTH = "strength"
@@ -132,7 +129,7 @@ class CuisineType(EnumsCaseInsensitive):
     SOUTH_AMERICAN = "south american"
     SOUTH_EAST_ASIAN = "south east asian"
     WORLD = "world"
-    
+
 class DishType(EnumsCaseInsensitive):
     ALCOHOL_COCKTAIL = "alcohol cocktail"
     BISCUITS_AND_COOKIES = "biscuits and cookies"
@@ -159,7 +156,7 @@ class DishType(EnumsCaseInsensitive):
     SPECIAL_OCCASIONS = "special occasions"
     STARTER = "starter"
     SWEETS = "sweets"
-    
+
 class MealType(EnumsCaseInsensitive):
     BREAKFAST = "breakfast"
     BRUNCH = "brunch"
@@ -176,8 +173,8 @@ class ImageSizes(EnumsCaseInsensitive):
     SMALL = "Small"
     LARGE = "Large"
     REGULAR = "Regular"
-    
-    
+
+
 class HealthLabel(EnumsCaseInsensitive):
     FAT_FREE = "fat-free"
     LOW_FAT_ABS = "low-fat-abs"
@@ -219,7 +216,7 @@ class HealthLabel(EnumsCaseInsensitive):
     KOSHER = "kosher"
     ALCOHOL_COCKTAIL = "alcohol-cocktail"
     IMMUNO_SUPPORTIVE = "immuno-supportive"
-    
+
 class NutrientTag(EnumsCaseInsensitive):
     ADDED_SUGAR = "SUGAR.added"
     CALCIUM = "CA"
@@ -259,4 +256,3 @@ class NutrientTag(EnumsCaseInsensitive):
 
 class ResponseStatusEdamam(str, Enum):
     OK = "ok"
-    

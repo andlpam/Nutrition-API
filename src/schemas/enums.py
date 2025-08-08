@@ -89,7 +89,8 @@ class TrainingTypes(EnumsCaseInsensitive):
     ENDURANCE = "endurance"
 
 class SourceTypes(EnumsCaseInsensitive):
-    OPEN_FOOD_FACTS = "open_food_facts"
+    EDAMAM = "edamam"
+    FAT_SECRET = "fat_secret"
     GENERIC = "generic"
     USER_ADDED = "user_added"
 

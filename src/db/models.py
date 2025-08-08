@@ -1,8 +1,9 @@
+
 #Models, Session Local,Base
 from datetime import datetime
 from typing import List, Optional
 #Usar Column apenas para tabelas de juncao sem atributos adicionais
-from sqlalchemy import Column, Integer, ForeignKey, DateTime, String, Float, Boolean, func, Enum as SQLEnum
+from sqlalchemy import Column, Integer, ForeignKey, DateTime, String, Float, Boolean, func, Enum as SQLEnum, Text
 from sqlalchemy.orm import relationship, mapped_column, Mapped
 from ..schemas.enums import TrainingTypes, SourceTypes, MealTypes
 from .database import Base
@@ -11,30 +12,162 @@ class Food(Base):
     
     __tablename__ = "FoodItem"
     
+    # Primary identification
     id : Mapped[int] = mapped_column(primary_key=True)
-    open_food_facts_id : Mapped[Optional[str]] = mapped_column(String(30))
     
+    # External API identifiers
+    edamam_food_id : Mapped[Optional[str]] = mapped_column(String(100))
+    fat_secret_food_id : Mapped[Optional[str]] = mapped_column(String(50))
+    
+    # Basic food information
     name : Mapped[str] = mapped_column(String(200))
     brand_name : Mapped[Optional[str]] = mapped_column(String(200))
+    food_type : Mapped[Optional[str]] = mapped_column(String(50))  # Generic/Brand from FatSecret
+    food_category : Mapped[Optional[str]] = mapped_column(String(100))
     
+    # Edamam specific fields
+    edamam_uri : Mapped[Optional[str]] = mapped_column(String(300))
+    edamam_measure_label : Mapped[Optional[str]] = mapped_column(String(100))
+    edamam_measure_weight : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    
+    # Nutritional information per 100g (standardized)
     calories_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
     protein_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
     carbs_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
     fat_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    fiber_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    sugar_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    
+    # Fat breakdown
+    saturated_fat_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    monounsaturated_fat_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    polyunsaturated_fat_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    trans_fat_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    
+    # Minerals (mg per 100g)
+    sodium_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    potassium_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    calcium_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    iron_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    magnesium_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    phosphorus_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    zinc_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    
+    # Vitamins
+    vitamin_a_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mcg RAE
+    vitamin_c_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
+    vitamin_d_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mcg
+    vitamin_e_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
+    vitamin_k_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mcg
+    vitamin_b6_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
+    vitamin_b12_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mcg
+    folate_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mcg
+    niacin_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
+    riboflavin_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
+    thiamin_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
+    
+    # Additional nutritional data
+    cholesterol_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
+    caffeine_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
+    
+    # Serving information
     serving_size_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    serving_description : Mapped[Optional[str]] = mapped_column(String(200))
     
+    # Food properties
     is_cooked : Mapped[Optional[bool]] = mapped_column(Boolean(), default = False)
+    is_liquid : Mapped[Optional[bool]] = mapped_column(Boolean(), default = False)
     
+    # Edamam labels (stored as JSON strings or separate fields)
+    diet_labels : Mapped[Optional[str]] = mapped_column(Text)  # JSON string of diet labels
+    health_labels : Mapped[Optional[str]] = mapped_column(Text)  # JSON string of health labels
+    cautions : Mapped[Optional[str]] = mapped_column(Text)  # JSON string of caution labels
+    
+    # Image URLs
+    image_url : Mapped[Optional[str]] = mapped_column(String(500))
+    thumbnail_url : Mapped[Optional[str]] = mapped_column(String(500))
+    
+    # Source tracking
     source : Mapped[str] = mapped_column(SQLEnum(SourceTypes, name="source_type_enum", create_type=True), nullable=False, default=SourceTypes.GENERIC)
     
+    # API response data (for debugging/reference)
+    raw_api_data : Mapped[Optional[str]] = mapped_column(Text)  # Store original API response as JSON
+    
+    # Timestamps
     created_at : Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at : Mapped[Optional[datetime]] = mapped_column(onupdate=func.now())
     
     def __repr__(self) -> str:
-        return f"""id= {self.id}, open_food_facts_id={self.open_food_facts_id}, name={self.name}, 
-                brand_name={self.brand_name}, calories_per_100g={self.calories_per_100g}, protein_per_100g={self.protein_per_100g}, 
-                carbs_per_100g={self.carbs_per_100g}, fat_per_100g={self.fat_per_100g}, serving_size_g={self.serving_size_g}, source={self.source}, 
-                created_at={self.created_at}, updated_at={self.updated_at}"""
+        return f"""Food(id={self.id}, name='{self.name}', brand_name='{self.brand_name}', 
+                calories_per_100g={self.calories_per_100g}, protein_per_100g={self.protein_per_100g}, 
+                carbs_per_100g={self.carbs_per_100g}, fat_per_100g={self.fat_per_100g}, 
+                source='{self.source}', created_at={self.created_at})"""
+
+class Recipe(Base):
+    
+    __tablename__ = "Recipe"
+    
+    # Primary identification
+    id : Mapped[int] = mapped_column(primary_key=True)
+    
+    # External API identifiers
+    edamam_uri : Mapped[Optional[str]] = mapped_column(String(300))
+    fat_secret_recipe_id : Mapped[Optional[str]] = mapped_column(String(50))
+    
+    # Basic recipe information
+    name : Mapped[str] = mapped_column(String(200))
+    description : Mapped[Optional[str]] = mapped_column(Text)
+    
+    # Recipe details
+    source : Mapped[Optional[str]] = mapped_column(String(200))  # Source website/publication
+    url : Mapped[Optional[str]] = mapped_column(String(500))  # Original recipe URL
+    yield_servings : Mapped[Optional[int]] = mapped_column(Integer())
+    total_time_minutes : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    prep_time_minutes : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    cook_time_minutes : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    
+    # Classification
+    cuisine_types : Mapped[Optional[str]] = mapped_column(Text)  # JSON string
+    meal_types : Mapped[Optional[str]] = mapped_column(Text)  # JSON string  
+    dish_types : Mapped[Optional[str]] = mapped_column(Text)  # JSON string
+    diet_labels : Mapped[Optional[str]] = mapped_column(Text)  # JSON string
+    health_labels : Mapped[Optional[str]] = mapped_column(Text)  # JSON string
+    cautions : Mapped[Optional[str]] = mapped_column(Text)  # JSON string
+    
+    # Nutritional information (total recipe)
+    total_calories : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    total_weight_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    
+    # Per serving nutritional information
+    calories_per_serving : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    protein_per_serving : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    carbs_per_serving : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    fat_per_serving : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    fiber_per_serving : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    sugar_per_serving : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    sodium_per_serving : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    
+    # Instructions and ingredients
+    ingredient_lines : Mapped[Optional[str]] = mapped_column(Text)  # JSON string of ingredient lines
+    instructions : Mapped[Optional[str]] = mapped_column(Text)
+    
+    # Images
+    image_url : Mapped[Optional[str]] = mapped_column(String(500))
+    thumbnail_url : Mapped[Optional[str]] = mapped_column(String(500))
+    
+    # Source tracking
+    api_source : Mapped[str] = mapped_column(SQLEnum(SourceTypes, name="source_type_enum"), nullable=False, default=SourceTypes.GENERIC)
+    
+    # API response data
+    raw_api_data : Mapped[Optional[str]] = mapped_column(Text)
+    
+    # Timestamps
+    created_at : Mapped[datetime] = mapped_column(server_default=func.now())
+    updated_at : Mapped[Optional[datetime]] = mapped_column(onupdate=func.now())
+    
+    def __repr__(self) -> str:
+        return f"""Recipe(id={self.id}, name='{self.name}', yield_servings={self.yield_servings}, 
+                calories_per_serving={self.calories_per_serving}, api_source='{self.api_source}')"""
 
 class Meal(Base):
     
@@ -49,8 +182,7 @@ class Meal(Base):
     updated_at : Mapped[Optional[datetime]] = mapped_column(onupdate=func.now())
     
     def __repr__(self):
-        return f"""id={self.id}, meal_type={self.meal_type}, meal_date={self.meal_date},
-                created_at={self.created_at}, updated_at={self.updated_at}"""
+        return f"""Meal(id={self.id}, meal_type={self.meal_type}, meal_date={self.meal_date})"""
 
 class MealPlan(Base):
     
@@ -58,30 +190,36 @@ class MealPlan(Base):
     
     id : Mapped[int] = mapped_column(primary_key=True)
     meal_id : Mapped[int] = mapped_column(ForeignKey("Meal.id", ondelete="CASCADE"))
-    food_id : Mapped[int] = mapped_column(ForeignKey("FoodItem.id", ondelete="CASCADE"))
+    food_id : Mapped[Optional[int]] = mapped_column(ForeignKey("FoodItem.id", ondelete="CASCADE"))
+    recipe_id : Mapped[Optional[int]] = mapped_column(ForeignKey("Recipe.id", ondelete="CASCADE"))
     daily_plan_id : Mapped[Optional[int]] = mapped_column(ForeignKey(column="DailyPlan.id", ondelete="CASCADE"))
     
+    # Quantity information
     quantity_consumed_g : Mapped[Optional[float]] = mapped_column(Float(2))
     quantity_consumed_unit : Mapped[Optional[int]] = mapped_column(Integer())
+    serving_multiplier : Mapped[Optional[float]] = mapped_column(Float(precision=2), default=1.0)
     
+    # Logged nutritional values (calculated from quantity)
     logged_calories : Mapped[Optional[float]] = mapped_column(Float(precision=2))
     logged_protein_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
     logged_carbs_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
     logged_fat_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    logged_fiber_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    logged_sugar_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    logged_sodium_mg : Mapped[Optional[float]] = mapped_column(Float(precision=2))
     
     created_at : Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at : Mapped[Optional[datetime]] = mapped_column(onupdate=func.now())
     
+    # Relationships
     daily_plan : Mapped[Optional["DailyPlan"]] = relationship(back_populates="meals")
     meal: Mapped["Meal"] = relationship()
-    food: Mapped["Food"] = relationship()
+    food: Mapped[Optional["Food"]] = relationship()
+    recipe: Mapped[Optional["Recipe"]] = relationship()
     
     def __repr__(self):
-        return f"""id={self.id}, meal_id={self.meal_id}, food_id={self.food_id}, daily_plan_id={self.daily_plan_id},
-                quantity_consumed_g={self.quantity_consumed_g}, quantity_consumed_unit={self.quantity_consumed_unit},
-                logged_calories={self.logged_calories}, logged_protein_g={self.logged_protein_g},
-                logged_carbs_g={self.logged_carbs_g}, logged_fat_g={self.logged_fat_g},
-                created_at={self.created_at}, updated_at={self.updated_at}"""
+        return f"""MealPlan(id={self.id}, meal_id={self.meal_id}, food_id={self.food_id}, 
+                recipe_id={self.recipe_id}, logged_calories={self.logged_calories})"""
     
 class DailyPlan(Base):
     
@@ -97,7 +235,7 @@ class DailyPlan(Base):
     nutri_plan : Mapped[Optional["NutritionPlan"]] = relationship(back_populates="daily_plans")
     
     def __repr__(self):
-        return f"""id={self.id}, nutrition_plan_id={self.nutrition_plan_id}, plan_date={self.plan_date}, notes={self.notes}"""
+        return f"""DailyPlan(id={self.id}, nutrition_plan_id={self.nutrition_plan_id}, plan_date={self.plan_date})"""
 
 class NutritionPlan(Base):
     
@@ -123,10 +261,8 @@ class NutritionPlan(Base):
     updated_at : Mapped[Optional[datetime]] = mapped_column(onupdate=func.now())
     
     def __repr__(self):
-        return f"""id={self.id}, user_id={self.user_id}, start_using_date={self.start_using_date}, end_using_date={self.end_using_date},
-                training_type={self.training_type}, target_calories={self.target_calories}, target_protein_g={self.target_protein_g},
-                target_carbs_g={self.target_carbs_g}, target_fat_g={self.target_fat_g}, is_active={self.is_active},
-                created_at={self.created_at}, updated_at={self.updated_at}"""
+        return f"""NutritionPlan(id={self.id}, user_id={self.user_id}, training_type={self.training_type}, 
+                target_calories={self.target_calories}, is_active={self.is_active})"""
 
 class User(Base):
     
@@ -157,9 +293,5 @@ class User(Base):
     updated_at : Mapped[Optional[datetime]] = mapped_column(onupdate=func.now())
     
     def __repr__(self):
-        return f"""id={self.id}, full_name={self.full_name}, email={self.email}, age={self.age}, sex={self.sex},
-                ethnicity={self.ethnicity}, height_cm={self.height_cm}, weight_kg={self.weight_kg},
-                training_type={self.training_type}, dietary_preferences={self.dietary_preferences},
-                dietary_dislikes={self.dietary_dislikes}, allergies={self.allergies}, intolerances={self.intolerances},
-                dietary_approach={self.dietary_approach}, is_active={self.is_active}, hashed_password={self.hashed_password},
-                created_at={self.created_at}, updated_at={self.updated_at}"""
+        return f"""User(id={self.id}, full_name='{self.full_name}', email='{self.email}', 
+                training_type={self.training_type}, is_active={self.is_active})"""

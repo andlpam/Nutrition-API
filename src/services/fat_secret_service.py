@@ -36,7 +36,7 @@ class FatSecretService:
                 "format": "json"
             }
             
-            response = await self.client.get("/rest/server.api", params=params)
+            response = await self.client.get("/foods/search", params=params)
             response.raise_for_status()
             
             response_data = response.json()

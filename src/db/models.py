@@ -4,30 +4,8 @@ from typing import List, Optional
 #Usar Column apenas para tabelas de juncao sem atributos adicionais
 from sqlalchemy import Column, Integer, ForeignKey, DateTime, String, Float, Boolean, func, Enum as SQLEnum
 from sqlalchemy.orm import relationship, mapped_column, Mapped
-from enum import Enum as PyEnum
+from ..schemas.enums import TrainingTypes, SourceTypes, MealTypes
 from .database import Base
-
-class MealTypes(PyEnum):
-    LUNCH = "lunch"
-    DINNER = "dinner"
-    BREAKFAST = "breakfast"
-    SNACK = "snack"
-    MID_MORNING_SNACK = "mid_morning_snack"
-    MID_AFTERNOON_SNACK = "mid_afternoon_snack"
-    MID_NIGHT_SNACK = "mid_night_snack"
-
-class TrainingTypes(PyEnum):
-    STRENGTH = "strength"
-    CARDIO = "cardio"
-    FLEXIBILITY = "flexibility"
-    MOBILITY = "mobility"
-    ENDURANCE = "endurance"
-
-class SourceTypes(PyEnum):
-    FOOD_DATA_CENTRAL = "food_data_central"
-    OPEN_FOOD_FACTS = "open_food_facts"
-    GENERIC = "generic"
-    USER_ADDED = "user_added"
 
 class Food(Base):
     

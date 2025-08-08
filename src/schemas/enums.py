@@ -68,6 +68,33 @@ class DietLabel(EnumsCaseInsensitive):
     LOW_CARB = "low-carb"
     LOW_FAT = "low-fat"
     LOW_SODIUM = "low-sodium"
+    
+#Enums for the real application---------------------------------------
+    
+class MealTypes(EnumsCaseInsensitive):
+    LUNCH = "lunch"
+    DINNER = "dinner"
+    BREAKFAST = "breakfast"
+    SNACK = "snack"
+    MID_MORNING_SNACK = "mid_morning_snack"
+    MID_AFTERNOON_SNACK = "mid_afternoon_snack"
+    MID_NIGHT_SNACK = "mid_night_snack"
+    
+
+class TrainingTypes(EnumsCaseInsensitive):
+    STRENGTH = "strength"
+    CARDIO = "cardio"
+    FLEXIBILITY = "flexibility"
+    MOBILITY = "mobility"
+    ENDURANCE = "endurance"
+
+class SourceTypes(EnumsCaseInsensitive):
+    FOOD_DATA_CENTRAL = "food_data_central"
+    OPEN_FOOD_FACTS = "open_food_facts"
+    GENERIC = "generic"
+    USER_ADDED = "user_added"
+
+#------------------------------------------------------
 
 
 class CautionLabel(EnumsCaseInsensitive):

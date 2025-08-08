@@ -3,7 +3,7 @@ import pytest
 from pydantic import ValidationError
 from typing import Dict, Any
 
-from src.schemas.edamam_receive_schemas import (
+from schemas.edamam_schemas.edamam_receive_schemas import (
     Link, Links, NutrientInfo, Ingredient, Digest, Images, Recipe,
     RecipeAssigned, Selection, MealSection, ValidateMeals, MealPlanResponse
 )

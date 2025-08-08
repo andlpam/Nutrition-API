@@ -12,7 +12,6 @@ class Food(Base):
     __tablename__ = "FoodItem"
     
     id : Mapped[int] = mapped_column(primary_key=True)
-    fdc_id : Mapped[Optional[str]] = mapped_column(String(30))
     open_food_facts_id : Mapped[Optional[str]] = mapped_column(String(30))
     
     name : Mapped[str] = mapped_column(String(200))
@@ -32,7 +31,7 @@ class Food(Base):
     updated_at : Mapped[Optional[datetime]] = mapped_column(onupdate=func.now())
     
     def __repr__(self) -> str:
-        return f"""id= {self.id}, fdc_id={self.fdc_id}, open_food_facts_id={self.open_food_facts_id}, name={self.name}, 
+        return f"""id= {self.id}, open_food_facts_id={self.open_food_facts_id}, name={self.name}, 
                 brand_name={self.brand_name}, calories_per_100g={self.calories_per_100g}, protein_per_100g={self.protein_per_100g}, 
                 carbs_per_100g={self.carbs_per_100g}, fat_per_100g={self.fat_per_100g}, serving_size_g={self.serving_size_g}, source={self.source}, 
                 created_at={self.created_at}, updated_at={self.updated_at}"""

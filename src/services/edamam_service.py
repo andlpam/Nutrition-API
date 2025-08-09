@@ -2,7 +2,7 @@
 from fastapi import HTTPException, status
 import httpx
 from schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest
-from schemas.edamam_schemas.edamam_receive_schemas import MealPlanResponse, ValidateMeals
+from schemas.edamam_schemas.edamam_response_schemas import MealPlanResponse, ValidateMeals
 from core.config import get_settings
 from pydantic import ValidationError
 from typing import Optional

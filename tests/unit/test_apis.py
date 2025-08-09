@@ -7,7 +7,7 @@ import asyncio
 import json
 from src.services.edamam_service import EdamamService
 from src.services.fat_secret_service import FatSecretService
-from src.schemas.edamam_request_schemas import MealPlanRequest, Plan, Predicate, Range
+from schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest, Plan, Predicate, Range
 from src.schemas.enums import NutrientTag
 from src.core.config import get_settings
 

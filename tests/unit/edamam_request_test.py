@@ -4,7 +4,7 @@ import pytest
 from pydantic import ValidationError
 from typing import Dict, Any
 
-from src.schemas.edamam_request_schemas import (
+from schemas.edamam_schemas.edamam_request_schemas import (
     MealPlanRequest, Plan, Section, Predicate, Range,
     HealthPredicate, DietPredicate, CautionPredicate, CuisinePredicate,
     MealPredicate, DishPredicate, OnlyDishPredicate, SourcePredicate,

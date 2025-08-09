@@ -1,5 +1,5 @@
 from schemas.user_schemas import UserParametersInput, UserSex, UserEthnicity, UserActivity, UserObjective
-
+    
 ERROR = "The person is not a child or teenager, so Schofield equation is not applicable."
 class TdeeCalcultor(UserParametersInput):
     
@@ -94,5 +94,5 @@ class TdeeCalcultor(UserParametersInput):
                 return default_calories + 300
             case UserObjective.WEIGHT_LOSS:
                 return default_calories - 300
-            case UserObjective.MAINTENANCE | UserObjective.PERFORMANCE:
+            case UserObjective.MAINTENANCE:
                 return default_calories  

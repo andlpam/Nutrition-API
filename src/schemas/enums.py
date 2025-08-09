@@ -35,7 +35,6 @@ class UserObjective(str, Enum):
     WEIGHT_LOSS = "Weight Loss"
     WEIGHT_GAIN = "Weight Gain"
     MAINTENANCE = "Maintenance"
-    PERFORMANCE = "Performance"
 
 class FoodTypeFatSecret(str, Enum):
     BRANDED = "Brand"
@@ -80,10 +79,9 @@ class MealTypes(EnumsCaseInsensitive):
 
 class TrainingTypes(EnumsCaseInsensitive):
     STRENGTH = "strength"
-    CARDIO = "cardio"
-    FLEXIBILITY = "flexibility"
-    MOBILITY = "mobility"
+    EXPLOSIVE = "explosive"
     ENDURANCE = "endurance"
+    NO_TRAINING = "no_training"
 
 class SourceTypes(EnumsCaseInsensitive):
     EDAMAM = "edamam"

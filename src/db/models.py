@@ -5,7 +5,7 @@ from typing import List, Optional
 #Usar Column apenas para tabelas de juncao sem atributos adicionais
 from sqlalchemy import Column, Integer, ForeignKey, DateTime, String, Float, Boolean, func, Enum as SQLEnum, Text
 from sqlalchemy.orm import relationship, mapped_column, Mapped
-from ..schemas.enums import TrainingTypes, SourceTypes, MealTypes
+from ..schemas.enums import TrainingTypes, SourceTypes, MealTypes, UserObjective
 from .database import Base
 
 class Food(Base):
@@ -275,10 +275,15 @@ class User(Base):
     age : Mapped[Optional[int]] = mapped_column(Integer())
     sex : Mapped[Optional[str]] = mapped_column(String(10))
     ethnicity : Mapped[Optional[str]] = mapped_column(String(50))
+    living_country : Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     
     height_cm : Mapped[Optional[float]] = mapped_column(Float(precision=2))
     weight_kg : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    body_fat_percentage : Mapped[Optional[float]] = mapped_column(Float(precision=2), nullable=True)
+    
     training_type : Mapped[str] = mapped_column(SQLEnum(TrainingTypes, name="training_type_enum"), nullable=False)
+    objective : Mapped[str] = mapped_column(SQLEnum(UserObjective, name="objective_enum"), nullable=False, default=UserObjective.MAINTAIN)
+    
     dietary_preferences : Mapped[Optional[str]] = mapped_column(String(500))
     dietary_dislikes : Mapped[Optional[str]] = mapped_column(String(500))
     allergies : Mapped[Optional[str]] = mapped_column(String(500))

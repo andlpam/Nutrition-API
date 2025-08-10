@@ -156,6 +156,8 @@ class FilterStartingPlans:
         
         return training_specific.get(self.user_information.training_type, base_timing)
     
+    #Tenho que fazer uma funcao para estabeleecer os limites dos micronutrientes que o user precisa
+    
     def weekly_nutrition_constraints(self) -> Dict[str, any]:
         """
         Define 7-day nutrition plan constraints

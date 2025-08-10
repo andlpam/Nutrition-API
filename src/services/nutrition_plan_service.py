@@ -15,6 +15,7 @@ from ..schemas.enums import (
     NutrientTag, HealthLabel, DietLabel, MealType, 
     TrainingTypes, UserObjective
 )
+from exceptions import NoMealPlanFoundException
 
 
 class NutritionPlanService:
@@ -31,43 +32,53 @@ class NutritionPlanService:
         Create a complete 7-day personalized meal plan using FilterStartingPlans rules
         and Edamam API integration
         """
-        try:
-            # Initialize the filter with user information
-            filter_plans = FilterStartingPlans(user)
-            
-            # Get nutrition constraints based on user profile
-            constraints = self._get_edamam_compatible_constraints(filter_plans)
-            
-            # Build Edamam request based on constraints
-            meal_plan_request = self._build_edamam_request(user, constraints, filter_plans)
-            
-            # Get meal plan from Edamam
-            meal_plan_response = await self.edamam_service.get_meal_planner(meal_plan_request)
-            
-            # Validate the meal plan
-            validation_response = await self.edamam_service.validate_meals(meal_plan_request)
-            
-            # Process and structure the response
-            structured_plan = self._structure_meal_plan_response(
-                meal_plan_response, constraints, user
-            )
-            
-            return {
-                "user_profile": self._get_user_summary(user),
-                "nutrition_constraints": constraints,
-                "meal_plan": structured_plan,
-                "validation_status": validation_response.status,
-                "validation_warnings": validation_response.warnings or [],
-                "hydration_plan": filter_plans.hydration_requirements(),
-                "meal_timing_guide": filter_plans.meal_timing_strategy(),
-                "weekly_targets": filter_plans.weekly_nutrition_constraints()
-            }
-            
-        except Exception as e:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=f"Failed to create personalized meal plan: {str(e)}"
-            )
+        while True:
+            try:
+                # Initialize the filter with user information
+                filter_plans = FilterStartingPlans(user)
+                
+                
+                # Get nutrition constraints based on user profile
+                constraints = self._get_edamam_compatible_constraints(filter_plans)
+                
+                # Build Edamam request based on constraints
+                meal_plan_request = self._build_edamam_request(user, constraints, filter_plans)
+                
+                # Get meal plan from Edamam
+                meal_plan_response = await self.edamam_service.get_meal_planner(meal_plan_request)
+                
+                # Validate the meal plan
+                validation_response = await self.edamam_service.validate_meals(meal_plan_request)
+
+                validate_meals = await self.get_validation_from_fat_secret(meal_plan_response, user)
+                """
+                Eu tenho que validar todas as receitas dos meals
+                """
+                
+                # Process and structure the response
+                structured_plan = self._structure_meal_plan_response(
+                    meal_plan_response, constraints, user
+                )
+                
+                return {
+                    "user_profile": self._get_user_summary(user),
+                    "nutrition_constraints": constraints,
+                    "meal_plan": structured_plan,
+                    "validation_status": validation_response.status,
+                    "validation_warnings": validation_response.warnings or [],
+                    "hydration_plan": filter_plans.hydration_requirements(),
+                    "meal_timing_guide": filter_plans.meal_timing_strategy(),
+                    "weekly_targets": filter_plans.weekly_nutrition_constraints()
+                }
+            except NoMealPlanFoundException as e:
+                print(f"⚠️ No meal plan found: {str(e)}. Updating the parameters")
+                
+                
+            except Exception as e:
+                raise HTTPException(
+                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    detail=f"Failed to create personalized meal plan: {str(e)}"
+                )
     
     def _build_edamam_request(self, user: User, constraints: Dict, filter_plans: FilterStartingPlans) -> MealPlanRequest:
         """
@@ -189,7 +200,7 @@ class NutritionPlanService:
             base_fit[NutrientTag.FAT] = Range(max=20)  # Lower fat for better sleep
         
         return base_fit
-    
+    @classmethod
     def _get_health_labels(self, user: User) -> List[str]:
         """
         Determine appropriate health labels based on user profile
@@ -210,7 +221,7 @@ class NutritionPlanService:
         # This would be expanded based on user preferences/allergies
         
         return labels
-    
+    @classmethod
     def _get_diet_labels(self, user: User) -> List[str]:
         """
         Determine appropriate diet labels based on user profile
@@ -221,7 +232,7 @@ class NutritionPlanService:
         # e.g., if user.dietary_preference == "vegetarian": labels.append("vegetarian")
         
         return labels
-    
+    #Isto esta mal, preciso de fazer manualmente!!!!!!!!!!!!!!!!!!!!
     def _structure_meal_plan_response(
         self, 
         response: MealPlanResponse, 
@@ -308,67 +319,25 @@ class NutritionPlanService:
         for nutrient in priority_nutrients:
             if hasattr(NutrientTag, nutrient) and nutrient not in nutrient_ranges:
                 # Add minimum requirements for priority nutrients
+                
+                #Aqui vou meter uma sugestao de um chat bot para me meter um minimo e um maximo para o micronutriente fornecido
+                #Por enquanto assim esta bom
                 nutrient_ranges[getattr(NutrientTag, nutrient)] = {"min": 0.1}
         
         return {
-            "size": 7,  # 7-day plan
+            "size": constraints['plan_duration_days'],  # 7-day plan
             "nutrient_ranges": nutrient_ranges,
             "meals_per_day": constraints["meals_per_day"],
             "variety_rules": constraints["weekly_variety_rules"],
             "meal_timing": constraints["meal_timing"]
         }
-
-    async def get_alternative_meals(
-        self, 
-        user: User, 
-        meal_type: str, 
-        dietary_restrictions: Optional[List[str]] = None
-    ) -> Dict[str, any]:
-        """
-        Get alternative meal options for a specific meal type
-        """
-        try:
-            filter_plans = FilterStartingPlans(user)
-            constraints = self._get_edamam_compatible_constraints(filter_plans)
-            
-            # Create a focused request for specific meal type
-            meal_sections = {
-                meal_type: Section(
-                    accept=Predicate({"meal": [meal_type]}),
-                    fit=self._get_meal_specific_nutrients(meal_type, constraints, filter_plans)
-                )
-            }
-            
-            # Add dietary restrictions if provided
-            health_labels = self._get_health_labels(user)
-            if dietary_restrictions:
-                health_labels.extend(dietary_restrictions)
-            
-            plan = Plan(
-                accept=Predicate({
-                    "all": [
-                        {"health": health_labels},
-                        {"diet": self._get_diet_labels(user)}
-                    ]
-                }),
-                sections=meal_sections
-            )
-            
-            request = MealPlanRequest(size=3, plan=plan)  # Get 3 alternatives
-            response = await self.edamam_service.get_meal_planner(request)
-            
-            return {
-                "meal_type": meal_type,
-                "alternatives": self._structure_meal_plan_response(response, constraints, user),
-                "dietary_constraints": health_labels
-            }
-            
-        except Exception as e:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=f"Failed to get alternative meals: {str(e)}"
-            )
     
+    async def get_validation_from_fat_secret(
+        meal_plan_response: MealPlanResponse,
+        user: User
+    ):
+        pass
+
     async def close(self):
         """Close the Edamam service client"""
         await self.edamam_service.close_client()

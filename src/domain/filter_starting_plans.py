@@ -185,47 +185,46 @@ class FilterStartingPlans:
             }
         }
     
-    def get_edamam_compatible_constraints(self) -> Dict[str, any]:
+    def meal_calorie_distribution(self) -> Dict[str, float]:
         """
-        Convert nutrition constraints to Edamam API compatible format
+        Define meal calorie distribution throughout the day based on training type
+        Returns percentage distribution for each meal
         """
-        constraints = self.weekly_nutrition_constraints()
-        
-        # Convert to Edamam nutrient tags
-        nutrient_ranges = {
-            NutrientTag.ENERGY: {
-                "min": self.tdee - constraints["daily_calorie_variance"],
-                "max": self.tdee + constraints["daily_calorie_variance"]
-            },
-            NutrientTag.PROCNT: {
-                "min": constraints["weekly_macro_targets"]["protein_grams_per_day"] * 0.9,
-                "max": constraints["weekly_macro_targets"]["protein_grams_per_day"] * 1.1
-            },
-            NutrientTag.FAT: {
-                "min": constraints["weekly_macro_targets"]["fat_grams_per_day"] * 0.9,
-                "max": constraints["weekly_macro_targets"]["fat_grams_per_day"] * 1.1
-            },
-            NutrientTag.FIBTG: {"min": 25},  # Minimum fiber
-            NutrientTag.NA: {"max": constraints["hydration_requirements"]["sodium_mg"]},
-            NutrientTag.POTASSIUM: {"min": constraints["hydration_requirements"]["potassium_mg"]},
-            NutrientTag.CALCIUM: {"min": constraints["hydration_requirements"]["calcium_mg"]},
-            NutrientTag.MG: {"min": constraints["hydration_requirements"]["magnesium_mg"]}
+        base_distribution = {
+            "breakfast": 0.25,    # 25% of daily calories
+            "lunch": 0.35,        # 35% of daily calories
+            "dinner": 0.30,       # 30% of daily calories
+            "snacks": 0.10        # 10% for snacks/additional meals
         }
         
-        # Add sport-specific nutrient emphasis
-        priority_nutrients = self.priority_micronutrients_by_sport()
-        for nutrient in priority_nutrients:
-            if hasattr(NutrientTag, nutrient) and nutrient not in nutrient_ranges:
-                # Add minimum requirements for priority nutrients
-                nutrient_ranges[getattr(NutrientTag, nutrient)] = {"min": 0.1}
-        
-        return {
-            "size": 7,  # 7-day plan
-            "nutrient_ranges": nutrient_ranges,
-            "meals_per_day": constraints["meals_per_day"],
-            "variety_rules": constraints["weekly_variety_rules"],
-            "meal_timing": constraints["meal_timing"]
-        }
+        # Adjust distribution based on training type
+        match self.user_information.training_type:
+            case TrainingTypes.STRENGTH:
+                # More protein emphasis post-workout, balanced throughout day
+                return {
+                    "breakfast": 0.25,
+                    "lunch": 0.30,
+                    "dinner": 0.35,    # Higher dinner for recovery
+                    "snacks": 0.10
+                }
+            case TrainingTypes.EXPLOSIVE:
+                # Higher pre-workout fuel, good recovery meal
+                return {
+                    "breakfast": 0.30,    # More morning fuel
+                    "lunch": 0.35,
+                    "dinner": 0.25,
+                    "snacks": 0.10
+                }
+            case TrainingTypes.ENDURANCE:
+                # More evenly distributed for sustained energy
+                return {
+                    "breakfast": 0.25,
+                    "lunch": 0.30,
+                    "dinner": 0.25,
+                    "snacks": 0.20      # More frequent refueling
+                }
+            case _:
+                return base_distribution
     
     
     

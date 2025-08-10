@@ -36,10 +36,10 @@ class NutritionPlanService:
             filter_plans = FilterStartingPlans(user)
             
             # Get nutrition constraints based on user profile
-            constraints = filter_plans.get_edamam_compatible_constraints()
+            constraints = self._get_edamam_compatible_constraints(filter_plans)
             
             # Build Edamam request based on constraints
-            meal_plan_request = self._build_edamam_request(user, constraints)
+            meal_plan_request = self._build_edamam_request(user, constraints, filter_plans)
             
             # Get meal plan from Edamam
             meal_plan_response = await self.edamam_service.get_meal_planner(meal_plan_request)
@@ -69,7 +69,7 @@ class NutritionPlanService:
                 detail=f"Failed to create personalized meal plan: {str(e)}"
             )
     
-    def _build_edamam_request(self, user: User, constraints: Dict) -> MealPlanRequest:
+    def _build_edamam_request(self, user: User, constraints: Dict, filter_plans: FilterStartingPlans) -> MealPlanRequest:
         """
         Build Edamam API request based on user profile and nutrition constraints
         """
@@ -83,7 +83,7 @@ class NutritionPlanService:
             nutrient_fit[nutrient_tag] = Range(**range_values)
         
         # Build meal sections based on meals per day
-        meal_sections = self._build_meal_sections(constraints)
+        meal_sections = self._build_meal_sections(constraints, filter_plans)
         
         # Create the main plan
         plan = Plan(
@@ -103,7 +103,7 @@ class NutritionPlanService:
             plan=plan
         )
     
-    def _build_meal_sections(self, constraints: Dict) -> Dict[str, Section]:
+    def _build_meal_sections(self, constraints: Dict, filter_plans: FilterStartingPlans) -> Dict[str, Section]:
         """
         Build meal sections based on meals per day and timing strategy
         """
@@ -119,7 +119,7 @@ class NutritionPlanService:
             if meal_lower in timing_strategy:
                 sections[meal] = Section(
                     accept=Predicate({"meal": [meal]}),
-                    fit=self._get_meal_specific_nutrients(meal, constraints)
+                    fit=self._get_meal_specific_nutrients(meal, constraints, filter_plans)
                 )
         
         # Add snacks/additional meals based on frequency
@@ -149,19 +149,24 @@ class NutritionPlanService:
         
         return sections
     
-    def _get_meal_specific_nutrients(self, meal: str, constraints: Dict) -> Dict[NutrientTag, Range]:
+    def _get_meal_specific_nutrients(self, meal: str, constraints: Dict, filter_plans: FilterStartingPlans) -> Dict[NutrientTag, Range]:
         """
-        Get meal-specific nutrient targets
+        Get meal-specific nutrient targets using FilterStartingPlans meal distribution
         """
         total_calories = constraints["nutrient_ranges"][NutrientTag.ENERGY]["min"]
         
-        meal_calorie_distribution = {
-            "Breakfast": 0.25,  # 25% of daily calories
-            "Lunch": 0.35,      # 35% of daily calories
-            "Dinner": 0.30      # 30% of daily calories
+        # Get meal distribution from FilterStartingPlans
+        meal_distribution = filter_plans.meal_calorie_distribution()
+        
+        # Map meal names to distribution keys
+        meal_key_mapping = {
+            "Breakfast": "breakfast",
+            "Lunch": "lunch", 
+            "Dinner": "dinner"
         }
         
-        meal_calories = total_calories * meal_calorie_distribution.get(meal, 0.20)
+        meal_key = meal_key_mapping.get(meal, "snacks")
+        meal_calories = total_calories * meal_distribution.get(meal_key, 0.20)
         
         base_fit = {
             NutrientTag.ENERGY: Range(
@@ -271,6 +276,48 @@ class NutritionPlanService:
             "macro_distribution": filter_plans.daily_macro_distribution()
         }
     
+    def _get_edamam_compatible_constraints(self, filter_plans: FilterStartingPlans) -> Dict[str, any]:
+        """
+        Convert nutrition constraints to Edamam API compatible format
+        """
+        constraints = filter_plans.weekly_nutrition_constraints()
+        
+        # Convert to Edamam nutrient tags
+        nutrient_ranges = {
+            NutrientTag.ENERGY: {
+                "min": filter_plans.tdee - constraints["daily_calorie_variance"],
+                "max": filter_plans.tdee + constraints["daily_calorie_variance"]
+            },
+            NutrientTag.PROCNT: {
+                "min": constraints["weekly_macro_targets"]["protein_grams_per_day"] * 0.9,
+                "max": constraints["weekly_macro_targets"]["protein_grams_per_day"] * 1.1
+            },
+            NutrientTag.FAT: {
+                "min": constraints["weekly_macro_targets"]["fat_grams_per_day"] * 0.9,
+                "max": constraints["weekly_macro_targets"]["fat_grams_per_day"] * 1.1
+            },
+            NutrientTag.FIBTG: {"min": 25},  # Minimum fiber
+            NutrientTag.NA: {"max": constraints["hydration_requirements"]["sodium_mg"]},
+            NutrientTag.POTASSIUM: {"min": constraints["hydration_requirements"]["potassium_mg"]},
+            NutrientTag.CALCIUM: {"min": constraints["hydration_requirements"]["calcium_mg"]},
+            NutrientTag.MG: {"min": constraints["hydration_requirements"]["magnesium_mg"]}
+        }
+        
+        # Add sport-specific nutrient emphasis
+        priority_nutrients = filter_plans.priority_micronutrients_by_sport()
+        for nutrient in priority_nutrients:
+            if hasattr(NutrientTag, nutrient) and nutrient not in nutrient_ranges:
+                # Add minimum requirements for priority nutrients
+                nutrient_ranges[getattr(NutrientTag, nutrient)] = {"min": 0.1}
+        
+        return {
+            "size": 7,  # 7-day plan
+            "nutrient_ranges": nutrient_ranges,
+            "meals_per_day": constraints["meals_per_day"],
+            "variety_rules": constraints["weekly_variety_rules"],
+            "meal_timing": constraints["meal_timing"]
+        }
+
     async def get_alternative_meals(
         self, 
         user: User, 
@@ -282,13 +329,13 @@ class NutritionPlanService:
         """
         try:
             filter_plans = FilterStartingPlans(user)
-            constraints = filter_plans.get_edamam_compatible_constraints()
+            constraints = self._get_edamam_compatible_constraints(filter_plans)
             
             # Create a focused request for specific meal type
             meal_sections = {
                 meal_type: Section(
                     accept=Predicate({"meal": [meal_type]}),
-                    fit=self._get_meal_specific_nutrients(meal_type, constraints)
+                    fit=self._get_meal_specific_nutrients(meal_type, constraints, filter_plans)
                 )
             }
             

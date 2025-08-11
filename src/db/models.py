@@ -161,6 +161,9 @@ class Recipe(Base):
     # API response data
     raw_api_data : Mapped[Optional[str]] = mapped_column(Text)
     
+    # Relationships
+    ingredients : Mapped[List["RecipeIngredient"]] = relationship(back_populates="recipe")
+    
     # Timestamps
     created_at : Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at : Mapped[Optional[datetime]] = mapped_column(onupdate=func.now())
@@ -168,6 +171,33 @@ class Recipe(Base):
     def __repr__(self) -> str:
         return f"""Recipe(id={self.id}, name='{self.name}', yield_servings={self.yield_servings}, 
                 calories_per_serving={self.calories_per_serving}, api_source='{self.api_source}')"""
+
+class RecipeIngredient(Base):
+    
+    __tablename__ = "RecipeIngredient"
+    
+    id : Mapped[int] = mapped_column(primary_key=True)
+    recipe_id : Mapped[int] = mapped_column(ForeignKey("Recipe.id", ondelete="CASCADE"))
+    food_id : Mapped[int] = mapped_column(ForeignKey("FoodItem.id", ondelete="CASCADE"))
+    
+    # Quantity information for this ingredient in the recipe
+    quantity_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    quantity_unit : Mapped[Optional[str]] = mapped_column(String(50))  # "cups", "tbsp", "pieces", etc.
+    quantity_amount : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # Amount in the specified unit
+    
+    # Optional ingredient description (e.g., "diced", "chopped", "to taste")
+    preparation_note : Mapped[Optional[str]] = mapped_column(String(200))
+    
+    # Relationships
+    recipe : Mapped["Recipe"] = relationship(back_populates="ingredients")
+    food : Mapped["Food"] = relationship()
+    
+    created_at : Mapped[datetime] = mapped_column(server_default=func.now())
+    updated_at : Mapped[Optional[datetime]] = mapped_column(onupdate=func.now())
+    
+    def __repr__(self) -> str:
+        return f"""RecipeIngredient(id={self.id}, recipe_id={self.recipe_id}, food_id={self.food_id}, 
+                quantity_g={self.quantity_g}, quantity_unit='{self.quantity_unit}')"""
 
 class Meal(Base):
     
@@ -196,7 +226,7 @@ class MealPlan(Base):
     
     # Quantity information
     quantity_consumed_g : Mapped[Optional[float]] = mapped_column(Float(2))
-    quantity_consumed_unit : Mapped[Optional[int]] = mapped_column(Integer())
+    quantity_consumed_unit : Mapped[Optional[str]] = mapped_column(String(50))  # Changed from Integer to String for unit names
     serving_multiplier : Mapped[Optional[float]] = mapped_column(Float(precision=2), default=1.0)
     
     # Logged nutritional values (calculated from quantity)
@@ -220,6 +250,13 @@ class MealPlan(Base):
     def __repr__(self):
         return f"""MealPlan(id={self.id}, meal_id={self.meal_id}, food_id={self.food_id}, 
                 recipe_id={self.recipe_id}, logged_calories={self.logged_calories})"""
+    
+    def validate_food_or_recipe(self):
+        """Ensure that either food_id or recipe_id is set, but not both"""
+        if self.food_id is not None and self.recipe_id is not None:
+            raise ValueError("MealPlan entry cannot have both food_id and recipe_id")
+        if self.food_id is None and self.recipe_id is None:
+            raise ValueError("MealPlan entry must have either food_id or recipe_id")
     
 class DailyPlan(Base):
     

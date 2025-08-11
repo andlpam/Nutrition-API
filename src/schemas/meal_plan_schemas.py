@@ -108,3 +108,21 @@ class RecipeIngredientWithFood(RecipeIngredientRead):
     from .food_schemas import FoodList
     
     food: Optional["FoodList"] = None
+
+class RecipeWithIngredients(BaseModel):
+    """Schema for recipe with its ingredients"""
+    model_config = ConfigDict(from_attributes=True)
+    
+    from .recipe_schemas import RecipeRead
+    
+    recipe: "RecipeRead"
+    ingredients: List[RecipeIngredientWithFood] = []
+
+class FoodWithRecipes(BaseModel):
+    """Schema for food with recipes that use it"""
+    model_config = ConfigDict(from_attributes=True)
+    
+    from .food_schemas import FoodRead
+    
+    food: "FoodRead"
+    used_in_recipes: List[RecipeIngredientRead] = []

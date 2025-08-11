@@ -107,3 +107,9 @@ class RecipeList(BaseModel):
     total_time_minutes: Optional[float] = None
     api_source: SourceTypes
     image_url: Optional[HttpUrl] = None
+
+class RecipeWithIngredients(RecipeRead):
+    """Schema for recipe with ingredients"""
+    from .meal_plan_schemas import RecipeIngredientWithFood
+    
+    recipe_ingredients: List["RecipeIngredientWithFood"] = []

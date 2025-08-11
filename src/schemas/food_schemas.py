@@ -185,6 +185,12 @@ class FoodList(BaseModel):
     source: SourceTypes
     image_url: Optional[HttpUrl] = None
 
+class FoodWithRecipes(FoodRead):
+    """Schema for food with recipes that use it"""
+    from .meal_plan_schemas import RecipeIngredientRead
+    
+    recipe_ingredients: List["RecipeIngredientRead"] = []
+
 class RecipeBase(BaseModel):
     """Base recipe schema with common fields"""
     model_config = ConfigDict(from_attributes=True)

@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = 'revert_many_to_many'
-down_revision = 'update_food_model_api_compatibility'
+down_revision = 'update_food_model'
 branch_labels = None
 depends_on = None
 

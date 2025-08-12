@@ -12,10 +12,15 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision: str = 'update_food_model_api_compatibility'
+revision: str = 'update_food_model'
 down_revision: Union[str, None] = 'remove_fdc_fields'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
+source_type_enum = postgresql.ENUM(
+    'EDAMAM', 'FAT_SECRET', 'GENERIC', 'USER_ADDED',
+    name='source_type_enum',
+    create_type=False  # Este é o nome na base de dados!
+)
 
 
 def upgrade() -> None:
@@ -90,10 +95,7 @@ def upgrade() -> None:
     op.add_column('FoodItem', sa.Column('raw_api_data', sa.Text(), nullable=True))
 
     # Update source enum to include new API sources
-    op.execute("ALTER TYPE source_type_enum RENAME TO source_type_enum_old")
-    op.execute("CREATE TYPE source_type_enum AS ENUM ('EDAMAM', 'FAT_SECRET', 'GENERIC', 'USER_ADDED')")
-    op.execute("ALTER TABLE \"FoodItem\" ALTER COLUMN source TYPE source_type_enum USING source::text::source_type_enum")
-    op.execute("DROP TYPE source_type_enum_old")
+    source_type_enum.create(op.get_bind(), checkfirst=True)
 
     # Create Recipe table
     op.create_table('Recipe',
@@ -127,7 +129,7 @@ def upgrade() -> None:
         sa.Column('instructions', sa.Text(), nullable=True),
         sa.Column('image_url', sa.String(length=500), nullable=True),
         sa.Column('thumbnail_url', sa.String(length=500), nullable=True),
-        sa.Column('api_source', sa.Enum('EDAMAM', 'FAT_SECRET', 'GENERIC', 'USER_ADDED', name='source_type_enum'), nullable=False),
+        sa.Column('api_source', source_type_enum, nullable=False),
         sa.Column('raw_api_data', sa.Text(), nullable=True),
         sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
         sa.Column('updated_at', sa.DateTime(), nullable=True),
@@ -178,10 +180,7 @@ def downgrade() -> None:
         op.drop_column('FoodItem', column)
 
     # Restore old source enum
-    op.execute("ALTER TYPE source_type_enum RENAME TO source_type_enum_old")
-    op.execute("CREATE TYPE source_type_enum AS ENUM ('OPEN_FOOD_FACTS', 'GENERIC', 'USER_ADDED')")
-    op.execute("ALTER TABLE \"FoodItem\" ALTER COLUMN source TYPE source_type_enum USING source::text::source_type_enum")
-    op.execute("DROP TYPE source_type_enum_old")
-
+    source_type_enum.drop(op.get_bind(), checkfirst=True)
+    
     # Restore open_food_facts_id column
     op.add_column('FoodItem', sa.Column('open_food_facts_id', sa.String(length=30), nullable=True))

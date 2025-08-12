@@ -51,7 +51,7 @@ class RecipeBase(BaseModel):
     thumbnail_url: Optional[HttpUrl] = Field(None)
     
     # Source tracking
-    api_source: SourceTypes = Field(SourceTypes.GENERIC)
+    source: SourceTypes = Field(SourceTypes.GENERIC)
     
     # API response data
     raw_api_data: Optional[str] = Field(None)
@@ -105,11 +105,11 @@ class RecipeList(BaseModel):
     yield_servings: Optional[int] = None
     calories_per_serving: Optional[float] = None
     total_time_minutes: Optional[float] = None
-    api_source: SourceTypes
+    source: SourceTypes
     image_url: Optional[HttpUrl] = None
 
 class RecipeWithIngredients(RecipeRead):
     """Schema for recipe with ingredients"""
-    from .meal_plan_schemas import RecipeIngredientWithFood
+    from .recipe_ingredient_schemas import RecipeIngredientWithFood
     
     recipe_ingredients: List["RecipeIngredientWithFood"] = []

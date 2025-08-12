@@ -302,7 +302,7 @@ class User(Base):
     body_fat_percentage : Mapped[Optional[float]] = mapped_column(Float(precision=2), nullable=True)
 
     training_type : Mapped[str] = mapped_column(SQLEnum(TrainingTypes, name="training_type_enum"), nullable=False)
-    objective : Mapped[str] = mapped_column(SQLEnum(UserObjective, name="objective_enum"), nullable=False, default=UserObjective.MAINTAIN)
+    objective : Mapped[str] = mapped_column(SQLEnum(UserObjective, name="objective_enum"), nullable=False, default=UserObjective.MAINTENANCE)
 
     dietary_preferences : Mapped[Optional[str]] = mapped_column(Text)
     dietary_dislikes : Mapped[Optional[str]] = mapped_column(Text)

@@ -25,12 +25,6 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str 
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 24 * 7 * 60
     
-      
-    USDA_API_URL : str 
-    USDA_API_KEY: str
-    
-    OPEN_FOOD_FACTS_API_URL: str
-    
     class Config:
         env_file=".env"
         env_file_encoding="utf-8"

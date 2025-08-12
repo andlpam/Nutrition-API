@@ -222,8 +222,7 @@ class MealPlan(Base):
 
     id : Mapped[int] = mapped_column(primary_key=True)
     meal_id : Mapped[int] = mapped_column(ForeignKey("Meal.id", ondelete="CASCADE"))
-    food_id : Mapped[Optional[int]] = mapped_column(ForeignKey("FoodItem.id", ondelete="CASCADE"))
-    recipe_id : Mapped[Optional[int]] = mapped_column(ForeignKey("Recipe.id", ondelete="CASCADE"))
+    recipe_ingredients_id : Mapped[int] = mapped_column(ForeignKey("RecipeIngredient.id", ondelete="CASCADE"))
     daily_plan_id : Mapped[Optional[int]] = mapped_column(ForeignKey(column="DailyPlan.id", ondelete="CASCADE"))
 
     # Quantity information
@@ -252,13 +251,6 @@ class MealPlan(Base):
     def __repr__(self):
         return f"""MealPlan(id={self.id}, meal_id={self.meal_id}, food_id={self.food_id}, 
                 recipe_id={self.recipe_id}, logged_calories={self.logged_calories})"""
-
-    def validate_food_or_recipe(self):
-        """Ensure that either food_id or recipe_id is set, but not both"""
-        if self.food_id is not None and self.recipe_id is not None:
-            raise ValueError("MealPlan entry cannot have both food_id and recipe_id")
-        if self.food_id is None and self.recipe_id is None:
-            raise ValueError("MealPlan entry must have either food_id or recipe_id")
 
 class DailyPlan(Base):
 

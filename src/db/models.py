@@ -1,6 +1,6 @@
 #Models, Session Local,Base
 from datetime import datetime
-from typing import List, Optional
+from typing import List, Optional, Union
 #Usar Column apenas para tabelas de juncao sem atributos adicionais
 from sqlalchemy import Column, Integer, ForeignKey, DateTime, String, Float, Boolean, func, Enum as SQLEnum, Text
 from sqlalchemy.orm import relationship, mapped_column, Mapped
@@ -201,30 +201,17 @@ class RecipeIngredient(Base):
         return f"""RecipeIngredient(id={self.id}, recipe_id={self.recipe_id}, food_id={self.food_id}, 
                 quantity_g={self.quantity_g}, quantity_unit='{self.quantity_unit}')"""
 
-class Meal(Base):
-
-    __tablename__ = "Meal"
-
-    id : Mapped[int] = mapped_column(primary_key=True)
-
-    meal_type : Mapped[str] = mapped_column(SQLEnum(MealTypes, name="meal_type_enum", create_type=True))
-    meal_date : Mapped[datetime] = mapped_column(DateTime, nullable=False)
-
-    created_at : Mapped[datetime] = mapped_column(server_default=func.now())
-    updated_at : Mapped[Optional[datetime]] = mapped_column(onupdate=func.now())
-
-    def __repr__(self):
-        return f"""Meal(id={self.id}, meal_type={self.meal_type}, meal_date={self.meal_date})"""
-
 class MealPlan(Base):
 
     __tablename__ = "MealPlan"
 
     id : Mapped[int] = mapped_column(primary_key=True)
-    meal_id : Mapped[int] = mapped_column(ForeignKey("Meal.id", ondelete="CASCADE"))
-    recipe_ingredients_id : Mapped[int] = mapped_column(ForeignKey("RecipeIngredient.id", ondelete="CASCADE"))
     daily_plan_id : Mapped[Optional[int]] = mapped_column(ForeignKey(column="DailyPlan.id", ondelete="CASCADE"))
-
+    recipe_id : Mapped[Optional[int]] = mapped_column(ForeignKey(column="Recipe.id", ondelete="SET NULL"))
+    food_id : Mapped[Optional[int]] = mapped_column(ForeignKey(column="FoodItem.id", ondelete="SET NULL"))
+    
+    meal_type : Mapped[str] = mapped_column(SQLEnum(MealTypes, name="meal_type_enum", create_type=True))
+    meal_date : Mapped[datetime] = mapped_column(DateTime, nullable=False)
     # Quantity information
     quantity_consumed_g : Mapped[Optional[float]] = mapped_column(Float(2))
     quantity_consumed_unit : Mapped[Optional[str]] = mapped_column(String(50))  # Changed from Integer to String for unit names
@@ -244,13 +231,14 @@ class MealPlan(Base):
 
     # Relationships
     daily_plan : Mapped[Optional["DailyPlan"]] = relationship(back_populates="meals")
-    meal: Mapped["Meal"] = relationship()
-    food: Mapped[Optional["Food"]] = relationship()
-    recipe: Mapped[Optional["Recipe"]] = relationship()
+    food : Mapped[Optional["Food"]] = relationship(back_populates="meal_plans")
+    recipe : Mapped[Optional["Recipe"]] = relationship(back_populates="meal_plans")
+
 
     def __repr__(self):
-        return f"""MealPlan(id={self.id}, meal_id={self.meal_id}, food_id={self.food_id}, 
-                recipe_id={self.recipe_id}, logged_calories={self.logged_calories})"""
+        return f"""MealPlan(id={self.id}, recipe_ingredients_id={self.recipe_ingredients_id}, 
+                logged_calories={self.logged_calories})"""
+                
 
 class DailyPlan(Base):
 

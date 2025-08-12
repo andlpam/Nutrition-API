@@ -2,7 +2,7 @@
 from datetime import datetime
 from typing import List, Optional, Union
 #Usar Column apenas para tabelas de juncao sem atributos adicionais
-from sqlalchemy import Column, Integer, ForeignKey, DateTime, String, Float, Boolean, func, Enum as SQLEnum, Text
+from sqlalchemy import Column, Integer, ForeignKey, DateTime, String, Float, Boolean, func, Enum as SQLEnum, Text, Numeric
 from sqlalchemy.orm import relationship, mapped_column, Mapped
 from ..schemas.enums import TrainingTypes, SourceTypes, MealTypes, UserObjective
 from .database import Base
@@ -158,13 +158,13 @@ class Recipe(Base):
     thumbnail_url : Mapped[Optional[str]] = mapped_column(String(500))
 
     # Source tracking
-    api_source : Mapped[str] = mapped_column(SQLEnum(SourceTypes, name="source_type_enum"), nullable=False, default=SourceTypes.GENERIC)
+    source : Mapped[str] = mapped_column(SQLEnum(SourceTypes, name="source_type_enum"), nullable=False, default=SourceTypes.GENERIC)
 
     # API response data
     raw_api_data : Mapped[Optional[str]] = mapped_column(Text)
 
     # Relationships
-    ingredients : Mapped["RecipeIngredient"] = relationship(back_populates="recipe")
+    ingredients : Mapped[List["RecipeIngredient"]] = relationship(back_populates="recipe")
     meal_plans : Mapped[List["MealPlan"]] = relationship(back_populates="recipe")
     # Timestamps
     created_at : Mapped[datetime] = mapped_column(server_default=func.now())
@@ -172,7 +172,7 @@ class Recipe(Base):
 
     def __repr__(self) -> str:
         return f"""Recipe(id={self.id}, name='{self.name}', yield_servings={self.yield_servings}, 
-                calories_per_serving={self.calories_per_serving}, api_source='{self.api_source}')"""
+                calories_per_serving={self.calories_per_serving}, source='{self.source}')"""
 
 class RecipeIngredient(Base):
 
@@ -236,7 +236,8 @@ class MealPlan(Base):
 
 
     def __repr__(self):
-        return f"""MealPlan(id={self.id}, recipe_ingredients_id={self.recipe_ingredients_id}, 
+        return f"""MealPlan(id={self.id}, daily_plan_id={self.daily_plan_id}, 
+                recipe_id={self.recipe_id}, food_id={self.food_id}, 
                 logged_calories={self.logged_calories})"""
                 
 
@@ -303,10 +304,10 @@ class User(Base):
     training_type : Mapped[str] = mapped_column(SQLEnum(TrainingTypes, name="training_type_enum"), nullable=False)
     objective : Mapped[str] = mapped_column(SQLEnum(UserObjective, name="objective_enum"), nullable=False, default=UserObjective.MAINTAIN)
 
-    dietary_preferences : Mapped[Optional[str]] = mapped_column(String(500))
-    dietary_dislikes : Mapped[Optional[str]] = mapped_column(String(500))
-    allergies : Mapped[Optional[str]] = mapped_column(String(500))
-    intolerances : Mapped[Optional[str]] = mapped_column(String(500))
+    dietary_preferences : Mapped[Optional[str]] = mapped_column(Text)
+    dietary_dislikes : Mapped[Optional[str]] = mapped_column(Text)
+    allergies : Mapped[Optional[str]] = mapped_column(Text)
+    intolerances : Mapped[Optional[str]] = mapped_column(Text)
     dietary_approach : Mapped[Optional[str]] = mapped_column(String(100))
 
     nutri_plans : Mapped[List["NutritionPlan"]] = relationship(back_populates="user")

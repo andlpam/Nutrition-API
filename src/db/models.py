@@ -247,7 +247,7 @@ class DailyPlan(Base):
     id : Mapped[int] = mapped_column(primary_key=True)
     nutrition_plan_id : Mapped[Optional[int]] = mapped_column(ForeignKey(column="NutritionPlan.id", ondelete="CASCADE"))
 
-    plan_date : Mapped[datetime] = mapped_column(DateTime, server_default=func.date_trunc('minute', func.now()))
+    plan_date : Mapped[datetime] = mapped_column(DateTime, server_default=func.date_trunc('day', func.now()))
     notes : Mapped[Optional[str]] = mapped_column(String(1000))
 
     meals : Mapped[List["MealPlan"]] = relationship(back_populates="daily_plan")

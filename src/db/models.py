@@ -94,7 +94,7 @@ class Food(Base):
 
     # Relationships
     recipe_ingredients : Mapped[List["RecipeIngredient"]] = relationship(back_populates="food")
-
+    meal_plans : Mapped[List["MealPlan"]] = relationship(back_populates="food")
     # Timestamps
     created_at : Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at : Mapped[Optional[datetime]] = mapped_column(onupdate=func.now())
@@ -164,8 +164,8 @@ class Recipe(Base):
     raw_api_data : Mapped[Optional[str]] = mapped_column(Text)
 
     # Relationships
-    ingredients : Mapped[List["RecipeIngredient"]] = relationship(back_populates="recipe")
-
+    ingredients : Mapped["RecipeIngredient"] = relationship(back_populates="recipe")
+    meal_plans : Mapped[List["MealPlan"]] = relationship(back_populates="recipe")
     # Timestamps
     created_at : Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at : Mapped[Optional[datetime]] = mapped_column(onupdate=func.now())

@@ -21,56 +21,56 @@ class Food(Base):
     # Basic food information
     name : Mapped[str] = mapped_column(String(200))
     brand_name : Mapped[Optional[str]] = mapped_column(String(200))
-    food_type : Mapped[Optional[str]] = mapped_column(String(50))  # Generic/Brand from FatSecret
-    food_category : Mapped[Optional[str]] = mapped_column(String(100))
+    food_type : Mapped[Optional[str]] = mapped_column(String(200))  # Generic/Brand from FatSecret
+    food_category : Mapped[Optional[str]] = mapped_column(String(200))
 
     # Edamam specific fields
-    edamam_uri : Mapped[Optional[str]] = mapped_column(String(300))
+    edamam_uri : Mapped[Optional[str]] = mapped_column(String(200))
     edamam_measure_label : Mapped[Optional[str]] = mapped_column(String(100))
     edamam_measure_weight : Mapped[Optional[float]] = mapped_column(Float(precision=2))
 
     # Nutritional information per 100g (standardized)
-    calories_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    protein_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    carbs_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    fat_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    fiber_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    sugar_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    calories_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    protein_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    carbs_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    fat_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    fiber_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    sugar_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
 
     # Fat breakdown
-    saturated_fat_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    monounsaturated_fat_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    polyunsaturated_fat_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    trans_fat_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    saturated_fat_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    monounsaturated_fat_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    polyunsaturated_fat_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    trans_fat_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
 
     # Minerals (mg per 100g)
-    sodium_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    potassium_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    calcium_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    iron_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    magnesium_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    phosphorus_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    zinc_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    sodium_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    potassium_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    calcium_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    iron_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    magnesium_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    phosphorus_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    zinc_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
 
     # Vitamins
-    vitamin_a_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mcg RAE
-    vitamin_c_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
-    vitamin_d_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mcg
-    vitamin_e_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
-    vitamin_k_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mcg
-    vitamin_b6_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
-    vitamin_b12_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mcg
-    folate_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mcg
-    niacin_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
-    riboflavin_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
-    thiamin_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
+    vitamin_a_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))  # mcg RAE
+    vitamin_c_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))  # mg
+    vitamin_d_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))  # mcg
+    vitamin_e_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))  # mg
+    vitamin_k_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))  # mcg
+    vitamin_b6_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))  # mg
+    vitamin_b12_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))  # mcg
+    folate_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))  # mcg
+    niacin_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))  # mg
+    riboflavin_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))  # mg
+    thiamin_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))  # mg
 
     # Additional nutritional data
-    cholesterol_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
-    caffeine_per_100g : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # mg
+    cholesterol_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))  # mg
+    caffeine_per_100g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))  # mg
 
     # Serving information
-    serving_size_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    serving_size_g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
     serving_description : Mapped[Optional[str]] = mapped_column(String(200))
 
     # Food properties
@@ -83,8 +83,8 @@ class Food(Base):
     cautions : Mapped[Optional[str]] = mapped_column(Text)  # JSON string of caution labels
 
     # Image URLs
-    image_url : Mapped[Optional[str]] = mapped_column(String(500))
-    thumbnail_url : Mapped[Optional[str]] = mapped_column(String(500))
+    image_url : Mapped[Optional[str]] = mapped_column(String(200))
+    thumbnail_url : Mapped[Optional[str]] = mapped_column(String(200))
 
     # Source tracking
     source : Mapped[str] = mapped_column(SQLEnum(SourceTypes, name="source_type_enum", create_type=True), nullable=False, default=SourceTypes.GENERIC)
@@ -113,20 +113,20 @@ class Recipe(Base):
     id : Mapped[int] = mapped_column(primary_key=True)
 
     # External API identifiers
-    edamam_uri : Mapped[Optional[str]] = mapped_column(String(300))
-    fat_secret_recipe_id : Mapped[Optional[str]] = mapped_column(String(50))
+    edamam_uri : Mapped[Optional[str]] = mapped_column(String(200))
+    fat_secret_recipe_id : Mapped[Optional[str]] = mapped_column(String(200))
 
     # Basic recipe information
     name : Mapped[str] = mapped_column(String(200))
     description : Mapped[Optional[str]] = mapped_column(Text)
 
     # Recipe details
-    source : Mapped[Optional[str]] = mapped_column(String(200))  # Source website/publication
-    url : Mapped[Optional[str]] = mapped_column(String(500))  # Original recipe URL
+   
+    url : Mapped[Optional[str]] = mapped_column(String(200))  # Original recipe URL
     yield_servings : Mapped[Optional[int]] = mapped_column(Integer())
-    total_time_minutes : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    prep_time_minutes : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    cook_time_minutes : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    total_time_minutes : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    prep_time_minutes : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    cook_time_minutes : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
 
     # Classification
     cuisine_types : Mapped[Optional[str]] = mapped_column(Text)  # JSON string
@@ -141,21 +141,21 @@ class Recipe(Base):
     total_weight_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
 
     # Per serving nutritional information
-    calories_per_serving : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    protein_per_serving : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    carbs_per_serving : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    fat_per_serving : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    fiber_per_serving : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    sugar_per_serving : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    sodium_per_serving : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    calories_per_serving : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    protein_per_serving : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    carbs_per_serving : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    fat_per_serving : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    fiber_per_serving : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    sugar_per_serving : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    sodium_per_serving : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
 
     # Instructions and ingredients
     ingredient_lines : Mapped[Optional[str]] = mapped_column(Text)  # JSON string of ingredient lines
     instructions : Mapped[Optional[str]] = mapped_column(Text)
 
     # Images
-    image_url : Mapped[Optional[str]] = mapped_column(String(500))
-    thumbnail_url : Mapped[Optional[str]] = mapped_column(String(500))
+    image_url : Mapped[Optional[str]] = mapped_column(String(200))
+    thumbnail_url : Mapped[Optional[str]] = mapped_column(String(200))
 
     # Source tracking
     source : Mapped[str] = mapped_column(SQLEnum(SourceTypes, name="source_type_enum"), nullable=False, default=SourceTypes.GENERIC)
@@ -183,9 +183,9 @@ class RecipeIngredient(Base):
     food_id : Mapped[int] = mapped_column(ForeignKey("FoodItem.id", ondelete="CASCADE"))
 
     # Quantity information for this ingredient in the recipe
-    quantity_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    quantity_unit : Mapped[Optional[str]] = mapped_column(String(50))  # "cups", "tbsp", "pieces", etc.
-    quantity_amount : Mapped[Optional[float]] = mapped_column(Float(precision=2))  # Amount in the specified unit
+    quantity_g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    quantity_unit : Mapped[Optional[str]] = mapped_column(String(200))  # "cups", "tbsp", "pieces", etc.
+    quantity_amount : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))  # Amount in the specified unit
 
     # Optional ingredient description (e.g., "diced", "chopped", "to taste")
     preparation_note : Mapped[Optional[str]] = mapped_column(String(200))
@@ -213,18 +213,18 @@ class MealPlan(Base):
     meal_type : Mapped[str] = mapped_column(SQLEnum(MealTypes, name="meal_type_enum", create_type=True))
     meal_date : Mapped[datetime] = mapped_column(DateTime, nullable=False)
     # Quantity information
-    quantity_consumed_g : Mapped[Optional[float]] = mapped_column(Float(2))
+    quantity_consumed_g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
     quantity_consumed_unit : Mapped[Optional[str]] = mapped_column(String(50))  # Changed from Integer to String for unit names
-    serving_multiplier : Mapped[Optional[float]] = mapped_column(Float(precision=2), default=1.0)
+    serving_multiplier : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2), default=1.0)
 
     # Logged nutritional values (calculated from quantity)
-    logged_calories : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    logged_protein_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    logged_carbs_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    logged_fat_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    logged_fiber_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    logged_sugar_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    logged_sodium_mg : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    logged_calories : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    logged_protein_g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    logged_carbs_g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    logged_fat_g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    logged_fiber_g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    logged_sugar_g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    logged_sodium_mg : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
 
     created_at : Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at : Mapped[Optional[datetime]] = mapped_column(onupdate=func.now())
@@ -267,10 +267,10 @@ class NutritionPlan(Base):
     end_using_date : Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     training_type : Mapped[str] = mapped_column(SQLEnum(TrainingTypes, name="training_type_enum", create_type=True), nullable=False)
 
-    target_calories : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    target_protein_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    target_carbs_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    target_fat_g : Mapped[Optional[float]] = mapped_column(Float(precision=2))
+    target_calories : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    target_protein_g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    target_carbs_g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    target_fat_g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
 
     is_active : Mapped[bool] = mapped_column(Boolean(), default=True)
 
@@ -297,9 +297,9 @@ class User(Base):
     ethnicity : Mapped[Optional[str]] = mapped_column(String(50))
     living_country : Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
 
-    height_cm : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    weight_kg : Mapped[Optional[float]] = mapped_column(Float(precision=2))
-    body_fat_percentage : Mapped[Optional[float]] = mapped_column(Float(precision=2), nullable=True)
+    height_cm : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    weight_kg : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))
+    body_fat_percentage : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2), nullable=True)
 
     training_type : Mapped[str] = mapped_column(SQLEnum(TrainingTypes, name="training_type_enum"), nullable=False)
     objective : Mapped[str] = mapped_column(SQLEnum(UserObjective, name="objective_enum"), nullable=False, default=UserObjective.MAINTENANCE)

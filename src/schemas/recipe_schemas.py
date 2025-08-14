@@ -1,6 +1,6 @@
 
-from pydantic import BaseModel, Field, ConfigDict, HttpUrl
-from typing import Optional, List
+from pydantic import BaseModel, Field, ConfigDict, HttpUrl, model_validator, field_validator
+from typing import Optional, List, Any
 from datetime import datetime
 from .enums import SourceTypes
 
@@ -14,7 +14,6 @@ class RecipeBase(BaseModel):
     fat_secret_recipe_id: Optional[str] = Field(None, max_length=50)
     
     # Recipe details
-    source: Optional[str] = Field(None, max_length=200)
     url: Optional[HttpUrl] = Field(None)
     yield_servings: Optional[int] = Field(None, ge=1)
     total_time_minutes: Optional[float] = Field(None, ge=0)
@@ -55,7 +54,7 @@ class RecipeBase(BaseModel):
     
     # API response data
     raw_api_data: Optional[str] = Field(None)
-
+    
 class RecipeCreate(RecipeBase):
     """Schema for creating a new recipe"""
     pass
@@ -64,6 +63,7 @@ class RecipeUpdate(BaseModel):
     """Schema for updating a recipe"""
     name: Optional[str] = Field(None, max_length=200)
     description: Optional[str] = Field(None)
+    
     source: Optional[str] = Field(None, max_length=200)
     url: Optional[HttpUrl] = Field(None)
     yield_servings: Optional[int] = Field(None, ge=1)

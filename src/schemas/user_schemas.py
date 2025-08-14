@@ -2,7 +2,7 @@
 from pydantic import BaseModel, Field, PositiveInt, ConfigDict, PositiveFloat, EmailStr
 from typing import Optional, List, Annotated 
 from datetime import datetime
-from .enums import UserSex, UserActivity, UserEthnicity, UserObjective, TrainingTypes
+from .enums import UserSex, UserActivity, UserEthnicity, UserObjective, TrainingTypes, CautionLabel
 from .nutrition_plan_schemas import NutritionPlanList
 
 class UserBase(BaseModel):
@@ -16,11 +16,13 @@ class UserBase(BaseModel):
     height_cm: Optional[float] = Field(None, ge=0, le=260)
     weight_kg: Optional[float] = Field(None, ge=0, le=635.5)
     training_type: TrainingTypes
+    objective : UserObjective = UserObjective.MAINTAIN
+    living_country: Optional[str] = Field(None, max_length=100)
     
     dietary_preferences: Optional[str] = Field(None, max_length=500)
     dietary_dislikes: Optional[str] = Field(None, max_length=500)
-    allergies: Optional[str] = Field(None, max_length=500)
-    intolerances: Optional[str] = Field(None, max_length=500)
+    allergies: Optional[CautionLabel] = Field(None, max_length=500)
+    intolerances: Optional[CautionLabel] = Field(None, max_length=500)
     dietary_approach: Optional[str] = Field(None, max_length=100)
     
     is_active: bool = Field(True)
@@ -30,16 +32,22 @@ class UserParametersInput(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
     sex: UserSex
     age: PositiveInt
+    ethnicity: UserEthnicity
     
     height: Annotated[PositiveFloat, Field(lt=2.60)]
     weight: Annotated[PositiveFloat, Field(lt=635.5)]
-    
-    ethnicity: UserEthnicity
+    training_type : TrainingTypes
+    objective : UserObjective = UserObjective.WEIGHT_LOSS
     living_country : Annotated[str, Field(max_length=100, default=None, alias="livingCountry")] = None
+    
+    dietary_preferences: Optional[str] = Field(None, max_length=500)
+    dietary_dislikes: Optional[str] = Field(None, max_length=500)
+    allergies: Optional[CautionLabel] = Field(None, max_length=500)
+    intolerances: Optional[CautionLabel] = Field(None, max_length=500)
+    dietary_approach: Optional[str] = Field(None, max_length=100)
     
     activity: UserActivity
     body_fat_percentage: Annotated[Optional[PositiveFloat], Field(gt=0, lt=100, default=None, alias="bodyFatPercentage")] = None
-    objective: UserObjective
     
 
 class UserCreate(UserBase):
@@ -63,8 +71,8 @@ class UserUpdate(BaseModel):
     
     dietary_preferences: Optional[str] = Field(None, max_length=500)
     dietary_dislikes: Optional[str] = Field(None, max_length=500)
-    allergies: Optional[str] = Field(None, max_length=500)
-    intolerances: Optional[str] = Field(None, max_length=500)
+    allergies: Optional[CautionLabel] = Field(None, max_length=500)
+    intolerances: Optional[CautionLabel] = Field(None, max_length=500)
     dietary_approach: Optional[str] = Field(None, max_length=100)
     
     

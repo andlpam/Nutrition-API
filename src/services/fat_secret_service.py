@@ -3,7 +3,7 @@ from fastapi import HTTPException, status
 import httpx
 from pydantic import ValidationError
 from core.config import get_settings
-from schemas.fat_secret_schemas.foods import FoodsSearchResponse, FoodGetResponse
+from schemas.fat_secret_schemas.food_get import FoodsSearchResponse, FoodGetResponse
 from schemas.fat_secret_schemas.recipes import RecipesSearchResponse, RecipeGetResponse
 from typing import Optional
 import json

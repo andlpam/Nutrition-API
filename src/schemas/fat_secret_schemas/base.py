@@ -1,5 +1,7 @@
-from pydantic import BaseModel, field_validator, Field, ConfigDict
-from typing import TypeVar, Generic, List, Any, Optional
+from pydantic import BaseModel, field_validator, Field, ConfigDict, HttpUrl, Dec
+from typing import TypeVar, Generic, List, Any, Optional, Annotated
+from decimal import Decimal
+from enums import MetricServingUnit, FoodPreferences, ValuesFatSecret, FoodTypeFatSecret
 
 
 class BaseModelConfig(BaseModel):
@@ -12,77 +14,77 @@ class BaseModelConfig(BaseModel):
 class BaseFood(BaseModelConfig):
     food_id: int
     food_name: str
-
-class BaseRecipe(BaseModelConfig):
-    recipe_id: int
-    recipe_name: str
+    food_type : FoodTypeFatSecret
+    food_url : HttpUrl
 
 class Serving(BaseModelConfig):
     # Core serving identifiers
     serving_id: int
     serving_description: str
+    serving_url : Optional[HttpUrl] 
     
     # Measurement fields
-    metric_serving_amount: Optional[float]
-    metric_serving_unit: Optional[str]
+    metric_serving_amount: Optional[Decimal] = None
+    metric_serving_unit: Optional[MetricServingUnit] = None
+    number_of_units: Optional[Decimal]
+    measurement_description : Optional[str]
     
     # Core macronutrients and calories
-    calories: Optional[float]
-    carbohydrate: Optional[float]
-    protein: Optional[float]
-    fat: Optional[float]
-    
+    calories: Optional[Decimal]
+    carbohydrate: Optional[Decimal]
+    protein: Optional[Decimal]
+    fat: Optional[Decimal] 
+
     # Example of other nutrients
-    saturated_fat: Optional[float]
-    polyunsaturated_fat: Optional[float]
-    monounsaturated_fat: Optional[float]
-    trans_fat: Optional[float]
-    cholesterol: Optional[float]
-    sodium: Optional[float]
-    potassium: Optional[float]
-    fiber: Optional[float]
-    sugar: Optional[float]
+    saturated_fat: Optional[Decimal] = None
+    polyunsaturated_fat: Optional[Decimal] = None
+    monounsaturated_fat: Optional[Decimal] = None
+    trans_fat: Optional[Decimal] = None
+    cholesterol: Optional[Decimal] = None
+    sodium: Optional[Decimal] = None
+    potassium: Optional[Decimal] = None
+    fiber: Optional[Decimal] = None
+    sugar: Optional[Decimal] = None
+    added_sugars: Optional[Decimal] = None
+    
     
     # Vitamin and Mineral examples
-    vitamin_a: Optional[float]
-    vitamin_c: Optional[float]
-    calcium: Optional[float]
-    iron: Optional[float]
+    vitamin_a : Optional[Decimal] = None
+    vitamin_c : Optional[Decimal] = None
+    vitamin_d : Optional[Decimal] = None
+    calcium: Optional[Decimal] = None
+    iron: Optional[Decimal] = None
 
-    @field_validator(
-        'calories', 'carbohydrate', 'protein', 'fat', 
-        'saturated_fat', 'polyunsaturated_fat', 'monounsaturated_fat', 
-        'trans_fat', 'cholesterol', 'sodium', 'potassium', 'fiber', 'sugar',
-        'vitamin_a', 'vitamin_c', 'calcium', 'iron', 'metric_serving_amount',
-        mode='before'
-    )
-    @classmethod
-    def coerce_str_to_float(cls, v: Any) -> Optional[float]:
-        """Coerces string values from the API into floats."""
-        if v is None or v == '':
-            return None
-        try:
-            return float(v)
-        except (ValueError, TypeError):
-            # Handle cases where conversion is not possible, e.g., if API sends "N/A"
-            return None
-        
+class Servings(BaseModelConfig):
+    serving : List[Serving] = []
+class FoodImage(BaseModelConfig):
+    image_url : HttpUrl
+    image_type : int
 
-T = TypeVar('T')
+class FoodImages(BaseModelConfig):
+    food_image : List[FoodImage] = []
 
-class PaginatedResponse(BaseModelConfig, Generic[T]):
+class FoodSubCategories(BaseModelConfig):
+    food_sub_category : List[str]
+    
+class PreferenceOrAllergen(BaseModelConfig):
+    id_ : Annotated[int, Field(alias="id")]
+    name : FoodPreferences
+    value : ValuesFatSecret
+
+class Preferences(BaseModelConfig):
+    preference : List[PreferenceOrAllergen]
+
+class PaginatedResponse(BaseModelConfig):
     page_number: int
     max_results: int
     total_results: int
 
-    @field_validator('page_number', 'max_results', 'total_results', mode='before')
-    @classmethod
-    def coerce_str_to_int(cls, v: Any) -> int:
-        """Coerces pagination fields, often sent as strings, to integers."""
-        if v is None:
-            # Or raise an error if these fields are considered mandatory
-            return 0 
-        try:
-            return int(v)
-        except (ValueError, TypeError):
-            return 0
+class Allergens(BaseModelConfig):
+    allergen : List[PreferenceOrAllergen] = []
+
+class FoodAttributes(BaseModelConfig):
+    allergens : Allergens
+    preferences : Preferences
+    
+

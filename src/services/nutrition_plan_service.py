@@ -7,6 +7,8 @@ from datetime import datetime, timedelta
 from ..db.models import User, NutriPlan
 from ..domain.filter_starting_plans import FilterStartingPlans
 from .edamam_service import EdamamService
+from .fat_secret_service import FatSecretService
+from .translator import InformationTranslator
 from ..schemas.edamam_schemas.edamam_request_schemas import (
     MealPlanRequest, Plan, Section, Predicate, Range
 )
@@ -26,6 +28,8 @@ class NutritionPlanService:
     
     def __init__(self):
         self.edamam_service = EdamamService()
+        self.fat_secret_service = FatSecretService()
+        self.translator = InformationTranslator()
     
     async def create_personalized_meal_plan(self, user: User) -> Dict[str, any]:
         """

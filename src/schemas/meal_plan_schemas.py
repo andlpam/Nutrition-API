@@ -1,6 +1,9 @@
-from pydantic import BaseModel, Field, ConfigDict
-from typing import Optional, List
+from pydantic import BaseModel, Field, ConfigDict, model_validator
+from typing import Optional, List, Any
 from datetime import datetime
+from enums import MealTypes
+from .food_schemas import FoodList
+from .recipe_schemas import RecipeList
 
 class MealPlanBase(BaseModel):
     """Base meal plan schema with common fields"""
@@ -9,7 +12,7 @@ class MealPlanBase(BaseModel):
     daily_plan_id: Optional[int] = None
     recipe_id: Optional[int] = None
     food_id: Optional[int] = None
-    meal_type: 'MealTypes' # Forward reference for MealTypes
+    meal_type: Optional[MealTypes] = None
     meal_date: datetime
     quantity_consumed_g: Optional[float] = Field(None, ge=0)
     quantity_consumed_unit: Optional[str] = Field(None, max_length=50)
@@ -30,7 +33,7 @@ class MealPlanCreate(MealPlanBase):
 
 class MealPlanUpdate(BaseModel):
     """Schema for updating a meal plan entry"""
-    meal_type: Optional['MealTypes'] = None # Forward reference for MealTypes
+    meal_type: Optional[MealTypes] = None # Forward reference for MealTypes
     meal_date: Optional[datetime] = None
     quantity_consumed_g: Optional[float] = Field(None, ge=0)
     quantity_consumed_unit: Optional[str] = Field(None, max_length=50)
@@ -53,62 +56,18 @@ class MealPlanRead(MealPlanBase):
 
 class MealPlanWithDetails(MealPlanRead):
     """Schema for meal plan with food/recipe details"""
-    from .food_schemas import FoodList
-    from .recipe_schemas import RecipeList
-
     food: Optional["FoodList"] = None
     recipe: Optional["RecipeList"] = None
 
-# Schema for recipe ingredients - moved to recipe_ingredient_schemas.py
-# The following schemas are now in recipe_ingredient_schemas.py
-# class RecipeIngredientBase(BaseModel):
-#     """Base schema for recipe ingredients"""
-#     recipe_id: int
-#     food_id: int
-#     quantity_g: Optional[float] = Field(None, ge=0)
-#     quantity_unit: Optional[str] = Field(None, max_length=50)
-#     quantity_amount: Optional[float] = Field(None, ge=0)
-#     preparation_note: Optional[str] = Field(None, max_length=200)
-
-# class RecipeIngredientCreate(RecipeIngredientBase):
-#     """Schema for creating a recipe ingredient"""
-#     pass
-
-# class RecipeIngredientUpdate(BaseModel):
-#     """Schema for updating a recipe ingredient"""
-#     quantity_g: Optional[float] = Field(None, ge=0)
-#     quantity_unit: Optional[str] = Field(None, max_length=50)
-#     quantity_amount: Optional[float] = Field(None, ge=0)
-#     preparation_note: Optional[str] = Field(None, max_length=200)
-
-# class RecipeIngredientRead(RecipeIngredientBase):
-#     """Schema for reading a recipe ingredient"""
-#     model_config = ConfigDict(from_attributes=True)
-
-#     id: int
-#     created_at: datetime
-#     updated_at: Optional[datetime] = None
-
-# class RecipeIngredientWithFood(RecipeIngredientRead):
-#     """Schema for recipe ingredient with food details"""
-#     from .food_schemas import FoodList
-
-#     food: Optional["FoodList"] = None
-
-# class RecipeWithIngredients(BaseModel):
-#     """Schema for recipe with its ingredients"""
-#     model_config = ConfigDict(from_attributes=True)
-
-#     from .recipe_schemas import RecipeRead
-
-#     recipe: "RecipeRead"
-#     ingredients: List[RecipeIngredientWithFood] = []
-
-# class FoodWithRecipes(BaseModel):
-#     """Schema for food with recipes that use it"""
-#     model_config = ConfigDict(from_attributes=True)
-
-#     from .food_schemas import FoodRead
-
-#     food: "FoodRead"
-#     used_in_recipes: List[RecipeIngredientRead] = []
+    @classmethod
+    @model_validator(mode='before')
+    def verify_food_recipe(self, v:Any):
+        if isinstance(v,dict):
+            food = v.get("food")
+            recipe = v.get("recipe")
+            if food and recipe is not None:
+                raise ValueError("Both food and recipe cannot be present at the same time.")
+            elif food and recipe is None:
+                raise ValueError("Both cannot be none")
+            else:
+                return v

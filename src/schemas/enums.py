@@ -105,6 +105,26 @@ class CautionLabel(EnumsCaseInsensitive):
     SULFITES = "sulfites"
     FODMAP = "fodmap"
 
+class Allergens(EnumsCaseInsensitive):
+    EGG = "Egg"
+    FISH = "Fish"
+    GLUTEN = "Gluten"
+    LACTOSE = "Lactose"
+    MILK = "Milk"
+    NUTS = "Nuts"
+    PEANUTS = "Peanuts"
+    SESAME = "Sesame"
+    SHELLFISH = "Shellfish"
+    SOY = "Soy"
+
+class FoodPreferences(EnumsCaseInsensitive):
+    VEGAN = "Vegan"
+    VEGETARIAN = "Vegetarian"
+
+class ImageType(EnumsCaseInsensitive):
+    ISOLATED = "2"
+    STANDARD = "1"
+
 class CuisineType(EnumsCaseInsensitive):
     AMERICAN = "american"
     ASIAN = "asian"
@@ -215,6 +235,14 @@ class HealthLabel(EnumsCaseInsensitive):
     ALCOHOL_COCKTAIL = "alcohol-cocktail"
     IMMUNO_SUPPORTIVE = "immuno-supportive"
 
+class MetricServingUnit(EnumsCaseInsensitive):
+    GRAMS = "g"
+    MILLILITERS = "ml"
+    OZ = "oz"
+    KILOGRAMS = "kg"
+    CUP = "cup"
+    TABLESPOON = "tbsp"
+    TEASPOON = "tsp"
 class NutrientTag(EnumsCaseInsensitive):
     ADDED_SUGAR = "SUGAR.added"
     CALCIUM = "CA"

@@ -3,10 +3,10 @@ from fastapi import HTTPException, status
 import httpx
 from pydantic import ValidationError
 from core.config import get_settings
-from schemas.fat_secret_schemas.food_get import FoodsSearchResponse, FoodGetResponse
-from schemas.fat_secret_schemas.recipes import RecipesSearchResponse, RecipeGetResponse
 from typing import Optional
 import json
+from ..schemas.enums import RegionsFatSecret, LanguagesFatSecret, FormatFatSecret
+from ..schemas.fat_secret_schemas.foods import FoodsSearchResponseWrapper, FoodsGetResponseWrapper
 
 settings = get_settings()
 
@@ -23,26 +23,43 @@ class FatSecretService:
             }
         )
     
-    async def search_foods(self, search_expression: str, page_number: int = 0, max_results: int = 50) -> FoodsSearchResponse:
+    async def search_foods(
+        self,
+        search_expression:Optional[str] = None,
+        page_number: Optional[int] = None,
+        max_results: Optional[int] = 20,
+        include_sub_categories: Optional[bool] = True,
+        include_food_images: Optional[bool] = True,
+        include_food_attributes: Optional[bool] = True,
+        flag_default_serving : Optional[bool] = True,
+        region : Optional[RegionsFatSecret] = None,
+        language : Optional[LanguagesFatSecret] = None,
+        format_choice : Optional[FormatFatSecret] = FormatFatSecret.JSON
+        ) -> FoodsSearchResponseWrapper:
         """
         Search for foods in the FatSecret database
         """
         try:
             params = {
-                "method": "foods.search",
                 "search_expression": search_expression,
                 "page_number": page_number,
                 "max_results": max_results,
-                "format": "json"
+                "include_sub_categories": include_sub_categories,
+                "include_food_images": include_food_images,
+                "include_food_attributes": include_food_attributes,
+                "flag_default_serving": flag_default_serving,
+                "region": region,
+                "language": language,
+                "format": format_choice
             }
             
-            response = await self.client.get("/foods/search", params=params)
+            response = await self.client.get("/foods/search/v3", params=params)
             response.raise_for_status()
             
             response_data = response.json()
             
             try:
-                foods_response = FoodsSearchResponse.model_validate(response_data)
+                foods_response = FoodsSearchResponseWrapper.model_validate(response_data)
                 return foods_response
                 
             except ValidationError as validation_error:
@@ -120,24 +137,39 @@ class FatSecretService:
                 detail=f"Unexpected error while processing FatSecret API request: {str(general_error)}"
             )
     
-    async def get_food(self, food_id: str) -> FoodGetResponse:
+    async def get_food(
+        self,
+        food_id:int,
+        format_choice: Optional[FormatFatSecret] = FormatFatSecret.JSON,
+        include_sub_categories: Optional[bool] = True,
+        include_food_images: Optional[bool] = True,
+        include_food_attributes: Optional[bool] = True,
+        flag_default_serving: Optional[bool] = True,
+        region : Optional[RegionsFatSecret] = None,
+        language : Optional[LanguagesFatSecret] = None
+    ) -> FoodsGetResponseWrapper:
         """
         Get detailed information about a specific food
         """
         try:
             params = {
-                "method": "food.get",
                 "food_id": food_id,
-                "format": "json"
+                "format": format_choice,
+                "include_sub_categories": include_sub_categories,
+                "include_food_images": include_food_images,
+                "include_food_attributes": include_food_attributes,
+                "flag_default_serving": flag_default_serving,
+                "region": region,
+                "language": language
             }
             
-            response = await self.client.get("/rest/server.api", params=params)
+            response = await self.client.get("/rest/food/v4", params=params)
             response.raise_for_status()
             
             response_data = response.json()
             
             try:
-                food_response = FoodGetResponse.model_validate(response_data)
+                food_response = FoodsGetResponseWrapper.model_validate(response_data)
                 return food_response
                 
             except ValidationError as validation_error:
@@ -173,117 +205,7 @@ class FatSecretService:
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail=f"Failed to connect to FatSecret API: {str(request_error)}"
             )
-    
-    async def search_recipes(self, search_expression: str, page_number: int = 0, max_results: int = 50) -> RecipesSearchResponse:
-        """
-        Search for recipes in the FatSecret database
-        """
-        try:
-            params = {
-                "method": "recipes.search",
-                "search_expression": search_expression,
-                "page_number": page_number,
-                "max_results": max_results,
-                "format": "json"
-            }
             
-            response = await self.client.get("/rest/server.api", params=params)
-            response.raise_for_status()
-            
-            response_data = response.json()
-            
-            try:
-                recipes_response = RecipesSearchResponse.model_validate(response_data)
-                return recipes_response
-                
-            except ValidationError as validation_error:
-                raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                    detail=f"Invalid recipes response from FatSecret API: {validation_error}"
-                )
-                
-        except httpx.HTTPStatusError as http_error:
-            status_code = http_error.response.status_code
-            
-            match status_code:
-                case 400:
-                    raise HTTPException(
-                        status_code=status.HTTP_400_BAD_REQUEST,
-                        detail="Invalid search parameters for FatSecret recipes API"
-                    )
-                
-                case 404:
-                    raise HTTPException(
-                        status_code=status.HTTP_404_NOT_FOUND,
-                        detail="No recipes found matching the search criteria"
-                    )
-                
-                case _:
-                    raise HTTPException(
-                        status_code=status.HTTP_502_BAD_GATEWAY,
-                        detail=f"FatSecret recipes API error {status_code}: {http_error.response.text}"
-                    )
-                    
-        except httpx.RequestError as request_error:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"Failed to connect to FatSecret recipes API: {str(request_error)}"
-            )
-    
-    async def get_recipe(self, recipe_id: str) -> RecipeGetResponse:
-        """
-        Get detailed information about a specific recipe
-        """
-        try:
-            params = {
-                "method": "recipe.get",
-                "recipe_id": recipe_id,
-                "format": "json"
-            }
-            
-            response = await self.client.get("/rest/server.api", params=params)
-            response.raise_for_status()
-            
-            response_data = response.json()
-            
-            try:
-                recipe_response = RecipeGetResponse.model_validate(response_data)
-                return recipe_response
-                
-            except ValidationError as validation_error:
-                raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                    detail=f"Invalid recipe response from FatSecret API: {validation_error}"
-                )
-                
-        except httpx.HTTPStatusError as http_error:
-            status_code = http_error.response.status_code
-            
-            match status_code:
-                case 400:
-                    raise HTTPException(
-                        status_code=status.HTTP_400_BAD_REQUEST,
-                        detail="Invalid recipe_id parameter for FatSecret API"
-                    )
-                
-                case 404:
-                    raise HTTPException(
-                        status_code=status.HTTP_404_NOT_FOUND,
-                        detail=f"Recipe with ID {recipe_id} not found in FatSecret database"
-                    )
-                
-                case _:
-                    raise HTTPException(
-                        status_code=status.HTTP_502_BAD_GATEWAY,
-                        detail=f"FatSecret recipe API error {status_code}: {http_error.response.text}"
-                    )
-                    
-        except httpx.RequestError as request_error:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"Failed to connect to FatSecret recipe API: {str(request_error)}"
-            )
-    
     async def close_client(self):
         """Close the HTTP client"""
         await self.client.aclose()

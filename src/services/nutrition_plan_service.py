@@ -53,6 +53,8 @@ class NutritionPlanService:
                 
                 # Validate the meal plan
                 validation_response = await self.edamam_service.validate_meals(meal_plan_request)
+                
+                destructured_recipes = 
 
                 validate_meals = await self.get_validation_from_fat_secret(meal_plan_response, user)
                 """

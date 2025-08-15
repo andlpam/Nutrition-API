@@ -2,7 +2,8 @@
 from fastapi import HTTPException, status
 import httpx
 from schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest
-from schemas.edamam_schemas.edamam_response_schemas import MealPlanResponse
+from schemas.edamam_schemas.edamam_response_schemas import MealPlanResponse, RecipesGetResponse
+from schemas.edamam_schemas.errors import ErrorResponse
 from core.config import get_settings
 from pydantic import ValidationError, HttpUrl
 from typing import Optional, List
@@ -135,28 +136,64 @@ class EdamamService:
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail=f"Unexpected error while processing Edamam API request: {str(general_error)}"
             )
-    async def get_recipes_by_uri(self, uri : HttpUrl, beta :Optional[bool] = True, field : Optional[List[RecipeFieldsEdamam]]= None, accept_language : Optional[str] = None):
-        
+    async def get_recipes_by_uri(self, uri : HttpUrl, beta :Optional[bool] = True, field : Optional[List[RecipeFieldsEdamam]]= None, accept_language : Optional[str] = None) -> RecipesGetResponse:
+
         params = {
             "uri" : uri,
             "beta" : beta,
             "field" : field,
-            "accept_language" : accept_language
+        }
+        headers = {
+            "Accept-Language": accept_language
         }
         
-        try :
-            
+        try :   
             response = await self.client.get(
                 url=f"{self.base_url}/api/recipes/v2/by-uri",
-                params=params
+                params=params,
+                headers=headers
             )
             
             response.raise_for_status()
-            
             response_data = response.json()
-            
-            try :
-                response_schema = 
+
+            try:
+                response_schema = RecipesGetResponse.model_validate(response_data)
+                return response_schema
+            except ValidationError as validation_error:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=f"Invalid response from Edamam API: {str(validation_error)}"
+                )
+        except httpx.HTTPStatusError as e:
+            try:
+                error = ErrorResponse.model_validate(e.response.json())
+                if e.response.status_code == status.HTTP_400_BAD_REQUEST:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"Bad request to Edamam API: {error.model_dump_json()}"
+                    )
+                else:
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail=f"Permissions denied, you do not have access to this resource: {error.model_dump_json()}"
+                    )
+            except ValidationError:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=f"Edamam API returned invalid error response: {e.response.text}"
+                )
+                
+        except httpx.RequestError as e:
+            raise HTTPException(
+                status_code=e.response.status_code,
+                detail=f"Failed to connect to Edamam API: {str(e)}"
+            )
+        except Exception as e:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Unexpected error while processing Edamam API request: {str(e)}"
+            )
 
     async def close_client(self):
         """Close the HTTP client"""

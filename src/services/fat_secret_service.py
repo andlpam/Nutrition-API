@@ -5,8 +5,8 @@ from pydantic import ValidationError
 from core.config import get_settings
 from typing import Optional
 import json
-from ..schemas.enums import RegionsFatSecret, LanguagesFatSecret, FormatFatSecret
-from ..schemas.fat_secret_schemas.foods import FoodsSearchResponseWrapper, FoodsGetResponseWrapper
+from ..schemas.enums import RegionsFatSecret, LanguagesFatSecret, FormatFatSecret, BrandTypeFatSecret
+from ..schemas.fat_secret_schemas.foods import FoodBrandsResponseWrapper, FoodsSearchResponseWrapper, FoodsGetResponseWrapper
 
 settings = get_settings()
 
@@ -206,6 +206,64 @@ class FatSecretService:
                 detail=f"Failed to connect to FatSecret API: {str(request_error)}"
             )
             
+    async def get_all_food_brands(
+        self,
+        starts_with : str = None,
+        brand_type : Optional[BrandTypeFatSecret] = None,
+        region : Optional[RegionsFatSecret] = None,
+        language : Optional[LanguagesFatSecret] = None,
+        format_choice : Optional[FormatFatSecret] = FormatFatSecret.JSON
+    ) -> FoodBrandsResponseWrapper:
+        params = {
+            "starts_with": starts_with,
+            "brand_type": brand_type,
+            "region": region,
+            "language": language,
+            "format": format_choice
+        }
+        try :
+            response = await self.client.get("/rest/brands/v2", params=params)
+            
+            response.raise_for_status()
+            
+            response_data = response.json()
+            
+            try:
+                brands_response = FoodBrandsResponseWrapper.model_validate(response_data)
+                return brands_response
+            except ValidationError as validation_error:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=f"Invalid brands response from FatSecret API: {validation_error}"
+                )
+        except httpx.HTTPStatusError as http_error:
+            status_code = http_error.response.status_code
+
+            match status_code:
+                case 400:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="Invalid parameters for FatSecret API"
+                    )
+
+                case 404:
+                    raise HTTPException(
+                        status_code=status.HTTP_404_NOT_FOUND,
+                        detail="Food brands not found in FatSecret database"
+                    )
+
+                case _:
+                    raise HTTPException(
+                        status_code=status.HTTP_502_BAD_GATEWAY,
+                        detail=f"FatSecret API error {status_code}: {http_error.response.text}"
+                    )
+
+        except httpx.RequestError as request_error:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=f"Failed to connect to FatSecret API: {str(request_error)}"
+            )
+
     async def close_client(self):
         """Close the HTTP client"""
         await self.client.aclose()

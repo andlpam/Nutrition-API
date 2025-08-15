@@ -21,6 +21,12 @@ class UserActivity(int, Enum):
     HEAVY_EXERCISE = 4
     ATHLETE = 5
 
+class UserActivityEdamam(str,Enum):
+    SEDENTARY = "sedentary"
+    MODERATELY_ACTIVE = "moderately-active"
+    VIGOROUSLY_ACTIVE = "vigorously-active"
+    EXTREMELY_ACTIVE = "extremely-active"
+
 class UserEthnicity(str, Enum):
     AFRICAN_CARIBBEAN = "African Caribbean"
     BLACK_AFRICAN = "Black African"
@@ -67,15 +73,6 @@ class DietLabel(EnumsCaseInsensitive):
     LOW_CARB = "low-carb"
     LOW_FAT = "low-fat"
     LOW_SODIUM = "low-sodium"
-
-#Enums for the real application---------------------------------------
-
-class MealTypes(EnumsCaseInsensitive):
-    BREAKFAST = "breakfast"
-    LUNCH = "lunch"
-    DINNER = "dinner"
-    SNACK = "snack"
-
 
 class TrainingTypes(EnumsCaseInsensitive):
     STRENGTH = "strength"
@@ -186,11 +183,17 @@ class MealType(EnumsCaseInsensitive):
     MAIN = "main"
     DESSERT = "dessert"
 
-class ImageSizes(EnumsCaseInsensitive):
+class ImageSizesEdamam(EnumsCaseInsensitive):
     THUMBNAIL = "Thumbnail"
     SMALL = "Small"
-    LARGE = "Large"
     REGULAR = "Regular"
+    LARGE = "Large"
+
+class ImageMeasurementsEdamam(EnumsCaseInsensitive):
+    THUMBNAIL = "100"
+    SMALL = "200"
+    REGULAR = "300"
+    LARGE = "600"
 
 
 class HealthLabel(EnumsCaseInsensitive):
@@ -280,8 +283,10 @@ class NutrientTag(EnumsCaseInsensitive):
     WATER = "WATER"
     ZN = "ZN"
 
-class ResponseStatusEdamam(str, Enum):
-    OK = "ok"
+class ResponseStatusEdamam(EnumsCaseInsensitive):
+    OK = "OK"
+    INCOMPLETE = "INCOMPLETE"
+    TIME_OUT = "TIME_OUT"
 
 class RegionsFatSecret(EnumsCaseInsensitive):
     AFGHANISTAN = "AF"
@@ -525,3 +530,53 @@ class LanguagesFatSecret(EnumsCaseInsensitive):
 class FormatFatSecret(EnumsCaseInsensitive):
     JSON = "json"
     XML = "xml"
+    
+class BrandTypeFatSecret(EnumsCaseInsensitive):
+    MANUFACTURER = "manufacturer"
+    RESTAURANT = "restaurant"
+    SUPERMARKET = "supermarket"
+    
+class httpResponsesEdamam(EnumsCaseInsensitive):
+    SUCCESS = "200"
+    BAD_REQUEST = "400"
+    FORBIDDEN = "403"
+    
+class RecipeFieldsEdamam(EnumsCaseInsensitive):
+    URI = "uri"
+    LABEL = "label"
+    IMAGE = "image"
+    IMAGES = "images"
+    SOURCE = "source"
+    URL = "url"
+    SHARE_AS = "shareAs"
+    YIELD = "yield"
+    DIET_LABELS = "dietLabels"
+    HEALTH_LABELS = "healthLabels"
+    CAUTIONS = "cautions"
+    INGREDIENT_LINES = "ingredientLines"
+    INGREDIENTS = "ingredients"
+    CALORIES = "calories"
+    GLYCEMIC_INDEX = "glycemicIndex"
+    INFLAMMATORY_INDEX = "inflammatoryIndex"
+    TOTAL_CO2_EMISSIONS = "totalCO2Emissions"
+    CO2_EMISSIONS_CLASS = "co2EmissionsClass"
+    TOTAL_WEIGHT = "totalWeight"
+    TOTAL_TIME = "totalTime"
+    CUISINE_TYPE = "cuisineType"
+    MEAL_TYPE = "mealType"
+    DISH_TYPE = "dishType"
+    TOTAL_NUTRIENTS = "totalNutrients"
+    TOTAL_DAILY = "totalDaily"
+    DIGEST = "digest"
+    TAGS = "tags"
+    EXTERNAL_ID = "externalId"
+
+class co2EmissionsEdamam(EnumsCaseInsensitive):
+    C02_A_PLUS = "A+"
+    C02_A = "A"
+    C02_B = "B"
+    C02_C = "C"
+    C02_D = "D"
+    C02_E = "E"
+    C02_F = "F"
+    C02_G = "G"

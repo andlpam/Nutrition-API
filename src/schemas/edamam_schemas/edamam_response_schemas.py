@@ -1,114 +1,113 @@
-from pydantic import BaseModel, Field, ConfigDict, HttpUrl
-from typing import Annotated, List, Optional, Dict
-from src.schemas.enums import MealType, ResponseStatusEdamam
+from pydantic import BaseModel, Field, ConfigDict, HttpUrl, model_validator, RootModel
+from typing import Annotated, List, Optional, Dict, Any
+from ..enums import MealType, ResponseStatusEdamam, ImageSizesEdamam, ImageMeasurementsEdamam, DietLabel,HealthLabel,CautionLabel, CuisineType, DishType, MetricServingUnit, co2EmissionsEdamam
+from decimal import Decimal
+from .edamam_request_schemas import Section
 
-
-class ReceiveBaseModel(BaseModel):
+class ResponseBaseModel(BaseModel):
     model_config = ConfigDict(strict=True,
                               populate_by_name=True,
-                              extra="forbid")
+                              extra="ignore")
+    
 
+class RecipeImages(ResponseBaseModel):
+    url : Optional[HttpUrl] = None
+    width : Optional[ImageMeasurementsEdamam] = None
+    height : Optional[ImageMeasurementsEdamam] = None
+    
+    @model_validator(mode="after")
+    def validate_image_dimensions(self) -> "RecipeImages":
+        if self.width is not None and self.height is not None and self.width != self.height:
+            raise ValueError("The image must have equal dimensions/")
+        return self
+class NutrientInfo(ResponseBaseModel):
+    label : Optional[str] = None
+    quantity : Optional[float] = None
+    unit : Optional[MetricServingUnit] = None
 
-class Link(ReceiveBaseModel):
-    title: str = ""
-    href: HttpUrl
+class DigestEntry(ResponseBaseModel):
+    label : Optional[str] = None
+    tag : Optional[str] = None
+    schema_or_tag : Annotated[Optional[str], Field(alias=("schemaOrTag"))] = None
+    total : Optional[float] = None
+    has_rdi : Annotated[Optional[bool], Field(alias=("hasRdi"))] = None
+    daily : Annotated[Optional[float], Field(alias=("daily"))] = None
+    unit : Optional[MetricServingUnit] = None
+    sub : Optional[List["DigestEntry"]] = None
+    
+class Ingredient(ResponseBaseModel):
+    text : Optional[str] = None
+    quantity : Optional[float] = None
+    measure : Optional[MetricServingUnit] = None
+    food : Optional[str] = None
+    weight : Optional[float] = None
+    food_id : Annotated[Optional[str], Field(alias=("foodId"))] = None
 
+class Ingredients(ResponseBaseModel):
+    ingredients : List[Ingredient] = []
+class Recipe(ResponseBaseModel):
+    uri : Optional[str] = None
+    label : Optional[str] = None
+    image : Optional[ImageSizesEdamam] = None
+    images : Optional[Dict[ImageSizesEdamam, RecipeImages]] = None
+    source : Optional[str] = None
+    url : Optional[HttpUrl] = None
+    shareAs : Optional[str] = None
+    yield_ : Annotated[Optional[float], Field(alias=("yield"))] = None
+    diet_labels : Annotated[Optional[List[DietLabel]], Field(alias=("dietLabels"))] = None
+    health_labels : Annotated[Optional[List[HealthLabel]], Field(alias=("healthLabels"))] = None
+    cautions : Annotated[Optional[List[CautionLabel]], Field(alias=("cautions"))] = None
+    ingredientLines : Optional[List[str]] = None
+    ingredients : Optional[Ingredients] = None
+    calories : Optional[float] = None
+    glycemic_index : Annotated[Optional[float], Field(alias=("glycemicIndex"))] = None
+    inflammatory_index : Annotated[Optional[float], Field(alias=("inflammatoryIndex"))] = None
+    total_co2_emissions : Annotated[Optional[float], Field(alias=("totalCo2Emissions"))] = None
+    co2_emissions_class : Annotated[Optional[co2EmissionsEdamam], Field(alias=("co2EmissionsClass"))] = None
+    total_weight : Annotated[Optional[float], Field(alias=("totalWeight"))] = None
+    cuisine_type : Annotated[Optional[List[CuisineType]], Field(alias=("cuisineType"))] = None
+    meal_type : Annotated[Optional[List[MealType]], Field(alias=("mealType"))] = None
+    dish_type : Annotated[Optional[List[DishType]], Field(alias=("dishType"))] = None
+    instructions : Optional[List[str]] = None
+    tags : Optional[List[str]] = None
+    external_id : Annotated[Optional[str], Field(alias=("externalId"))] = None
+    total_nutrients : Annotated[Optional[Dict[str, NutrientInfo]], Field(alias=("totalNutrients"))] = None
+    total_daily : Annotated[Optional[Dict[str, NutrientInfo]], Field(alias=("totalDaily"))] = None
+    digest : Annotated[Optional[List[DigestEntry]], Field(alias=("digest"))] = None
+    
+class LinkNextSection(ResponseBaseModel):
+    title : Optional[str]
+    href : HttpUrl
+    
+class LinkTop(ResponseBaseModel):
+    next_ : Annotated[LinkNextSection, Field(alias=("next"))]
 
-class Links(ReceiveBaseModel):
-    self_link: Annotated[Link, Field(alias="self")]
+class LinkSelection(ResponseBaseModel):
+    self_ : Annotated[LinkNextSection, Field(alias=("self"))]
 
+class LinkGetRecipes(ResponseBaseModel):
+    self_ : Annotated[Optional[LinkNextSection], Field(alias=("self"), default=None)]
+    next_ : Annotated[Optional[LinkNextSection], Field(alias=("next"), default=None)]
+    
+class HitRecipes(ResponseBaseModel):
+    recipe : Optional[Recipe] = None
+    _links : Optional[LinkGetRecipes] = None
 
-class NutrientInfo(ReceiveBaseModel):
-    label: str
-    quantity: float
-    unit: str
+class Selection(ResponseBaseModel):
+    assigned : Optional[HttpUrl] = None
+    _links : Optional[LinkSelection] = None
+    sections : Optional[Dict[MealType, Section]] = None
+    
+class MealPlanResponse(ResponseBaseModel):
+    status : Optional[ResponseStatusEdamam] = None
+    _links : Optional[LinkTop] = None
+    selection : Optional[List[Selection]] = None
 
-
-class Ingredient(ReceiveBaseModel):
-    text: str
-    quantity: Optional[float] = None
-    measure: Optional[str] = None
-    food: Optional[str] = None
-    weight: Optional[float] = None
-    food_category: Optional[str] = Field(None, alias="foodCategory")
-    food_id: Optional[str] = Field(None, alias="foodId")
-    image: Optional[HttpUrl] = None
-
-
-class Digest(ReceiveBaseModel):
-    label: str
-    tag: str
-    schema_value: Annotated[str, Field(alias="schemaOrgTag")]
-    total: float
-    has_rdl: Annotated[bool, Field(alias="hasRDI")]
-    daily: float
-    unit: str
-    sub: Optional[List["Digest"]] = None
-
-
-class Images(ReceiveBaseModel):
-    thumbnail: Optional[HttpUrl] = Field(None, alias="THUMBNAIL")
-    small: Optional[HttpUrl] = Field(None, alias="SMALL")
-    regular: Optional[HttpUrl] = Field(None, alias="REGULAR")
-    large: Optional[HttpUrl] = Field(None, alias="LARGE")
-
-
-class Recipe(ReceiveBaseModel):
-    uri: str
-    label: str
-    image: Optional[HttpUrl] = None
-    images: Optional[Images] = None
-    source: str
-    url: HttpUrl
-    share_as: Annotated[str, Field(alias="shareAs")]
-    yield_value: Annotated[int, Field(alias="yield")]
-    diet_labels: Annotated[List[str], Field(alias="dietLabels")]
-    health_labels: Annotated[List[str], Field(alias="healthLabels")]
-    cautions: List[str]
-    ingredient_lines: Annotated[List[str], Field(alias="ingredientLines")]
-    ingredients: List[Ingredient]
-    calories: float
-    total_co2_emissions: Annotated[Optional[float],
-                                   Field(None, alias="totalCO2Emissions")]
-    co2_emissions_class: Annotated[Optional[str],
-                                   Field(None, alias="co2EmissionsClass")]
-    total_weight: Annotated[float, Field(alias="totalWeight")]
-    total_time: Annotated[Optional[float], Field(None, alias="totalTime")]
-    cuisine_type: Annotated[List[str], Field(alias="cuisineType")]
-    meal_type: Annotated[List[MealType], Field(alias="mealType")]
-    dish_type: Annotated[List[str], Field(alias="dishType")]
-    total_nutrients: Annotated[Dict[str, NutrientInfo],
-                               Field(alias="totalNutrients")]
-    total_daily: Annotated[Dict[str, NutrientInfo], Field(alias="totalDaily")]
-    digest: List[Digest]
-
-
-class RecipeAssigned(ReceiveBaseModel):
-    assigned: HttpUrl
-    links: Annotated[Links, Field(alias="_links")]
-
-
-class Selection(ReceiveBaseModel):
-    sections: List["MealSection"]
-
-
-class MealSection(ReceiveBaseModel):
-    status: ResponseStatusEdamam
-    assigned: Optional[List[RecipeAssigned]] = None
-    sections: Optional[List["MealSection"]] = None
-
-
-class ValidateMeals(ReceiveBaseModel):
-    status: ResponseStatusEdamam
-    warnings: Optional[List[str]] = None
-    selection: List[Selection]
-
-
-class MealPlanResponse(ReceiveBaseModel):
-    status: ResponseStatusEdamam
-    selection: List[Selection]
-
-
-# Rebuild models to resolve forward references
-Digest.model_rebuild()
-MealSection.model_rebuild()
+class RecipesGetResponse(ResponseBaseModel):
+    from_ : Annotated[Optional[int], Field(alias=("from"), default=None)]
+    to : Optional[int] = None
+    count : Optional[int] = None
+    _links : Optional[LinkGetRecipes] = None
+    hits : Optional[List[HitRecipes]] = None
+    
+DigestEntry.model_rebuild()

@@ -1,20 +1,12 @@
+from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, HttpUrl, RootModel, model_validator, ValidationError
 from typing import Dict, Optional, List, Annotated, Union, Type
-from enums import  HealthLabel, DietLabel, CautionLabel, CuisineType, MealType, DishType, NutrientTag
+from enums import  HealthLabel, DietLabel, CautionLabel, CuisineType, MealType, DishType, NutrientTag, UserSex, UserActivityEdamam
 import json
-
-def transform_alias(value:str) -> str:
-    
-    if "_" in value:
-        value = value.replace("_", "-")
-    if "." in value:
-        value = value.replace(".", "-")
-    return value.lower()
-
 class BaseModelConfig(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
-        extra="forbid",
+        extra="ignore",
         strict=False
        )
 
@@ -105,7 +97,7 @@ class Section(BaseModelConfig):
     accept : Optional[Predicate] = None
     fit : Optional[Dict[NutrientTag, Range]] = None
     exclude : Optional[List[HttpUrl]] = None
-    sections : Optional[Dict[str, "Section"]] = None
+    sections : Optional[Dict[MealType, "Section"]] = None
 
 
 
@@ -120,9 +112,16 @@ class Plan(BaseModelConfig):
     accept : Optional[Predicate] = None
     fit : Optional[Dict[NutrientTag, Range]] = None
     exclude : Optional[List[HttpUrl]] = None
-    sections : Optional[Dict[str, Section]] = None
+    sections : Optional[Dict[MealType, Section]] = None
+
+class Profile(BaseModelConfig):
+    gender : UserSex
+    height : Annotated[Decimal, Field(gt=0, description="Height in cm", max_digits=3, decimal_places=2)]
+    weight : Annotated[Decimal, Field(gt=0, description="Weight in kg", max_digits=6, decimal_places=3)]
+    age : Annotated[PositiveInt, Field(decription="Age in years")]
+    activity_level : Annotated[UserActivityEdamam, Field(description="Activity level", alias="activity-level")]
 
 class MealPlanRequest(BaseModelConfig):
     size: PositiveInt
     plan: Plan
-    
+    profile : Profile

@@ -1,3 +1,3 @@
 """
-Conjunto de regras heuristicas para aprimorar e filtrar planos nutricionais que chegam da api
+Conjunto de regras heuristicas para escolher os melhores alimentos para as receitas
 """

@@ -5,7 +5,7 @@ import asyncio
 from datetime import datetime, timedelta
 
 from ..db.models import User, NutriPlan
-from ..domain.filter_starting_plans import FilterStartingPlans
+from ..domain.nutrients_constraints import FilterStartingPlans
 from .edamam_service import EdamamService
 from .fat_secret_service import FatSecretService
 from .translator import InformationTranslator
@@ -15,7 +15,7 @@ from ..schemas.edamam_schemas.edamam_request_schemas import (
 from ..schemas.edamam_schemas.edamam_response_schemas import MealPlanResponse
 from ..schemas.enums import (
     NutrientTag, HealthLabel, DietLabel, MealType, 
-    TrainingTypes, UserObjective
+    TrainingTypes, UserObjective, MealTypeSectionEdamam
 )
 from exceptions import NoMealPlanFoundException
 
@@ -41,7 +41,6 @@ class NutritionPlanService:
                 # Initialize the filter with user information
                 filter_plans = FilterStartingPlans(user)
                 
-                
                 # Get nutrition constraints based on user profile
                 constraints = self._get_edamam_compatible_constraints(filter_plans)
                 
@@ -51,12 +50,8 @@ class NutritionPlanService:
                 # Get meal plan from Edamam
                 meal_plan_response = await self.edamam_service.get_meal_planner(meal_plan_request)
                 
-                # Validate the meal plan
-                validation_response = await self.edamam_service.validate_meals(meal_plan_request)
                 
-                destructured_recipes = 
 
-                validate_meals = await self.get_validation_from_fat_secret(meal_plan_response, user)
                 """
                 Eu tenho que validar todas as receitas dos meals
                 """
@@ -70,8 +65,6 @@ class NutritionPlanService:
                     "user_profile": self._get_user_summary(user),
                     "nutrition_constraints": constraints,
                     "meal_plan": structured_plan,
-                    "validation_status": validation_response.status,
-                    "validation_warnings": validation_response.warnings or [],
                     "hydration_plan": filter_plans.hydration_requirements(),
                     "meal_timing_guide": filter_plans.meal_timing_strategy(),
                     "weekly_targets": filter_plans.weekly_nutrition_constraints()
@@ -300,42 +293,79 @@ class NutritionPlanService:
         constraints = filter_plans.weekly_nutrition_constraints()
         
         # Convert to Edamam nutrient tags
-        nutrient_ranges = {
+        first_fit = {
             NutrientTag.ENERGY: {
                 "min": filter_plans.tdee - constraints["daily_calorie_variance"],
                 "max": filter_plans.tdee + constraints["daily_calorie_variance"]
             },
             NutrientTag.PROCNT: {
-                "min": constraints["weekly_macro_targets"]["protein_grams_per_day"] * 0.9,
-                "max": constraints["weekly_macro_targets"]["protein_grams_per_day"] * 1.1
+                "min": constraints["daily_macro_targets"]["protein_grams_per_day"] * 0.9,
+                "max": constraints["daily_macro_targets"]["protein_grams_per_day"] * 1.1
             },
             NutrientTag.FAT: {
-                "min": constraints["weekly_macro_targets"]["fat_grams_per_day"] * 0.9,
-                "max": constraints["weekly_macro_targets"]["fat_grams_per_day"] * 1.1
+                "min": constraints["daily_macro_targets"]["fat_grams_per_day"] * 0.9,
+                "max": constraints["daily_macro_targets"]["fat_grams_per_day"] * 1.1
             },
             NutrientTag.FIBTG: {"min": 25},  # Minimum fiber
+            
             NutrientTag.NA: {"max": constraints["hydration_requirements"]["sodium_mg"]},
             NutrientTag.POTASSIUM: {"min": constraints["hydration_requirements"]["potassium_mg"]},
             NutrientTag.CALCIUM: {"min": constraints["hydration_requirements"]["calcium_mg"]},
-            NutrientTag.MG: {"min": constraints["hydration_requirements"]["magnesium_mg"]}
+            NutrientTag.MG: {"min": constraints["hydration_requirements"]["magnesium_mg"]},
+            
+            NutrientTag.VITA_RAE: {"min" : constraints["daily_macro_targets"]["vitamins"]["vitamin_a"]},
+            NutrientTag.VITC: {"min": constraints["daily_macro_targets"]["vitamins"]["vitamin_c"]},
+            NutrientTag.VITD: {"min": constraints["daily_macro_targets"]["vitamins"]["vitamin_d"]},
+            NutrientTag.TOCPHA: {"min": constraints["daily_macro_targets"]["vitamins"]["vitamin_e"]},
+            NutrientTag.VITK1 : {"min": constraints["daily_macro_targets"]["vitamins"]["vitamin_k"]},
+
+            NutrientTag.IRON: {"min": constraints["daily_macro_targets"]["minerals"]["iron"]},
+            NutrientTag.ZN: {"min": constraints["daily_macro_targets"]["minerals"]["zinc"]},
+
+            NutrientTag.WATER: {"min": constraints["hydration_requirements"]["daily_water_liters"]}
+
         }
         
+        meals_fit = {
+            MealTypeSectionEdamam.BREAKFAST: {
+                NutrientTag.ENERGY: {"min": constraints["meal_distribution"]["breakfast"] * constraints["daily_calorie_target"] - constraints["daily_calorie_variance"],
+                                     "max": constraints["meal_distribution"]["breakfast"] * constraints["daily_calorie_target"] + constraints["daily_calorie_variance"]},
+
+            },
+            MealTypeSectionEdamam.LUNCH: {
+                NutrientTag.ENERGY: {"min": constraints["meal_distribution"]["lunch"] * constraints["daily_calorie_target"] - constraints["daily_calorie_variance"],
+                                     "max": constraints["meal_distribution"]["lunch"] * constraints["daily_calorie_target"] + constraints["daily_calorie_variance"]},
+            },
+            MealTypeSectionEdamam.DINNER: {
+                NutrientTag.ENERGY: {"min": constraints["meal_distribution"]["dinner"] * constraints["daily_calorie_target"] - constraints["daily_calorie_variance"],
+                                     "max": constraints["meal_distribution"]["dinner"] * constraints["daily_calorie_target"] + constraints["daily_calorie_variance"]},
+            },
+            MealTypeSectionEdamam.SNACKS: {
+                NutrientTag.ENERGY: {"min": constraints["meal_distribution"]["snacks"] * constraints["daily_calorie_target"] - constraints["daily_calorie_variance"],
+                                     "max": constraints["meal_distribution"]["snacks"] * constraints["daily_calorie_target"] + constraints["daily_calorie_variance"]},
+            }
+        }
+        
+        first_accept = {
+            
+        }
         # Add sport-specific nutrient emphasis
         priority_nutrients = filter_plans.priority_micronutrients_by_sport()
         for nutrient in priority_nutrients:
-            if hasattr(NutrientTag, nutrient) and nutrient not in nutrient_ranges:
+            if hasattr(NutrientTag, nutrient) and nutrient not in first_fit:
                 # Add minimum requirements for priority nutrients
                 
                 #Aqui vou meter uma sugestao de um chat bot para me meter um minimo e um maximo para o micronutriente fornecido
                 #Por enquanto assim esta bom
-                nutrient_ranges[getattr(NutrientTag, nutrient)] = {"min": 0.1}
+                first_fit[getattr(NutrientTag, nutrient)] = {"min": 0.1}
         
         return {
             "size": constraints['plan_duration_days'],  # 7-day plan
-            "nutrient_ranges": nutrient_ranges,
-            "meals_per_day": constraints["meals_per_day"],
+            "fit": first_fit,
+            "meals_fit": meals_fit,
             "variety_rules": constraints["weekly_variety_rules"],
-            "meal_timing": constraints["meal_timing"]
+            "meal_timing": constraints["meal_timing"],
+            "meal_distribution": filter_plans.meal_calorie_distribution()
         }
     
     async def get_validation_from_fat_secret(

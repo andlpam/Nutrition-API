@@ -2,7 +2,7 @@
 from pydantic import BaseModel, Field, PositiveInt, ConfigDict, PositiveFloat, EmailStr
 from typing import Optional, List, Annotated 
 from datetime import datetime
-from .enums import UserSex, UserActivity, UserEthnicity, UserObjective, TrainingTypes, CautionLabel
+from .enums import UserSex, UserActivity, UserEthnicity, UserObjective, TrainingTypes, CautionLabel, DietaryApproach, Allergens
 from .nutrition_plan_schemas import NutritionPlanList
 
 class UserBase(BaseModel):
@@ -21,10 +21,10 @@ class UserBase(BaseModel):
     
     dietary_preferences: Optional[str] = Field(None, max_length=500)
     dietary_dislikes: Optional[str] = Field(None, max_length=500)
-    allergies: Optional[CautionLabel] = Field(None, max_length=500)
-    intolerances: Optional[CautionLabel] = Field(None, max_length=500)
-    dietary_approach: Optional[str] = Field(None, max_length=100)
-    
+    allergies: Optional[List[Allergens]] = Field(None, max_length=500)
+    intolerances: Optional[List[CautionLabel]] = Field(None, max_length=500)
+    dietary_approach: Optional[List[DietaryApproach]] = Field(None, max_length=100)
+
     is_active: bool = Field(True)
 
 class UserParametersInput(BaseModel):
@@ -42,8 +42,8 @@ class UserParametersInput(BaseModel):
     
     dietary_preferences: Optional[str] = Field(None, max_length=500)
     dietary_dislikes: Optional[str] = Field(None, max_length=500)
-    allergies: Optional[CautionLabel] = Field(None, max_length=500)
-    intolerances: Optional[CautionLabel] = Field(None, max_length=500)
+    allergies: Optional[List[all]] = Field(None, max_length=500)
+    intolerances: Optional[List[CautionLabel]] = Field(None, max_length=500)
     dietary_approach: Optional[str] = Field(None, max_length=100)
     
     activity: UserActivity
@@ -73,7 +73,7 @@ class UserUpdate(BaseModel):
     dietary_dislikes: Optional[str] = Field(None, max_length=500)
     allergies: Optional[CautionLabel] = Field(None, max_length=500)
     intolerances: Optional[CautionLabel] = Field(None, max_length=500)
-    dietary_approach: Optional[str] = Field(None, max_length=100)
+    dietary_approach: Optional[DietaryApproach] = Field(None, max_length=100)
     
     
     

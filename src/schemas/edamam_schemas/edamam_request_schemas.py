@@ -1,7 +1,7 @@
 from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, HttpUrl, RootModel, model_validator, ValidationError
 from typing import Dict, Optional, List, Annotated, Union, Type
-from enums import  HealthLabel, DietLabel, CautionLabel, CuisineType, MealType, DishType, NutrientTag, UserSex, UserActivityEdamam
+from enums import  HealthLabel, DietLabel, CautionLabel, CuisineType, MealTypeEdamam, DishType, NutrientTag, UserSex, UserActivityEdamam, MealTypeSectionEdamam
 import json
 class BaseModelConfig(BaseModel):
     model_config = ConfigDict(
@@ -23,7 +23,7 @@ class CuisinePredicate(BaseModelConfig):
     cuisine: List[CuisineType]
     
 class MealPredicate(BaseModelConfig):
-    meal: List[MealType]
+    meal: List[MealTypeEdamam]
 
 class DishPredicate(BaseModelConfig):
     dish: List[DishType]
@@ -97,7 +97,7 @@ class Section(BaseModelConfig):
     accept : Optional[Predicate] = None
     fit : Optional[Dict[NutrientTag, Range]] = None
     exclude : Optional[List[HttpUrl]] = None
-    sections : Optional[Dict[MealType, "Section"]] = None
+    sections : Optional[Dict[MealTypeSectionEdamam, "Section"]] = None
 
 
 
@@ -112,7 +112,7 @@ class Plan(BaseModelConfig):
     accept : Optional[Predicate] = None
     fit : Optional[Dict[NutrientTag, Range]] = None
     exclude : Optional[List[HttpUrl]] = None
-    sections : Optional[Dict[MealType, Section]] = None
+    sections : Optional[Dict[MealTypeSectionEdamam, Section]] = None
 
 class Profile(BaseModelConfig):
     gender : UserSex

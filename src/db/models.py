@@ -3,8 +3,8 @@ from datetime import datetime
 from typing import List, Optional, Union
 #Usar Column apenas para tabelas de juncao sem atributos adicionais
 from sqlalchemy import Column, Integer, ForeignKey, DateTime, String, Float, Boolean, func, Enum as SQLEnum, Text, Numeric
-from sqlalchemy.orm import relationship, mapped_column, Mapped
-from ..schemas.enums import TrainingTypes, SourceTypes, MealTypes, UserObjective
+from sqlalchemy.orm import relationship, mapped_column, Mapped, declarative_base
+from ..schemas.enums import TrainingTypes, SourceTypes, MealTypes, UserObjective, Allergens, DietaryApproach, CautionLabel
 from .database import Base
 
 class Food(Base):
@@ -306,9 +306,9 @@ class User(Base):
 
     dietary_preferences : Mapped[Optional[str]] = mapped_column(Text)
     dietary_dislikes : Mapped[Optional[str]] = mapped_column(Text)
-    allergies : Mapped[Optional[str]] = mapped_column(Text)
-    intolerances : Mapped[Optional[str]] = mapped_column(Text)
-    dietary_approach : Mapped[Optional[str]] = mapped_column(String(100))
+    allergies : Mapped[Optional[Allergens]] = mapped_column(SQLEnum(Allergens, name="allergens_enum"), nullable=True)
+    intolerances : Mapped[Optional[CautionLabel]] = mapped_column(SQLEnum(CautionLabel, name="caution_label_enum"), nullable=True)
+    dietary_approach : Mapped[Optional[DietaryApproach]] = mapped_column(SQLEnum(DietaryApproach, name="dietary_approach_enum"), nullable=True)
 
     nutri_plans : Mapped[List["NutritionPlan"]] = relationship(back_populates="user")
 

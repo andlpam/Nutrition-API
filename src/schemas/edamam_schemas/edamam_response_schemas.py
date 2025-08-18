@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, ConfigDict, HttpUrl, model_validator, RootModel
 from typing import Annotated, List, Optional, Dict, Any
-from ..enums import MealType, ResponseStatusEdamam, ImageSizesEdamam, ImageMeasurementsEdamam, DietLabel,HealthLabel,CautionLabel, CuisineType, DishType, MetricServingUnit, co2EmissionsEdamam
+from ..enums import MealTypeEdamam, ResponseStatusEdamam, ImageSizesEdamam, ImageMeasurementsEdamam, DietLabel,HealthLabel,CautionLabel, CuisineType, DishType, MetricServingUnit, co2EmissionsEdamam, MealTypeSectionEdamam
 from decimal import Decimal
 from .edamam_request_schemas import Section
 
@@ -66,7 +66,7 @@ class Recipe(ResponseBaseModel):
     co2_emissions_class : Annotated[Optional[co2EmissionsEdamam], Field(alias=("co2EmissionsClass"))] = None
     total_weight : Annotated[Optional[float], Field(alias=("totalWeight"))] = None
     cuisine_type : Annotated[Optional[List[CuisineType]], Field(alias=("cuisineType"))] = None
-    meal_type : Annotated[Optional[List[MealType]], Field(alias=("mealType"))] = None
+    meal_type : Annotated[Optional[List[MealTypeEdamam]], Field(alias=("mealType"))] = None
     dish_type : Annotated[Optional[List[DishType]], Field(alias=("dishType"))] = None
     instructions : Optional[List[str]] = None
     tags : Optional[List[str]] = None
@@ -96,8 +96,8 @@ class HitRecipes(ResponseBaseModel):
 class Selection(ResponseBaseModel):
     assigned : Optional[HttpUrl] = None
     _links : Optional[LinkSelection] = None
-    sections : Optional[Dict[MealType, Section]] = None
-    
+    sections : Optional[Dict[MealTypeSectionEdamam, Section]] = None
+
 class MealPlanResponse(ResponseBaseModel):
     status : Optional[ResponseStatusEdamam] = None
     _links : Optional[LinkTop] = None

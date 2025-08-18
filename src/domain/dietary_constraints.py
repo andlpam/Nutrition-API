@@ -78,4 +78,97 @@ class DietaryConstraints:
     #User has to have min 2 cuisine types
     def get_user_cuisine_types(self) -> Dict[str, List[CuisineType]]:
         
+        # Mapping of countries to their associated cuisines
+        country_cuisine_map = {
+            "United States": CuisineType.AMERICAN,
+            "Canada": CuisineType.AMERICAN,
+            "United Kingdom": CuisineType.BRITISH,
+            "England": CuisineType.BRITISH,
+            "Scotland": CuisineType.BRITISH,
+            "Wales": CuisineType.BRITISH,
+            "France": CuisineType.FRENCH,
+            "Italy": CuisineType.ITALIAN,
+            "Greece": CuisineType.GREEK,
+            "China": CuisineType.CHINESE,
+            "Japan": CuisineType.JAPANESE,
+            "Korea": CuisineType.KOREAN,
+            "South Korea": CuisineType.KOREAN,
+            "India": CuisineType.INDIAN,
+            "Mexico": CuisineType.MEXICAN,
+            "Spain": CuisineType.MEDITERRANEAN,
+            "Portugal": CuisineType.MEDITERRANEAN,
+            "Turkey": CuisineType.MEDITERRANEAN,
+            "Brazil": CuisineType.SOUTH_AMERICAN,
+            "Argentina": CuisineType.SOUTH_AMERICAN,
+            "Colombia": CuisineType.SOUTH_AMERICAN,
+            "Peru": CuisineType.SOUTH_AMERICAN,
+            "Chile": CuisineType.SOUTH_AMERICAN,
+            "Thailand": CuisineType.SOUTH_EAST_ASIAN,
+            "Vietnam": CuisineType.SOUTH_EAST_ASIAN,
+            "Malaysia": CuisineType.SOUTH_EAST_ASIAN,
+            "Singapore": CuisineType.SOUTH_EAST_ASIAN,
+            "Indonesia": CuisineType.SOUTH_EAST_ASIAN,
+            "Philippines": CuisineType.SOUTH_EAST_ASIAN,
+            "Jamaica": CuisineType.CARIBBEAN,
+            "Cuba": CuisineType.CARIBBEAN,
+            "Puerto Rico": CuisineType.CARIBBEAN,
+            "Germany": CuisineType.CENTRAL_EUROPEAN,
+            "Austria": CuisineType.CENTRAL_EUROPEAN,
+            "Switzerland": CuisineType.CENTRAL_EUROPEAN,
+            "Czech Republic": CuisineType.CENTRAL_EUROPEAN,
+            "Poland": CuisineType.EASTERN_EUROPEAN,
+            "Russia": CuisineType.EASTERN_EUROPEAN,
+            "Ukraine": CuisineType.EASTERN_EUROPEAN,
+            "Hungary": CuisineType.EASTERN_EUROPEAN,
+            "Lebanon": CuisineType.MIDDLE_EASTERN,
+            "Israel": CuisineType.MIDDLE_EASTERN,
+            "Iran": CuisineType.MIDDLE_EASTERN,
+            "Saudi Arabia": CuisineType.MIDDLE_EASTERN,
+            "UAE": CuisineType.MIDDLE_EASTERN,
+            "Norway": CuisineType.NORDIC,
+            "Sweden": CuisineType.NORDIC,
+            "Denmark": CuisineType.NORDIC,
+            "Finland": CuisineType.NORDIC,
+            "Iceland": CuisineType.NORDIC,
+        }
+        
+        # Mapping of ethnicities to their associated cuisines
+        ethnicity_cuisine_map = {
+            "African Caribbean": CuisineType.CARIBBEAN,
+            "Black African": CuisineType.WORLD,  # Using WORLD as a general category
+            "Chinese": CuisineType.CHINESE,
+            "Japanese": CuisineType.JAPANESE,
+            "Middle Eastern": CuisineType.MIDDLE_EASTERN,
+            "South Asian": CuisineType.INDIAN,
+            "White European": CuisineType.MEDITERRANEAN,  # Default to Mediterranean for European
+        }
+        
+        cuisine_types = []
+        
+        # Step 1: Add cuisine based on living country
+        if self.user_information.living_country:
+            country_cuisine = country_cuisine_map.get(self.user_information.living_country)
+            if country_cuisine:
+                cuisine_types.append(country_cuisine)
+        
+        # Step 2: Add cuisine based on ethnicity if different from living country
+        if self.user_information.ethnicity:
+            ethnicity_cuisine = ethnicity_cuisine_map.get(self.user_information.ethnicity)
+            if ethnicity_cuisine and ethnicity_cuisine not in cuisine_types:
+                cuisine_types.append(ethnicity_cuisine)
+        
+        # Ensure minimum of 2 cuisine types as required
+        if len(cuisine_types) < 2:
+            # Add some default popular cuisines if we don't have enough
+            default_cuisines = [CuisineType.MEDITERRANEAN, CuisineType.ASIAN, CuisineType.AMERICAN, CuisineType.ITALIAN]
+            for default_cuisine in default_cuisines:
+                if default_cuisine not in cuisine_types:
+                    cuisine_types.append(default_cuisine)
+                    if len(cuisine_types) >= 2:
+                        break
+        
+        return {
+            "cuisine_types": cuisine_types
+        }
+        
                 

@@ -4,7 +4,7 @@ from typing import List, Optional, Union
 #Usar Column apenas para tabelas de juncao sem atributos adicionais
 from sqlalchemy import Column, Integer, ForeignKey, DateTime, String, Float, Boolean, func, Enum as SQLEnum, Text, Numeric
 from sqlalchemy.orm import relationship, mapped_column, Mapped, declarative_base
-from ..schemas.enums import TrainingTypes, SourceTypes, MealTypes, UserObjective, Allergens, DietaryApproach, CautionLabel
+from ..schemas.enums import TrainingTypes, SourceTypes, MealTypes, UserObjective, Allergens, DietaryApproach, CautionLabel, UserSex
 from .database import Base
 
 class Food(Base):
@@ -293,7 +293,7 @@ class User(Base):
     full_name : Mapped[str] = mapped_column(String(100), nullable=False)
     email : Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
     age : Mapped[Optional[int]] = mapped_column(Integer())
-    sex : Mapped[Optional[str]] = mapped_column(String(10))
+    sex : Mapped[Optional[UserSex]] = mapped_column(SQLEnum(UserSex, name="user_sex_enum"), nullable=True)
     ethnicity : Mapped[Optional[str]] = mapped_column(String(50))
     living_country : Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
 

@@ -11,7 +11,7 @@ Conjunto de regras heuristicas dos primeiros planos nutricionais
 kcal_of_protein = 4
 kcal_of_carbs = 4
 kcal_of_fats = 9
-class FilterStartingPlans:
+class NutrientsConstraints:
     def __init__(self, user_information: User):
         self.user_information = user_information
         self.tdee = TDEECalculator(self.user_information).calculate_tdee()

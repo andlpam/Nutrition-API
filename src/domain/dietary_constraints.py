@@ -110,21 +110,6 @@ class DietaryConstraints:
             "cuisine_types": cuisine_types
         }
         
-"""
-    The json of this needs to be something like this
-{
-    "meal_type": {
-        "breakfast": {
-            "dish-types" : [],
-            "diet_labels": [],
-            ""
-        }
-    },
-    "diet_labels": [],
-    "cuisine_types": []
-}
-
-"""
     def get_meal_type_constraints(self) -> Dict[str, Any]:
         cuisine_types = self.get_user_cuisine_types()
         diet_labels = self.get_dietary_approaches_characteristics()

@@ -1,6 +1,7 @@
 from typing import List, Optional, Dict, Any
 from ..db.models import User
-from ..schemas.enums import CautionLabel, DietaryApproach, CuisineType, MealTypeSectionEdamam, MealTypeEdamam, DietLabel as MealTypeDiet, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes
+from ..schemas.enums import CautionLabel, DietaryApproach, CuisineType, MealTypeSectionEdamam as MealType, MealTypeEdamam, DietLabel as MealTypeDiet, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DishType
+from ..schemas.mappings import CountryCuisineMap as country_cuisine_map, EthnicityCuisineMap as ethnicity_cuisine_map
 class DietaryConstraints:
     """
     Adding constraints based on user eating life-style
@@ -14,7 +15,8 @@ class DietaryConstraints:
     
     def __init__(self,user_information : User):
         self.user_information = user_information
-        
+    
+    @classmethod
     def get_dietary_approaches_characteristics(self) -> Dict[str, List[Any]]:
       #basic health labels first  
         health_labels = [LabelsForPreferencesOrDislikes.NO_OIL_ADDED, LabelsForPreferencesOrDislikes.SUGAR_CONSCIOUS, LabelsForPreferencesOrDislikes.IMMUNO_SUPPORTIVE]
@@ -76,73 +78,10 @@ class DietaryConstraints:
             "diet_labels": diet_labels
         }
     #User has to have min 2 cuisine types
+    @classmethod
     def get_user_cuisine_types(self) -> Dict[str, List[CuisineType]]:
-        
-        # Mapping of countries to their associated cuisines
-        country_cuisine_map = {
-            "United States": CuisineType.AMERICAN,
-            "Canada": CuisineType.AMERICAN,
-            "United Kingdom": CuisineType.BRITISH,
-            "England": CuisineType.BRITISH,
-            "Scotland": CuisineType.BRITISH,
-            "Wales": CuisineType.BRITISH,
-            "France": CuisineType.FRENCH,
-            "Italy": CuisineType.ITALIAN,
-            "Greece": CuisineType.GREEK,
-            "China": CuisineType.CHINESE,
-            "Japan": CuisineType.JAPANESE,
-            "Korea": CuisineType.KOREAN,
-            "South Korea": CuisineType.KOREAN,
-            "India": CuisineType.INDIAN,
-            "Mexico": CuisineType.MEXICAN,
-            "Spain": CuisineType.MEDITERRANEAN,
-            "Portugal": CuisineType.MEDITERRANEAN,
-            "Turkey": CuisineType.MEDITERRANEAN,
-            "Brazil": CuisineType.SOUTH_AMERICAN,
-            "Argentina": CuisineType.SOUTH_AMERICAN,
-            "Colombia": CuisineType.SOUTH_AMERICAN,
-            "Peru": CuisineType.SOUTH_AMERICAN,
-            "Chile": CuisineType.SOUTH_AMERICAN,
-            "Thailand": CuisineType.SOUTH_EAST_ASIAN,
-            "Vietnam": CuisineType.SOUTH_EAST_ASIAN,
-            "Malaysia": CuisineType.SOUTH_EAST_ASIAN,
-            "Singapore": CuisineType.SOUTH_EAST_ASIAN,
-            "Indonesia": CuisineType.SOUTH_EAST_ASIAN,
-            "Philippines": CuisineType.SOUTH_EAST_ASIAN,
-            "Jamaica": CuisineType.CARIBBEAN,
-            "Cuba": CuisineType.CARIBBEAN,
-            "Puerto Rico": CuisineType.CARIBBEAN,
-            "Germany": CuisineType.CENTRAL_EUROPEAN,
-            "Austria": CuisineType.CENTRAL_EUROPEAN,
-            "Switzerland": CuisineType.CENTRAL_EUROPEAN,
-            "Czech Republic": CuisineType.CENTRAL_EUROPEAN,
-            "Poland": CuisineType.EASTERN_EUROPEAN,
-            "Russia": CuisineType.EASTERN_EUROPEAN,
-            "Ukraine": CuisineType.EASTERN_EUROPEAN,
-            "Hungary": CuisineType.EASTERN_EUROPEAN,
-            "Lebanon": CuisineType.MIDDLE_EASTERN,
-            "Israel": CuisineType.MIDDLE_EASTERN,
-            "Iran": CuisineType.MIDDLE_EASTERN,
-            "Saudi Arabia": CuisineType.MIDDLE_EASTERN,
-            "UAE": CuisineType.MIDDLE_EASTERN,
-            "Norway": CuisineType.NORDIC,
-            "Sweden": CuisineType.NORDIC,
-            "Denmark": CuisineType.NORDIC,
-            "Finland": CuisineType.NORDIC,
-            "Iceland": CuisineType.NORDIC,
-        }
-        
-        # Mapping of ethnicities to their associated cuisines
-        ethnicity_cuisine_map = {
-            "African Caribbean": CuisineType.CARIBBEAN,
-            "Black African": CuisineType.WORLD,  # Using WORLD as a general category
-            "Chinese": CuisineType.CHINESE,
-            "Japanese": CuisineType.JAPANESE,
-            "Middle Eastern": CuisineType.MIDDLE_EASTERN,
-            "South Asian": CuisineType.INDIAN,
-            "White European": CuisineType.MEDITERRANEAN,  # Default to Mediterranean for European
-        }
-        
+       
+          
         cuisine_types = []
         
         # Step 1: Add cuisine based on living country
@@ -171,4 +110,67 @@ class DietaryConstraints:
             "cuisine_types": cuisine_types
         }
         
-                
+"""
+    The json of this needs to be something like this
+{
+    "meal_type": {
+        "breakfast": {
+            "dish-types" : [],
+            "diet_labels": [],
+            ""
+        }
+    },
+    "diet_labels": [],
+    "cuisine_types": []
+}
+
+"""
+    def get_meal_type_constraints(self) -> Dict[str, Any]:
+        cuisine_types = self.get_user_cuisine_types()
+        diet_labels = self.get_dietary_approaches_characteristics()
+        dish_type = "dish-types"
+        lunch_dinner_template = {
+            MealType.STARTER: {dish_type: [DishType.STARTER, DishType.SOUPS]},
+            MealType.MAIN: {
+                dish_type: [DishType.ALCOHOL_COCKTAIL,
+                            DishType.CONDIMENTS_AND_SAUCES,
+                            DishType.EGGS,
+                            DishType.SANDWICHES,
+                            DishType.PASTA,
+                            DishType.PIZZA,
+                            DishType.SALADS,
+                            DishType.SANDWICHES,
+                            DishType.PIES_AND_TARTS, 
+                            DishType.DRINKS,
+                            DishType.SIDE_DISHES,
+                            DishType.SEAFOOD, 
+                            DishType.SPECIAL_OCCASIONS]
+            },
+            MealType.DESSERT: {
+                dish_type: [DishType.DESSERT, 
+                            DishType.ICE_CREAM_AND_CUSTARD, 
+                            DishType.BISCUITS_AND_COOKIES, 
+                            DishType.SWEETS]
+            },
+        }
+        breakfast_snacks_template = {
+            dish_type: [DishType.BISCUITS_AND_COOKIES,
+                        DishType.BREAD,
+                        DishType.CEREALS,
+                        DishType.EGGS,
+                        DishType.PANCAKES,
+                        DishType.DRINKS,
+                        DishType.PASTRY,
+                        DishType.PRESERVE]
+        }
+        
+        return {
+            "meals_template": {
+                MealType.BREAKFAST: breakfast_snacks_template,
+                MealType.LUNCH: lunch_dinner_template,
+                MealType.DINNER: lunch_dinner_template,
+                MealType.SNACK: breakfast_snacks_template
+            },
+            **cuisine_types,
+            **diet_labels
+        }

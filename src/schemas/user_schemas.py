@@ -40,6 +40,7 @@ class UserParametersInput(BaseModel):
     objective : UserObjective = UserObjective.WEIGHT_LOSS
     living_country : Annotated[str, Field(max_length=100, default=None, alias="livingCountry")] = None
     
+    
     dietary_preferences: Optional[str] = Field(None, max_length=500)
     dietary_dislikes: Optional[str] = Field(None, max_length=500)
     allergies: Optional[List[all]] = Field(None, max_length=500)

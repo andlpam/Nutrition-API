@@ -78,6 +78,7 @@ class TrainingTypes(EnumsCaseInsensitive):
     STRENGTH = "strength"
     EXPLOSIVE = "explosive"
     ENDURANCE = "endurance"
+    TEAM_SPORT = "team_sport"
     NO_TRAINING = "no_training"
 
 class SourceTypes(EnumsCaseInsensitive):

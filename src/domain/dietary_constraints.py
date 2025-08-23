@@ -16,7 +16,6 @@ class DietaryConstraints:
     def __init__(self,user_information : User):
         self.user_information = user_information
     
-    @classmethod
     def get_dietary_approaches_characteristics(self) -> Dict[str, List[Any]]:
       #basic health labels first  
         health_labels = [LabelsForPreferencesOrDislikes.NO_OIL_ADDED, LabelsForPreferencesOrDislikes.SUGAR_CONSCIOUS, LabelsForPreferencesOrDislikes.IMMUNO_SUPPORTIVE]
@@ -78,7 +77,7 @@ class DietaryConstraints:
             "diet_labels": diet_labels
         }
     #User has to have min 2 cuisine types
-    @classmethod
+    
     def get_user_cuisine_types(self) -> Dict[str, List[CuisineType]]:
        
           
@@ -109,11 +108,13 @@ class DietaryConstraints:
         return {
             "cuisine_types": cuisine_types
         }
-        
+    
+    @classmethod
     def get_meal_type_constraints(self) -> Dict[str, Any]:
         cuisine_types = self.get_user_cuisine_types()
         diet_labels = self.get_dietary_approaches_characteristics()
-        dish_type = "dish-types"
+        dish_type = "dish"
+        meal = "meal"
         lunch_dinner_template = {
             MealType.STARTER: {dish_type: [DishType.STARTER, DishType.SOUPS]},
             MealType.MAIN: {
@@ -135,8 +136,9 @@ class DietaryConstraints:
                 dish_type: [DishType.DESSERT, 
                             DishType.ICE_CREAM_AND_CUSTARD, 
                             DishType.BISCUITS_AND_COOKIES, 
-                            DishType.SWEETS]
+                            DishType.SWEETS],
             },
+           meal : [MealTypeEdamam.LUNCH_OR_DINNER]
         }
         breakfast_snacks_template = {
             dish_type: [DishType.BISCUITS_AND_COOKIES,
@@ -146,7 +148,8 @@ class DietaryConstraints:
                         DishType.PANCAKES,
                         DishType.DRINKS,
                         DishType.PASTRY,
-                        DishType.PRESERVE]
+                        DishType.PRESERVE],
+           meal : [MealTypeEdamam.BREAKFAST, MealTypeEdamam.SNACK]
         }
         
         return {

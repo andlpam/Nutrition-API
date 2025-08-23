@@ -136,18 +136,18 @@ class EdamamService:
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail=f"Unexpected error while processing Edamam API request: {str(general_error)}"
             )
-    async def get_recipes_by_uri(self, uri : HttpUrl, beta :Optional[bool] = True, field : Optional[List[RecipeFieldsEdamam]]= None, accept_language : Optional[str] = None) -> RecipesGetResponse:
-
+    async def get_recipes_by_uri(self, uri_list : List[HttpUrl], beta :Optional[bool] = True, field : Optional[List[RecipeFieldsEdamam]]= None, accept_language : Optional[str] = None) -> RecipesGetResponse:
+        #The api only accepts up to 20 recipes uris
         params = {
-            "uri" : uri,
+            "uri" : uri_list,
             "beta" : beta,
             "field" : field,
         }
         headers = {
             "Accept-Language": accept_language
         }
-        
-        try :   
+
+        try:
             response = await self.client.get(
                 url=f"{self.base_url}/api/recipes/v2/by-uri",
                 params=params,

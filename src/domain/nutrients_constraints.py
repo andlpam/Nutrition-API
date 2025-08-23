@@ -16,7 +16,6 @@ class NutrientsConstraints:
         self.user_information = user_information
         self.tdee = TDEECalculator(self.user_information).calculate_tdee()
 
-    @classmethod
     def daily_macro_distribution(cls) -> Dict[str, Optional[float]]:
         """
         Calculate the macro distribution based on user information and TDEE.
@@ -25,55 +24,54 @@ class NutrientsConstraints:
         """
         
         macro_nutrients_params = {
-            "protein_g": None,
-            "carbs_g": None,
-            "fat_g": None,
-            "fiber_g": None,
-            "trans_fat_g": None,
-            "monounsaturated_fat_g": None,
-            "polyunsaturated_fat_g": None,
-            "saturated_fat_g": None,
-            "water_ml": None,
-            "sugars_g": None,
-            "added_sugar_g": None,
-            "carbs_net_g": None
+            NutrientTag.PROTEIN : None,
+            NutrientTag.CARBOHYDRATE_DIFF: None,
+            NutrientTag.FAT: None,
+            NutrientTag.FIBER: None,
+            NutrientTag.TRANS_FAT: None,
+            NutrientTag.MONOUNSATURATED_FAT: None,
+            NutrientTag.POLYUNSATURATED_FAT: None,
+            NutrientTag.SATURATED_FAT: None,
+            NutrientTag.SUGARS: None,
+            NutrientTag.ADDED_SUGAR: None,
+            NutrientTag.CARBS_NET: None
         }
 
         match cls.user_information.training_type:
             case TrainingTypes.STRENGTH:
-                macro_nutrients_params['protein_g'] = 0.25 * cls.tdee / kcal_of_protein
-                macro_nutrients_params['carbs_g'] = 0.5 * cls.tdee / kcal_of_carbs
-                macro_nutrients_params['fat_g'] = 0.25 * cls.tdee / kcal_of_fats
+                macro_nutrients_params[NutrientTag.PROTEIN] = 0.25 * cls.tdee / kcal_of_protein
+                macro_nutrients_params[NutrientTag.CARBOHYDRATE_DIFF] = 0.5 * cls.tdee / kcal_of_carbs
+                macro_nutrients_params[NutrientTag.FAT] = 0.25 * cls.tdee / kcal_of_fats
             case TrainingTypes.EXPLOSIVE:
-                macro_nutrients_params['protein_g'] = 0.20 * cls.tdee / kcal_of_protein
-                macro_nutrients_params['carbs_g'] = 0.6 * cls.tdee / kcal_of_carbs #3 to 7 g *bodyweight
-                macro_nutrients_params['fat_g'] = 0.20 * cls.tdee / kcal_of_fats
+                macro_nutrients_params[NutrientTag.PROTEIN] = 0.20 * cls.tdee / kcal_of_protein
+                macro_nutrients_params[NutrientTag.CARBOHYDRATE_DIFF] = 0.6 * cls.tdee / kcal_of_carbs #3 to 7 g *bodyweight
+                macro_nutrients_params[NutrientTag.FAT] = 0.20 * cls.tdee / kcal_of_fats
             case TrainingTypes.ENDURANCE:
-                macro_nutrients_params['protein_g'] = 0.15 * cls.tdee / kcal_of_protein
-                macro_nutrients_params['carbs_g'] = 0.65 * cls.tdee / kcal_of_carbs #6 to 10 g *bodyweight
-                macro_nutrients_params['fat_g'] = 0.20 * cls.tdee / kcal_of_fats
+                macro_nutrients_params[NutrientTag.PROTEIN] = 0.15 * cls.tdee / kcal_of_protein
+                macro_nutrients_params[NutrientTag.CARBOHYDRATE_DIFF] = 0.65 * cls.tdee / kcal_of_carbs #6 to 10 g *bodyweight
+                macro_nutrients_params[NutrientTag.FAT] = 0.20 * cls.tdee / kcal_of_fats
             case _:
-                macro_nutrients_params['protein_g'] = 0.25 * cls.tdee / kcal_of_protein
-                macro_nutrients_params['carbs_g'] = 0.45 * cls.tdee / kcal_of_carbs
-                macro_nutrients_params['fat_g'] = 0.30 * cls.tdee / kcal_of_fats
+                macro_nutrients_params[NutrientTag.PROTEIN] = 0.25 * cls.tdee / kcal_of_protein
+                macro_nutrients_params[NutrientTag.CARBOHYDRATE_DIFF] = 0.45 * cls.tdee / kcal_of_carbs
+                macro_nutrients_params[NutrientTag.FAT] = 0.30 * cls.tdee / kcal_of_fats
         return macro_nutrients_params
     
-    @classmethod
     def daily_micro_distribution(self) -> Dict[str, float]:
         
-        return {"vitamins": {
-                    "vitamin_a": 900,  # in micrograms
-                    "vitamin_c": 90,   # in milligrams
-                    "vitamin_d": 20,   # in micrograms
-                    "vitamin_e": 15,   # in milligrams
-                    "vitamin_k": 120   # in micrograms
+        return {
+                "vitamins": {
+                    NutrientTag.VITA: 900,  # in micrograms
+                    NutrientTag.VITC: 90,   # in milligrams
+                    NutrientTag.VITD: 20,   # in micrograms
+                    NutrientTag.VITE: 15,   # in milligrams
+                    NutrientTag.VITK: 120   # in micrograms
                 },
                 "minerals": {
-                    "iron": 18,        # in milligrams
-                    "zinc": 11         # in milligrams
+                    NutrientTag.IRON: 18,        # in milligrams
+                    NutrientTag.ZINC: 11         # in milligrams
                 }
                 }
-    @classmethod
+        
     def meals_per_day_frequency(self) -> int:
         """
         Determine optimal meal frequency based on training type and objectives
@@ -92,7 +90,7 @@ class NutrientsConstraints:
                 return 6  # 3 main meals + 3 snacks
             case _: 
                 return base_meals
-    @classmethod
+    
     def hydration_requirements(self) -> Dict[str, float]:
         """
         Calculate hydration needs based on training type and body weight
@@ -111,17 +109,14 @@ class NutrientsConstraints:
         
         # Electrolyte needs (mg per day)
         electrolytes = {
-            "sodium_mg": 2300 if self.user_information.training_type == TrainingTypes.ENDURANCE else 1500,
-            "potassium_mg": 3500 if self.user_information.training_type in [TrainingTypes.ENDURANCE, TrainingTypes.EXPLOSIVE] else 2600,
-            "magnesium_mg": 400 if self.user_information.training_type == TrainingTypes.STRENGTH else 320,
-            "calcium_mg": 1200 if self.user_information.training_type == TrainingTypes.STRENGTH else 1000
+            NutrientTag.NA : 2300 if self.user_information.training_type == TrainingTypes.ENDURANCE else 1500,
+            NutrientTag.POTASSIUM: 3500 if self.user_information.training_type in [TrainingTypes.ENDURANCE, TrainingTypes.EXPLOSIVE] else 2600,
+            NutrientTag.MG: 400 if self.user_information.training_type == TrainingTypes.STRENGTH else 320,
+            NutrientTag.CALCIUM: 1200 if self.user_information.training_type == TrainingTypes.STRENGTH else 1000
         }
         
         return {
-            "daily_water_liters": round(total_water, 2),
-            "pre_workout_ml": 500,
-            "during_workout_ml_per_hour": 150 + (50 * (multiplier - 1)),
-            "post_workout_ml": 600,
+            NutrientTag.WATER: round(total_water, 2),
             **electrolytes
         }
     
@@ -252,17 +247,6 @@ class NutrientsConstraints:
 
     #Tenho que fazer uma funcao para estabeleecer os limites dos micronutrientes que o user precisa
     
-    def daily_variety_rules(self) -> Dict[str, Any]:
-        """
-        Define daily variety rules for the nutrition plan
-        """
-        return {
-            "max_recipe_repetition": 2,  # Same recipe max 2x per week
-            "min_cuisine_variety": 3,
-            "max_cuisine_variety": 5,  # At least 3 different cuisines
-            "vegetable_servings_per_day": 2,
-            "fruit_servings_per_day": 2
-        }
     
     def meal_calorie_distribution(self) -> Dict[str, float]:
         """
@@ -304,7 +288,7 @@ class NutrientsConstraints:
                 }
             case _:
                 return base_distribution
-
+    @classmethod
     def weekly_nutrition_constraints(self) -> Dict[str, Any]:
         """
         Define 7-day nutrition plan constraints
@@ -313,7 +297,6 @@ class NutrientsConstraints:
         daily_micro = self.daily_micro_distribution()
         hydration = self.hydration_requirements()
         meals_per_day = self.meals_per_day_frequency()
-        variety_rules = self.daily_variety_rules()
         meal_timing = self.meal_timing_strategy()
         meal_distribution = self.meal_calorie_distribution()
         
@@ -327,8 +310,6 @@ class NutrientsConstraints:
             "hydration_requirements": hydration,
             "meal_distribution": meal_distribution,
             "meal_timing": meal_timing,
-            "variety_rules": variety_rules
-            
         }
     
     

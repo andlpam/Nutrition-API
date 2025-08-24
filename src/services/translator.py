@@ -10,9 +10,7 @@ from ..schemas.enums import NutrientTag, MealTypeSectionEdamam as MealType
 from ..db.models import User, Food
 from pydantic import ValidationError
 class InformationTranslator:
-    def __init__(self, user_information : User):
-        self.user_information = user_information
-
+    
     @classmethod
     def construct_fit_request_meal_plan(self, nutrition_constraints : Dict[str, Any]) -> MealPlanRequest:
         

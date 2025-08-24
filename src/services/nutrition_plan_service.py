@@ -5,7 +5,7 @@ import asyncio
 from datetime import datetime, timedelta
 
 from ..db.models import User, NutriPlan
-from ..domain.nutrients_constraints import FilterStartingPlans
+from ..domain.nutrients_constraints import NutrientsConstraints
 from .edamam_service import EdamamService
 from .fat_secret_service import FatSecretService
 from .translator import InformationTranslator
@@ -29,7 +29,8 @@ class NutritionPlanService:
     def __init__(self, user: User):
         self.edamam_service = EdamamService()
         self.fat_secret_service = FatSecretService()
-        self.translator = InformationTranslator(user)
+        self.translator = InformationTranslator()
+        self.user = user
     
     async def create_personalized_meal_plan(self) -> Dict[str, any]:
         """
@@ -39,7 +40,7 @@ class NutritionPlanService:
         while True:
             try:
                 # Initialize the filter with user information
-                filter_plans = FilterStartingPlans(self.user)
+                filter_plans = NutrientsConstraints(self.user)
                 
                 # Get nutrition constraints based on user profile
                 builded_request = self.translator.construct_request_meal_plan(filter_plans)

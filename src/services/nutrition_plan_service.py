@@ -74,17 +74,22 @@ class NutritionPlanService:
                     detail=f"Failed to create personalized meal plan: {str(e)}"
                 )
     
-    def get_recipes_from_meal_planner(meal_planner : MealPlanResponse) -> List[Any]:
-        
+    async def get_recipes_from_meal_planner(self, meal_planner: MealPlanResponse) -> List[Any]:
+        """Extract recipe URIs from meal plan response"""
+        # TODO: Implement recipe extraction logic
+        return []
     
-    def get_foods_from_recipe(recipe : )
-        
+    async def get_foods_from_recipe(self, recipe):
+        """Extract foods from recipe"""
+        # TODO: Implement food extraction logic
+        pass
       
-   
     async def get_validation_from_fat_secret(
+        self,
         meal_plan_response: MealPlanResponse,
         user: User
     ):
+        """Validate meal plan using Fat Secret service"""
         pass
 
     async def close(self):

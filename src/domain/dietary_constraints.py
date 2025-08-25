@@ -1,5 +1,5 @@
 from typing import List, Optional, Dict, Any
-from ..db.models import User
+from src.db.models import User
 from ..schemas.enums import CautionLabel, DietaryApproach, CuisineType, MealTypeSectionEdamam as MealType, MealTypeEdamam, DietLabel as MealTypeDiet, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DishType
 from ..schemas.mappings import CountryCuisineMap as country_cuisine_map, EthnicityCuisineMap as ethnicity_cuisine_map
 class DietaryConstraints:

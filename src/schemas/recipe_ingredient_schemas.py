@@ -1,16 +1,18 @@
-
 from pydantic import BaseModel, Field, ConfigDict
-from typing import Optional, List
+from typing import Optional, List, TYPE_CHECKING
+from ..schemas.enums import MetricServingUnit
 from datetime import datetime
+
+if TYPE_CHECKING:
+    from .food_schemas import FoodList
 
 class RecipeIngredientBase(BaseModel):
     """Base schema for recipe ingredients"""
-    recipe_id: int
-    food_id: int
-    quantity_g: Optional[float] = Field(None, ge=0)
-    quantity_unit: Optional[str] = Field(None, max_length=50)
-    quantity_amount: Optional[float] = Field(None, ge=0)
-    preparation_note: Optional[str] = Field(None, max_length=200)
+    food_id: int = Field(..., description="ID of the food item")
+    recipe_id: int = Field(..., description="ID of the recipe")
+    quantity: float = Field(..., gt=0, description="Quantity of the ingredient")
+    unit: MetricServingUnit = Field(..., description="Unit of measurement")
+    notes: Optional[str] = Field(None, max_length=500, description="Additional notes about the ingredient")
 
 class RecipeIngredientCreate(RecipeIngredientBase):
     """Schema for creating a recipe ingredient"""
@@ -18,39 +20,48 @@ class RecipeIngredientCreate(RecipeIngredientBase):
 
 class RecipeIngredientUpdate(BaseModel):
     """Schema for updating a recipe ingredient"""
-    quantity_g: Optional[float] = Field(None, ge=0)
-    quantity_unit: Optional[str] = Field(None, max_length=50)
-    quantity_amount: Optional[float] = Field(None, ge=0)
-    preparation_note: Optional[str] = Field(None, max_length=200)
+    quantity: Optional[float] = Field(None, gt=0, description="Quantity of the ingredient")
+    unit: Optional[MetricServingUnit] = Field(None, description="Unit of measurement")
+    notes: Optional[str] = Field(None, max_length=500, description="Additional notes about the ingredient")
 
 class RecipeIngredientRead(RecipeIngredientBase):
     """Schema for reading a recipe ingredient"""
     model_config = ConfigDict(from_attributes=True)
-    
+
     id: int
     created_at: datetime
     updated_at: Optional[datetime] = None
 
+class RecipeIngredientList(BaseModel):
+    """Schema for listing recipe ingredients"""
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    food_id: int
+    recipe_id: int
+    quantity: float
+    unit: MetricServingUnit
+    notes: Optional[str] = None
+
+# Schema that includes food information
 class RecipeIngredientWithFood(RecipeIngredientRead):
     """Schema for recipe ingredient with food details"""
-    from .food_schemas import FoodList
-    
-    food: Optional["FoodList"] = None
+    food: "FoodList"
 
 class RecipeWithIngredients(BaseModel):
     """Schema for recipe with its ingredients"""
     model_config = ConfigDict(from_attributes=True)
-    
+
     from .recipe_schemas import RecipeRead
-    
+
     recipe: "RecipeRead"
     ingredients: List[RecipeIngredientWithFood] = []
 
 class FoodWithRecipes(BaseModel):
     """Schema for food with recipes that use it"""
     model_config = ConfigDict(from_attributes=True)
-    
+
     from .food_schemas import FoodRead
-    
+
     food: "FoodRead"
     used_in_recipes: List[RecipeIngredientRead] = []

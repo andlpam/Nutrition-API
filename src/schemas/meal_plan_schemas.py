@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field, ConfigDict, model_validator
 from typing import Optional, List, Any
 from datetime import datetime
-from enums import MealTypes
+from .enums import MealTypeSectionEdamam as MealType
 from .food_schemas import FoodList
 from .recipe_schemas import RecipeList
 
@@ -12,7 +12,7 @@ class MealPlanBase(BaseModel):
     daily_plan_id: Optional[int] = None
     recipe_id: Optional[int] = None
     food_id: Optional[int] = None
-    meal_type: Optional[MealTypes] = None
+    meal_type: Optional[MealType] = None
     meal_date: datetime
     quantity_consumed_g: Optional[float] = Field(None, ge=0)
     quantity_consumed_unit: Optional[str] = Field(None, max_length=50)
@@ -33,7 +33,7 @@ class MealPlanCreate(MealPlanBase):
 
 class MealPlanUpdate(BaseModel):
     """Schema for updating a meal plan entry"""
-    meal_type: Optional[MealTypes] = None # Forward reference for MealTypes
+    meal_type: Optional[MealType] = None # Forward reference for MealTypes
     meal_date: Optional[datetime] = None
     quantity_consumed_g: Optional[float] = Field(None, ge=0)
     quantity_consumed_unit: Optional[str] = Field(None, max_length=50)

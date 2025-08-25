@@ -1,9 +1,7 @@
-from unittest import case
-from ..db.models import User, NutriPlan
-from typing import List, Dict, Optional, Tuple, Any
-from .tdee_calculator import TDEECalculator
-from ..schemas.enums import CuisineType, UserEthnicity, UserObjective, TrainingTypes, NutrientTag, HealthLabel, DietLabel, MealTypeSectionEdamam
-from datetime import datetime, timedelta
+from ..db.models import User
+from typing import  Dict, Optional, Any
+from ..domain.tdee_calculator import TDEECalculator
+from ..schemas.enums import TrainingTypes, NutrientTag, DietLabel, MealTypeSectionEdamam
 
 """
 Conjunto de regras heuristicas dos primeiros planos nutricionais 

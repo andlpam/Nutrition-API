@@ -1,10 +1,10 @@
-from ...src.services.edamam_service import EdamamService
-from ...src.domain.dietary_constraints import DietaryConstraints
-from ...src.domain.nutrients_constraints import NutrientsConstraints
-from ...src.schemas.user_schemas import UserParametersInput
-from ...src.schemas.enums import UserSex, UserEthnicity,TrainingTypes, UserObjective, UserActivityEdamam, Allergens, CautionLabel, DietaryApproach, MealTypeSectionEdamam as MealType, ResponseStatusEdamam as ResponseStatus, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DietLabel, CuisineType, MealTypeEdamam as MealTypeValue, DishType, NutrientTag
-from ...src.services.translator import InformationTranslator
-from ...src.db.models import User
+from src.services.edamam_service import EdamamService
+from src.domain.dietary_constraints import DietaryConstraints
+from src.domain.nutrients_constraints import NutrientsConstraints
+from src.schemas.user_schemas import UserParametersInput
+from src.schemas.enums import UserSex, UserEthnicity,TrainingTypes, UserObjective, UserActivityEdamam, Allergens, CautionLabel, DietaryApproach, MealTypeSectionEdamam as MealType, ResponseStatusEdamam as ResponseStatus, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DietLabel, CuisineType, MealTypeEdamam as MealTypeValue, DishType, NutrientTag
+from src.services.translator import InformationTranslator
+from src.db.models import User
 from typing import List, Dict, Any, Union
 import pytest
 import asyncio

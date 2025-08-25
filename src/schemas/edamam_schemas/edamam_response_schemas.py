@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, ConfigDict, HttpUrl, model_validator, RootModel
-from typing import Annotated, List, Optional, Dict, Any
-from ..enums import MealTypeEdamam, ResponseStatusEdamam, ImageSizesEdamam, ImageMeasurementsEdamam, DietLabel,HealthLabel,CautionLabel, CuisineType, DishType, MetricServingUnit, co2EmissionsEdamam, MealTypeSectionEdamam
+from typing import Annotated, List, Optional, Dict, Any, Union
+from ..enums import MealTypeEdamam, ResponseStatusEdamam, ImageSizesEdamam, ImageMeasurementsEdamam, DietLabel,CautionLabel, CuisineType, DishType, MetricServingUnit, co2EmissionsEdamam, MealTypeSectionEdamam, DietaryApproach, LabelsForPreferencesOrDislikes, LabelsForIntolerances, LabelsForAllergens
 from decimal import Decimal
 from .edamam_request_schemas import Section
 
@@ -55,7 +55,7 @@ class Recipe(ResponseBaseModel):
     shareAs : Optional[str] = None
     yield_ : Annotated[Optional[float], Field(alias=("yield"))] = None
     diet_labels : Annotated[Optional[List[DietLabel]], Field(alias=("dietLabels"))] = None
-    health_labels : Annotated[Optional[List[HealthLabel]], Field(alias=("healthLabels"))] = None
+    health_labels : Annotated[Optional[List[Union[LabelsForAllergens,LabelsForIntolerances, LabelsForPreferencesOrDislikes, DietaryApproach]]], Field(alias=("healthLabels"))] = None
     cautions : Annotated[Optional[List[CautionLabel]], Field(alias=("cautions"))] = None
     ingredientLines : Optional[List[str]] = None
     ingredients : Optional[Ingredients] = None

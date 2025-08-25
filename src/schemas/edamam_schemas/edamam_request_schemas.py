@@ -1,7 +1,7 @@
 from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, HttpUrl, RootModel, model_validator, ValidationError
 from typing import Dict, Optional, List, Annotated, Union, Type
-from enums import  HealthLabel, DietLabel, CautionLabel, CuisineType, MealTypeEdamam, DishType, NutrientTag, UserSex, UserActivityEdamam, MealTypeSectionEdamam
+from ..enums import DietLabel, CautionLabel, CuisineType, MealTypeEdamam, DishType, NutrientTag, UserSex, UserActivityEdamam, MealTypeSectionEdamam,DietaryApproach,LabelsForAllergens,LabelsForIntolerances,LabelsForPreferencesOrDislikes
 import json
 class BaseModelConfig(BaseModel):
     model_config = ConfigDict(
@@ -11,7 +11,7 @@ class BaseModelConfig(BaseModel):
        )
 
 class HealthPredicate(BaseModelConfig):
-    health: List[HealthLabel]
+    health: List[Union[DietaryApproach, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes]]
 
 class DietPredicate(BaseModelConfig):
     diet: List[DietLabel]

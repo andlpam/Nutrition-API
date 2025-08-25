@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field, AliasChoices, EmailStr, UUID5, Validation
 from typing import Optional, List
 from datetime import datetime
 from .enums import SourceTypes
+from .recipe_ingredient_schemas import RecipeIngredientRead
 
 class FoodBase(BaseModel):
     """Base food schema with common fields"""
@@ -187,6 +188,4 @@ class FoodList(BaseModel):
 
 class FoodWithRecipes(FoodRead):
     """Schema for food with recipes that use it"""
-    from .recipe_ingredient_schemas import RecipeIngredientRead
-    
-    recipe_ingredients: List["RecipeIngredientRead"] = []
+    recipe_ingredients: List[RecipeIngredientRead] = []

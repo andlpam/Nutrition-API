@@ -4,7 +4,7 @@ from typing import List, Optional, Union
 #Usar Column apenas para tabelas de juncao sem atributos adicionais
 from sqlalchemy import Column, Integer, ForeignKey, DateTime, String, Float, Boolean, func, Enum as SQLEnum, Text, Numeric
 from sqlalchemy.orm import relationship, mapped_column, Mapped, declarative_base
-from ..schemas.enums import TrainingTypes, SourceTypes, MealTypes, UserObjective, Allergens, DietaryApproach, CautionLabel, UserSex
+from ..schemas.enums import TrainingTypes, SourceTypes, UserObjective, Allergens, DietaryApproach, CautionLabel, UserSex, MealTypeSectionEdamam as MealType
 from .database import Base
 
 class Food(Base):
@@ -210,7 +210,7 @@ class MealPlan(Base):
     recipe_id : Mapped[Optional[int]] = mapped_column(ForeignKey(column="Recipe.id", ondelete="SET NULL"))
     food_id : Mapped[Optional[int]] = mapped_column(ForeignKey(column="FoodItem.id", ondelete="SET NULL"))
     
-    meal_type : Mapped[str] = mapped_column(SQLEnum(MealTypes, name="meal_type_enum", create_type=True))
+    meal_type : Mapped[MealType] = mapped_column(SQLEnum(MealType, name="meal_type_enum", create_type=True))
     meal_date : Mapped[datetime] = mapped_column(DateTime, nullable=False)
     # Quantity information
     quantity_consumed_g : Mapped[Optional[float]] = mapped_column(Numeric(precision=10, scale=2))

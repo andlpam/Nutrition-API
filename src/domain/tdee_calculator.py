@@ -1,4 +1,4 @@
-from schemas.user_schemas import UserParametersInput, UserSex, UserEthnicity, UserActivity, UserObjective
+from ..schemas.user_schemas import UserParametersInput, UserSex, UserEthnicity, UserActivity, UserObjective
     
 ERROR = "The person is not a child or teenager, so Schofield equation is not applicable."
 class TdeeCalcultor(UserParametersInput):

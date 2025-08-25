@@ -2,9 +2,10 @@ from ...src.services.edamam_service import EdamamService
 from ...src.domain.dietary_constraints import DietaryConstraints
 from ...src.domain.nutrients_constraints import NutrientsConstraints
 from ...src.schemas.user_schemas import UserParametersInput
-from ...src.schemas.enums import UserSex, UserEthnicity, TrainingTypes, UserObjective, UserActivityEdamam, Allergens, CautionLabel, DietaryApproach
+from ...src.schemas.enums import UserSex, UserEthnicity,TrainingTypes, UserObjective, UserActivityEdamam, Allergens, CautionLabel, DietaryApproach, MealTypeSectionEdamam as MealType, ResponseStatusEdamam as ResponseStatus, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DietLabel, CuisineType, MealTypeEdamam as MealTypeValue, DishType, NutrientTag
 from ...src.services.translator import InformationTranslator
 from ...src.db.models import User
+from typing import List, Dict, Any, Union
 import pytest
 import asyncio
 
@@ -81,7 +82,7 @@ class TestMealPlannerCreation:
         
         # Verify meal sections exist
         assert built_request.plan.sections is not None
-        expected_sections = ['breakfast', 'lunch', 'dinner', 'snack']
+        expected_sections = [MealType.BREAKFAST, MealType.LUNCH, MealType.DINNER, MealType.SNACK]
         for section in expected_sections:
             assert section in built_request.plan.sections
         
@@ -93,10 +94,14 @@ class TestMealPlannerCreation:
             assert meal_plan_response is not None
             assert hasattr(meal_plan_response, 'status')
             assert meal_plan_response.status is not None
+            if meal_plan_response.status == ResponseStatus.SUCCESS and meal_plan_response.selection:
+                assert hasattr(meal_plan_response, '_links')
+                assert isinstance(meal_plan_response._links)
+                
             
             # If we get a successful response, check the selection
             if meal_plan_response.selection:
-                assert isinstance(meal_plan_response.selection, list)
+                assert isinstance(meal_plan_response.selection, List)
                 assert len(meal_plan_response.selection) > 0
                 
                 # Check that each selection has required fields
@@ -127,17 +132,36 @@ class TestMealPlannerCreation:
     def test_dietary_constraints_creation(self, dietary_constraints):
         """Test that dietary constraints are properly created"""
         assert dietary_constraints is not None
+        assert isinstance(dietary_constraints, Dict[str, Any])
         
         # Test dietary approaches
         diet_characteristics = dietary_constraints.get_dietary_approaches_characteristics()
-        assert 'health_labels' in diet_characteristics
-        assert 'diet_labels' in diet_characteristics
-        assert len(diet_characteristics['health_labels']) > 0
+        
+        #Test health labels
+        assert isinstance(diet_characteristics, Dict[str, Any])
+        assert 'health_labels' in diet_characteristics.keys()
+        assert isinstance(diet_characteristics['health_labels'], List[Union[LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DietaryApproach]])
+        assert len(diet_characteristics['health_labels']) >= 3
+
+        #Test diet labels
+        assert isinstance(diet_characteristics, Dict[str, Any])
+        assert 'diet_labels' in diet_characteristics.keys()
+        assert isinstance(diet_characteristics['diet_labels'], List[DietLabel])
         
         # Test cuisine types
         cuisine_types = dietary_constraints.get_user_cuisine_types()
-        assert 'cuisine_types' in cuisine_types
+        assert isinstance(cuisine_types, Dict[str, Any])
+        assert 'cuisine_types' in cuisine_types.keys()
+        assert isinstance(cuisine_types['cuisine_types'], List[CuisineType])
         assert len(cuisine_types['cuisine_types']) >= 2  # Minimum 2 as per requirements
+        
+        #Test meal_type_constraints
+        meal_type_constraints = dietary_constraints.get_meal_type_constraints()
+        assert isinstance(meal_type_constraints, Dict[str, Any])
+        assert set(["meal_template", "cuisine_types", "health_labels", "diet_labels"]).issubset(set(meal_type_constraints.keys()))
+        
+        #Test meal_template
+        assert isinstance(meal_type_constraints["meal_template"], Dict[MealType, Dict[str, Union[MealTypeValue, DishType]]])
         
         print("✅ Dietary constraints validation passed")
     
@@ -147,28 +171,29 @@ class TestMealPlannerCreation:
         
         # Test macro distribution
         macro_dist = nutrients_constraints.daily_macro_distribution()
-        assert macro_dist is not None
-        assert 'PROCNT' in macro_dist  # Protein
-        assert 'CHOCDF' in macro_dist  # Carbs  
-        assert 'FAT' in macro_dist     # Fat
+        assert macro_dist is not None and isinstance(macro_dist, Dict[NutrientTag, float])
+        
+        assert NutrientTag.PROTEIN in macro_dist.keys()  # Protein
+        assert NutrientTag.CARBOHYDRATE_DIFF in macro_dist.keys()    # Carbs  
+        assert NutrientTag.FAT in macro_dist.keys()       # Fat
         
         # Test micro distribution
         micro_dist = nutrients_constraints.daily_micro_distribution()
-        assert micro_dist is not None
-        assert 'vitamins' in micro_dist
-        assert 'minerals' in micro_dist
+        assert micro_dist is not None and isinstance(micro_dist, Dict[str,Dict[NutrientTag, float]])
+        
+        assert 'vitamins' in micro_dist.keys()  
+        assert 'minerals' in micro_dist.keys()  
         
         # Test hydration requirements
         hydration = nutrients_constraints.hydration_requirements()
-        assert hydration is not None
-        assert 'WATER' in hydration
-        assert hydration['WATER'] > 0
-        
-        # Test meal frequency
-        meals_per_day = nutrients_constraints.meals_per_day_frequency()
-        assert isinstance(meals_per_day, int)
-        assert meals_per_day >= 4
-        
+        assert hydration is not None and isinstance(hydration, Dict[NutrientTag, float])
+        assert NutrientTag.WATER in hydration.keys()  
+        assert hydration[NutrientTag.WATER] > 0
+        assert NutrientTag.NA in hydration.keys()
+        assert NutrientTag.POTASSIUM in hydration.keys()
+        assert NutrientTag.MG in hydration.keys()
+        assert NutrientTag.CALCIUM in hydration.keys()
+            
         print("✅ Nutrient constraints validation passed")
     
     def test_weekly_nutrition_constraints(self, nutrients_constraints):

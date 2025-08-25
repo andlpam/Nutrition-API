@@ -72,25 +72,6 @@ class NutrientsConstraints:
                 }
                 }
         
-    def meals_per_day_frequency(self) -> int:
-        """
-        Determine optimal meal frequency based on training type and objectives
-        """
-        base_meals = 4  # breakfast, lunch, dinner, snack
-
-        match self.user_information.training_type:
-            case TrainingTypes.STRENGTH:
-                # Strength athletes benefit from frequent protein intake
-                return 6  # 3 main meals + post workout + 1 pre workout + snack
-            case TrainingTypes.EXPLOSIVE:
-                # Need consistent energy for power output
-                return 5  # 3 main meals + 1 pre workout + 1 post workout
-            case TrainingTypes.ENDURANCE:
-                # Higher caloric needs, frequent refueling
-                return 6  # 3 main meals + 3 snacks
-            case _: 
-                return base_meals
-    
     def hydration_requirements(self) -> Dict[str, float]:
         """
         Calculate hydration needs based on training type and body weight
@@ -296,7 +277,6 @@ class NutrientsConstraints:
         daily_macros = self.daily_macro_distribution()
         daily_micro = self.daily_micro_distribution()
         hydration = self.hydration_requirements()
-        meals_per_day = self.meals_per_day_frequency()
         meal_timing = self.meal_timing_strategy()
         meal_distribution = self.meal_calorie_distribution()
         
@@ -306,7 +286,6 @@ class NutrientsConstraints:
             "daily_calorie_variance": 150,  # Allow 150 cal variance per day
             "daily_macro_targets": daily_macros,
             "daily_micro_targets": daily_micro,
-            "meals_per_day": meals_per_day,
             "hydration_requirements": hydration,
             "meal_distribution": meal_distribution,
             "meal_timing": meal_timing,

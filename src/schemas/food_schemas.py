@@ -1,89 +1,40 @@
-from uuid import uuid4
-from pydantic import BaseModel, Field, AliasChoices, EmailStr, UUID5, ValidationError, ConfigDict, HttpUrl
-from typing import Optional, List
+from pydantic import BaseModel, Field, ConfigDict
+from typing import Optional, List, TYPE_CHECKING
 from datetime import datetime
-from .enums import SourceTypes
-from .recipe_ingredient_schemas import RecipeIngredientRead
+from .enums import SourceTypes, MetricServingUnit
+
+if TYPE_CHECKING:
+    from .recipe_ingredient_schemas import RecipeIngredientRead
 
 class FoodBase(BaseModel):
     """Base food schema with common fields"""
-    model_config = ConfigDict(from_attributes=True)
-
-    # Basic information
-    name: str = Field(..., max_length=200)
-    brand_name: Optional[str] = Field(None, max_length=200)
-    food_type: Optional[str] = Field(None, max_length=50)
-    food_category: Optional[str] = Field(None, max_length=100)
-
-    # External API identifiers
-    edamam_food_id: Optional[str] = Field(None, max_length=100)
-    fat_secret_food_id: Optional[str] = Field(None, max_length=50)
-    edamam_uri: Optional[str] = Field(None, max_length=300)
-    edamam_measure_label: Optional[str] = Field(None, max_length=100)
-    edamam_measure_weight: Optional[float] = Field(None, ge=0)
+    name: str = Field(..., max_length=200, description="Name of the food item")
+    brand: Optional[str] = Field(None, max_length=100, description="Brand name")
+    description: Optional[str] = Field(None, max_length=500, description="Food description")
 
     # Nutritional information per 100g
-    calories_per_100g: Optional[float] = Field(None, ge=0)
-    protein_per_100g: Optional[float] = Field(None, ge=0)
-    carbs_per_100g: Optional[float] = Field(None, ge=0)
-    fat_per_100g: Optional[float] = Field(None, ge=0)
-    fiber_per_100g: Optional[float] = Field(None, ge=0)
-    sugar_per_100g: Optional[float] = Field(None, ge=0)
-
-    # Fat breakdown
-    saturated_fat_per_100g: Optional[float] = Field(None, ge=0)
-    monounsaturated_fat_per_100g: Optional[float] = Field(None, ge=0)
-    polyunsaturated_fat_per_100g: Optional[float] = Field(None, ge=0)
-    trans_fat_per_100g: Optional[float] = Field(None, ge=0)
-
-    # Minerals (mg per 100g)
-    sodium_per_100g: Optional[float] = Field(None, ge=0)
-    potassium_per_100g: Optional[float] = Field(None, ge=0)
-    calcium_per_100g: Optional[float] = Field(None, ge=0)
-    iron_per_100g: Optional[float] = Field(None, ge=0)
-    magnesium_per_100g: Optional[float] = Field(None, ge=0)
-    phosphorus_per_100g: Optional[float] = Field(None, ge=0)
-    zinc_per_100g: Optional[float] = Field(None, ge=0)
-
-    # Vitamins
-    vitamin_a_per_100g: Optional[float] = Field(None, ge=0)
-    vitamin_c_per_100g: Optional[float] = Field(None, ge=0)
-    vitamin_d_per_100g: Optional[float] = Field(None, ge=0)
-    vitamin_e_per_100g: Optional[float] = Field(None, ge=0)
-    vitamin_k_per_100g: Optional[float] = Field(None, ge=0)
-    vitamin_b6_per_100g: Optional[float] = Field(None, ge=0)
-    vitamin_b12_per_100g: Optional[float] = Field(None, ge=0)
-    folate_per_100g: Optional[float] = Field(None, ge=0)
-    niacin_per_100g: Optional[float] = Field(None, ge=0)
-    riboflavin_per_100g: Optional[float] = Field(None, ge=0)
-    thiamin_per_100g: Optional[float] = Field(None, ge=0)
-
-    # Additional nutritional data
-    cholesterol_per_100g: Optional[float] = Field(None, ge=0)
-    caffeine_per_100g: Optional[float] = Field(None, ge=0)
+    calories_per_100g: Optional[float] = Field(None, ge=0, description="Calories per 100g")
+    protein_per_100g: Optional[float] = Field(None, ge=0, description="Protein per 100g in grams")
+    carbs_per_100g: Optional[float] = Field(None, ge=0, description="Carbohydrates per 100g in grams")
+    fat_per_100g: Optional[float] = Field(None, ge=0, description="Fat per 100g in grams")
+    fiber_per_100g: Optional[float] = Field(None, ge=0, description="Fiber per 100g in grams")
+    sugar_per_100g: Optional[float] = Field(None, ge=0, description="Sugar per 100g in grams")
+    sodium_per_100g: Optional[float] = Field(None, ge=0, description="Sodium per 100g in mg")
 
     # Serving information
-    serving_size_g: Optional[float] = Field(None, ge=0)
-    serving_description: Optional[str] = Field(None, max_length=200)
+    serving_size_g: Optional[float] = Field(None, gt=0, description="Default serving size in grams")
+    serving_unit: Optional[MetricServingUnit] = Field(None, description="Unit of measurement for serving")
 
-    # Food properties
-    is_cooked: Optional[bool] = Field(False)
-    is_liquid: Optional[bool] = Field(False)
+    # Source and identification
+    source_type: SourceTypes = Field(..., description="Source of the food data")
+    external_id: Optional[str] = Field(None, max_length=100, description="External API ID")
+    barcode: Optional[str] = Field(None, max_length=50, description="Product barcode")
 
-    # Labels (stored as JSON strings)
-    diet_labels: Optional[str] = Field(None)
-    health_labels: Optional[str] = Field(None)
-    cautions: Optional[str] = Field(None)
+    # Additional information
+    category: Optional[str] = Field(None, max_length=100, description="Food category")
+    image_url: Optional[str] = Field(None, max_length=500, description="Food image URL")
 
-    # Images
-    image_url: Optional[HttpUrl] = Field(None)
-    thumbnail_url: Optional[HttpUrl] = Field(None)
-
-    # Source
-    source: SourceTypes = Field(SourceTypes.GENERIC)
-
-    # Raw API data for debugging
-    raw_api_data: Optional[str] = Field(None)
+    is_active: bool = Field(True, description="Whether the food item is active")
 
 class FoodCreate(FoodBase):
     """Schema for creating a new food item"""
@@ -91,101 +42,56 @@ class FoodCreate(FoodBase):
 
 class FoodUpdate(BaseModel):
     """Schema for updating a food item"""
-    name: Optional[str] = Field(None, max_length=200)
-    brand_name: Optional[str] = Field(None, max_length=200)
-    food_type: Optional[str] = Field(None, max_length=50)
-    food_category: Optional[str] = Field(None, max_length=100)
-
-    # Edamam specific fields
-    edamam_food_id: Optional[str] = Field(None, max_length=100)
-    edamam_uri: Optional[str] = Field(None, max_length=300)
-    edamam_measure_label: Optional[str] = Field(None, max_length=100)
-    edamam_measure_weight: Optional[float] = Field(None, ge=0)
-
-    # FatSecret specific fields
-    fat_secret_food_id: Optional[str] = Field(None, max_length=50)
+    name: Optional[str] = Field(None, max_length=200, description="Name of the food item")
+    brand: Optional[str] = Field(None, max_length=100, description="Brand name")
+    description: Optional[str] = Field(None, max_length=500, description="Food description")
 
     # Nutritional information per 100g
-    calories_per_100g: Optional[float] = Field(None, ge=0)
-    protein_per_100g: Optional[float] = Field(None, ge=0)
-    carbs_per_100g: Optional[float] = Field(None, ge=0)
-    fat_per_100g: Optional[float] = Field(None, ge=0)
-    fiber_per_100g: Optional[float] = Field(None, ge=0)
-    sugar_per_100g: Optional[float] = Field(None, ge=0)
-
-    # Fat breakdown
-    saturated_fat_per_100g: Optional[float] = Field(None, ge=0)
-    monounsaturated_fat_per_100g: Optional[float] = Field(None, ge=0)
-    polyunsaturated_fat_per_100g: Optional[float] = Field(None, ge=0)
-    trans_fat_per_100g: Optional[float] = Field(None, ge=0)
-
-    # Minerals (mg per 100g)
-    sodium_per_100g: Optional[float] = Field(None, ge=0)
-    potassium_per_100g: Optional[float] = Field(None, ge=0)
-    calcium_per_100g: Optional[float] = Field(None, ge=0)
-    iron_per_100g: Optional[float] = Field(None, ge=0)
-    magnesium_per_100g: Optional[float] = Field(None, ge=0)
-    phosphorus_per_100g: Optional[float] = Field(None, ge=0)
-    zinc_per_100g: Optional[float] = Field(None, ge=0)
-
-    # Vitamins
-    vitamin_a_per_100g: Optional[float] = Field(None, ge=0)
-    vitamin_c_per_100g: Optional[float] = Field(None, ge=0)
-    vitamin_d_per_100g: Optional[float] = Field(None, ge=0)
-    vitamin_e_per_100g: Optional[float] = Field(None, ge=0)
-    vitamin_k_per_100g: Optional[float] = Field(None, ge=0)
-    vitamin_b6_per_100g: Optional[float] = Field(None, ge=0)
-    vitamin_b12_per_100g: Optional[float] = Field(None, ge=0)
-    folate_per_100g: Optional[float] = Field(None, ge=0)
-    niacin_per_100g: Optional[float] = Field(None, ge=0)
-    riboflavin_per_100g: Optional[float] = Field(None, ge=0)
-    thiamin_per_100g: Optional[float] = Field(None, ge=0)
-
-    # Additional nutritional data
-    cholesterol_per_100g: Optional[float] = Field(None, ge=0)
-    caffeine_per_100g: Optional[float] = Field(None, ge=0)
+    calories_per_100g: Optional[float] = Field(None, ge=0, description="Calories per 100g")
+    protein_per_100g: Optional[float] = Field(None, ge=0, description="Protein per 100g in grams")
+    carbs_per_100g: Optional[float] = Field(None, ge=0, description="Carbohydrates per 100g in grams")
+    fat_per_100g: Optional[float] = Field(None, ge=0, description="Fat per 100g in grams")
+    fiber_per_100g: Optional[float] = Field(None, ge=0, description="Fiber per 100g in grams")
+    sugar_per_100g: Optional[float] = Field(None, ge=0, description="Sugar per 100g in grams")
+    sodium_per_100g: Optional[float] = Field(None, ge=0, description="Sodium per 100g in mg")
 
     # Serving information
-    serving_size_g: Optional[float] = Field(None, ge=0)
-    serving_description: Optional[str] = Field(None, max_length=200)
+    serving_size_g: Optional[float] = Field(None, gt=0, description="Default serving size in grams")
+    serving_unit: Optional[MetricServingUnit] = Field(None, description="Unit of measurement for serving")
 
-    # Food properties
-    is_cooked: Optional[bool] = Field(None)
-    is_liquid: Optional[bool] = Field(None)
+    # Source and identification
+    source_type: Optional[SourceTypes] = Field(None, description="Source of the food data")
+    external_id: Optional[str] = Field(None, max_length=100, description="External API ID")
+    barcode: Optional[str] = Field(None, max_length=50, description="Product barcode")
 
-    # Labels (stored as JSON strings)
-    diet_labels: Optional[str] = Field(None)
-    health_labels: Optional[str] = Field(None)
-    cautions: Optional[str] = Field(None)
+    # Additional information
+    category: Optional[str] = Field(None, max_length=100, description="Food category")
+    image_url: Optional[str] = Field(None, max_length=500, description="Food image URL")
 
-    # Images
-    image_url: Optional[HttpUrl] = Field(None)
-    thumbnail_url: Optional[HttpUrl] = Field(None)
-
-    # Source
-    source: Optional[SourceTypes] = Field(None)
-
-    # Raw API data for debugging
-    raw_api_data: Optional[str] = Field(None)
+    is_active: Optional[bool] = Field(None, description="Whether the food item is active")
 
 class FoodRead(FoodBase):
     """Schema for reading a food item"""
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     created_at: datetime
     updated_at: Optional[datetime] = None
 
 class FoodList(BaseModel):
     """Schema for listing food items"""
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     name: str
-    brand_name: Optional[str] = None
+    brand: Optional[str] = None
     calories_per_100g: Optional[float] = None
     protein_per_100g: Optional[float] = None
-    carbs_per_100g: Optional[float] = None
-    fat_per_100g: Optional[float] = None
-    source: SourceTypes
-    image_url: Optional[HttpUrl] = None
+    source_type: SourceTypes
+    category: Optional[str] = None
+    is_active: bool
+    created_at: datetime
 
 class FoodWithRecipes(FoodRead):
-    """Schema for food with recipes that use it"""
-    recipe_ingredients: List[RecipeIngredientRead] = []
+    """Schema for food item with recipes that use it"""
+    used_in_recipes: List["RecipeIngredientRead"] = []

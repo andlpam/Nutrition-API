@@ -1,4 +1,4 @@
-S C:\Users\amori\ProjetosPessoais\nutri_app> python -m pytest tests/unit/ -v
+PS C:\Users\amori\ProjetosPessoais\nutri_app> python -m pytest tests/unit/ -v
 ================================================================= test session starts ==================================================================
 platform win32 -- Python 3.11.9, pytest-8.4.1, pluggy-1.6.0 -- C:\Users\amori\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\python.exe
 cachedir: .pytest_cache
@@ -9,6 +9,12 @@ collected 0 items / 1 error
 
 ======================================================================== ERRORS ========================================================================
 ______________________________________________ ERROR collecting tests/unit/test_meal_planner_creation.py _______________________________________________ 
+ImportError while importing test module 'C:\Users\amori\ProjetosPessoais\nutri_app\tests\unit\test_meal_planner_creation.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 tests\unit\test_meal_planner_creation.py:3: in <module>
     from src.domain.nutrients_constraints import NutrientsConstraints
 src\domain\nutrients_constraints.py:3: in <module>
@@ -23,19 +29,13 @@ src\schemas\daily_plan_schemas.py:5: in <module>
     from .meal_plan_schemas import MealPlanRead
 src\schemas\meal_plan_schemas.py:5: in <module>
     from .food_schemas import FoodList
-src\schemas\food_schemas.py:188: in <module>
-    class FoodWithRecipes(FoodRead):
-src\schemas\food_schemas.py:190: in FoodWithRecipes
+src\schemas\food_schemas.py:6: in <module>
     from .recipe_ingredient_schemas import RecipeIngredientRead
 src\schemas\recipe_ingredient_schemas.py:34: in <module>
     class RecipeIngredientWithFood(RecipeIngredientRead):
-..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\pydantic\_internal\_model_construction.py:112: in __new__
-    private_attributes = inspect_namespace(
-..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\pydantic\_internal\_model_construction.py:459: in inspect_namespace
-    raise PydanticUserError(
-E   pydantic.errors.PydanticUserError: A non-annotated attribute was detected: `FoodList = <class 'src.schemas.food_schemas.FoodList'>`. All model fields require a type annotation; if `FoodList` is not meant to be a field, you may be able to resolve this error by annotating it as a `ClassVar` or updating `model_config['ignored_types']`.
-E   
-E   For further information visit https://errors.pydantic.dev/2.11/u/model-field-missing-annotation
+src\schemas\recipe_ingredient_schemas.py:36: in RecipeIngredientWithFood
+    from .food_schemas import FoodList
+E   ImportError: cannot import name 'FoodList' from partially initialized module 'src.schemas.food_schemas' (most likely due to a circular import) (C:\Users\amori\ProjetosPessoais\nutri_app\src\schemas\food_schemas.py)
 =================================================================== warnings summary =================================================================== 
 ..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\pydantic\fields.py:1089
   C:\Users\amori\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\pydantic\fields.py:1089: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` is deprecated and will be removed. Use `json_schema_extra` instead. (Extra keys: 'decription'). Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.11/migration/
@@ -48,5 +48,7 @@ E   For further information visit https://errors.pydantic.dev/2.11/u/model-field
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =============================================================== short test summary info ================================================================ 
-ERROR tests/unit/test_meal_planner_creation.py - pydantic.errors.PydanticUserError: A non-annotated attribute was detected: `FoodList = <class 'src.schemas.food_schemas.FoodList'>`. All model field...
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+ERROR tests/unit/test_meal_planner_creation.py
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! 
+============================================================= 3 warnings, 1 error in 1.62s ============================================================= 
+PS C:\Users\amori\ProjetosPessoais\nutri_app> 

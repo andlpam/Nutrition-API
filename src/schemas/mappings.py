@@ -1,4 +1,4 @@
-from ..schemas.enums import CuisineType
+from ..schemas.enums import CuisineType, UserActivity
 
 # Mapping of countries to their associated cuisines
 CountryCuisineMap = {
@@ -63,3 +63,11 @@ EthnicityCuisineMap = {
     "South Asian": CuisineType.INDIAN,
     "White European": CuisineType.MEDITERRANEAN,  # Default to Mediterranean for European
 }
+
+UserActivityMap = {
+        UserActivity.SEDENTARY: 1.2,
+        UserActivity.LIGHT_EXERCISE: 1.375,
+        UserActivity.MODERATE_EXERCISE: 1.55,
+        UserActivity.HEAVY_EXERCISE: 1.725,
+        UserActivity.ATHLETE: 1.9
+    }

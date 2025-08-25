@@ -1,4 +1,5 @@
-from ..schemas.user_schemas import UserParametersInput, UserSex, UserEthnicity, UserActivity, UserObjective
+from ..schemas.user_schemas import UserParametersInput, UserSex, UserEthnicity, UserObjective
+from ..schemas.mappings import UserActivityMap
     
 ERROR = "The person is not a child or teenager, so Schofield equation is not applicable."
 class TdeeCalcultor:
@@ -6,7 +7,6 @@ class TdeeCalcultor:
     def __init__(self, user_params: UserParametersInput):
         self.user = user_params
     
-    @classmethod
     def calc_bmr(self) -> float:
         
         def is_adult(self) -> bool:
@@ -80,7 +80,8 @@ class TdeeCalcultor:
                         return 13.384 * self.user.weight + 692.6
                     case _:
                         raise ValueError(ERROR)
-        if not self.is_adult():
+                    
+        if not is_adult(self):
             return schofield(self)
         else:
             if self.user.body_fat_percentage is not None:
@@ -91,8 +92,10 @@ class TdeeCalcultor:
                 else:
                     return oxford_henry(self)
     #Calculate the calories needed for the athlete to survive
+   
+    
     def calc_tdee(self) -> float:
-        default_calories = self.calc_bmr() * self.user.activity_level
+        default_calories = self.calc_bmr() * UserActivityMap[self.user.activity]
         match self.user.objective:
             case UserObjective.WEIGHT_GAIN:
                 return default_calories + 300

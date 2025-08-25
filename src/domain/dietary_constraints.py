@@ -109,7 +109,6 @@ class DietaryConstraints:
             "cuisine_types": cuisine_types
         }
     
-    @classmethod
     def get_meal_type_constraints(self) -> Dict[str, Any]:
         cuisine_types = self.get_user_cuisine_types()
         diet_labels = self.get_dietary_approaches_characteristics()
@@ -124,7 +123,7 @@ class DietaryConstraints:
                             DishType.SANDWICHES,
                             DishType.PASTA,
                             DishType.PIZZA,
-                            DishType.SALADS,
+                            DishType.SALAD,
                             DishType.SANDWICHES,
                             DishType.PIES_AND_TARTS, 
                             DishType.DRINKS,
@@ -133,7 +132,7 @@ class DietaryConstraints:
                             DishType.SPECIAL_OCCASIONS]
             },
             MealType.DESSERT: {
-                dish_type: [DishType.DESSERT, 
+                dish_type: [DishType.DESSERTS, 
                             DishType.ICE_CREAM_AND_CUSTARD, 
                             DishType.BISCUITS_AND_COOKIES, 
                             DishType.SWEETS],
@@ -143,7 +142,7 @@ class DietaryConstraints:
         breakfast_snacks_template = {
             dish_type: [DishType.BISCUITS_AND_COOKIES,
                         DishType.BREAD,
-                        DishType.CEREALS,
+                        DishType.CEREAL,
                         DishType.EGGS,
                         DishType.PANCAKES,
                         DishType.DRINKS,

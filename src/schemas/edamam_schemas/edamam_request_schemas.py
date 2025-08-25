@@ -118,7 +118,7 @@ class Profile(BaseModelConfig):
     gender : UserSex
     height : Annotated[Decimal, Field(gt=0, description="Height in cm", max_digits=3, decimal_places=2)]
     weight : Annotated[Decimal, Field(gt=0, description="Weight in kg", max_digits=6, decimal_places=3)]
-    age : Annotated[PositiveInt, Field(decription="Age in years")]
+    age : Annotated[PositiveInt, Field(description="Age in years")]
     activity_level : Annotated[UserActivityEdamam, Field(description="Activity level", alias="activity-level")]
 
 class MealPlanRequest(BaseModelConfig):

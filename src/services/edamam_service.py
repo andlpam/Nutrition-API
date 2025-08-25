@@ -1,10 +1,10 @@
 
 from fastapi import HTTPException, status
 import httpx
-from schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest
-from schemas.edamam_schemas.edamam_response_schemas import MealPlanResponse, RecipesGetResponse
-from schemas.edamam_schemas.errors import ErrorResponse
-from core.config import get_settings
+from ..schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest
+from ..schemas.edamam_schemas.edamam_response_schemas import MealPlanResponse, RecipesGetResponse
+from ..schemas.edamam_schemas.errors import ErrorResponse
+from ..core.config import get_settings
 from pydantic import ValidationError, HttpUrl
 from typing import Optional, List
 from ..schemas.enums import RecipeFieldsEdamam

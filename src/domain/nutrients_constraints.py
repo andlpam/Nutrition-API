@@ -12,7 +12,8 @@ kcal_of_fats = 9
 class NutrientsConstraints:
     def __init__(self, user_information: User):
         self.user_information = user_information
-        self.tdee = TdeeCalcultor(self.user_information).calculate_tdee()
+        self.TdeeCalculator = TdeeCalcultor(self.user_information)
+        self.tdee = self.TdeeCalculator.calc_tdee()
 
     def daily_macro_distribution(cls) -> Dict[str, Optional[float]]:
         """

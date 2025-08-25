@@ -1,7 +1,7 @@
-from pydantic import BaseModel, field_validator, Field, ConfigDict, HttpUrl, Dec
-from typing import TypeVar, Generic, List, Any, Optional, Annotated
+from pydantic import BaseModel, Field, ConfigDict, HttpUrl
+from typing import List, Optional, Annotated
 from decimal import Decimal
-from enums import MetricServingUnit, FoodPreferences, ValuesFatSecret, FoodTypeFatSecret
+from ..enums import MetricServingUnit, FoodPreferences, ValuesFatSecret, FoodTypeFatSecret
 
 
 class BaseModelConfig(BaseModel):

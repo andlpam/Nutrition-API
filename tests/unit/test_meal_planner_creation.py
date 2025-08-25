@@ -20,7 +20,7 @@ Primeiro passo- criar varios individuos e testar los
 class TestMealPlannerCreation:
 
     @pytest.fixture(scope="module")
-    def user_parameters() -> User:
+    def user_parameters(self) -> User:
         # Create a User instance with test data
         user = User()
         user.sex = UserSex.MALE
@@ -31,8 +31,8 @@ class TestMealPlannerCreation:
         user.training_type = TrainingTypes.EXPLOSIVE
         user.objective = UserObjective.WEIGHT_LOSS
         user.living_country = "Portugal"
-        user.allergies = [Allergens.PEANUT, Allergens.SOY]
-        user.intolerances = [CautionLabel.GLUTEN, CautionLabel.LACTOSE]
+        user.allergies = [Allergens.PEANUTS, Allergens.SOY]
+        user.intolerances = [CautionLabel.GLUTEN, CautionLabel.SHELLFISH]
         user.dietary_approach = DietaryApproach.MEDITERRANEAN
         user.activity_level = UserActivityEdamam.MODERATELY_ACTIVE
         user.body_fat_percentage = 15.3
@@ -40,21 +40,21 @@ class TestMealPlannerCreation:
 
 
     @pytest.fixture(scope="module")
-    def dietary_constraints(user_parameters):
+    def dietary_constraints(self,user_parameters):
         return DietaryConstraints(user_parameters)
     
     @pytest.fixture(scope="module")
-    def nutrients_constraints(user_parameters):
+    def nutrients_constraints(self,user_parameters):
         return NutrientsConstraints(user_parameters)
     
     @pytest.fixture(scope="module")
-    def built_request(dietary_constraints, nutrients_constraints):
+    def built_request(self,dietary_constraints, nutrients_constraints):
         translator = InformationTranslator()
         return translator.construct_request_meal_plan(dietary_constraints, nutrients_constraints)
 
     # Need to test the built_request too
     @pytest.fixture(scope="module")
-    def edamam_service():
+    def edamam_service(self):
         return EdamamService()
     
     @pytest.mark.asyncio

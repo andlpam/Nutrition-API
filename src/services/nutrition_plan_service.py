@@ -4,7 +4,7 @@ from typing import List, Dict, Optional, Any
 import asyncio
 from datetime import datetime, timedelta
 
-from ..db.models import User, NutriPlan
+from ..db.models import User, NutritionPlan
 from ..domain.nutrients_constraints import NutrientsConstraints
 from .edamam_service import EdamamService
 from .fat_secret_service import FatSecretService

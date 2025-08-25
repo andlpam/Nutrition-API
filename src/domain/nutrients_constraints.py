@@ -1,6 +1,6 @@
 from ..db.models import User
 from typing import  Dict, Optional, Any
-from ..domain.tdee_calculator import TDEECalculator
+from .tdee_calculator import TdeeCalcultor
 from ..schemas.enums import TrainingTypes, NutrientTag, DietLabel, MealTypeSectionEdamam
 
 """
@@ -12,7 +12,7 @@ kcal_of_fats = 9
 class NutrientsConstraints:
     def __init__(self, user_information: User):
         self.user_information = user_information
-        self.tdee = TDEECalculator(self.user_information).calculate_tdee()
+        self.tdee = TdeeCalcultor(self.user_information).calculate_tdee()
 
     def daily_macro_distribution(cls) -> Dict[str, Optional[float]]:
         """

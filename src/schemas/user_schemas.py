@@ -16,7 +16,7 @@ class UserBase(BaseModel):
     height_cm: Optional[float] = Field(None, ge=0, le=260)
     weight_kg: Optional[float] = Field(None, ge=0, le=635.5)
     training_type: TrainingTypes
-    objective : UserObjective = UserObjective.MAINTAIN
+    objective : UserObjective = UserObjective.MAINTENANCE
     living_country: Optional[str] = Field(None, max_length=100)
     
     dietary_preferences: Optional[str] = Field(None, max_length=500)
@@ -67,8 +67,8 @@ class UserUpdate(BaseModel):
     weight_kg: Optional[float] = Field(None, ge=0, le=635.5)
     
     training_type: Optional[TrainingTypes] = None
-    activity : Optional[UserActivity] = UserActivity.LOW
-    objective : Optional[UserObjective] = UserObjective.MAINTAIN
+    activity : Optional[UserActivity] = UserActivity.SEDENTARY
+    objective : Optional[UserObjective] = UserObjective.MAINTENANCE
     
     dietary_preferences: Optional[str] = Field(None, max_length=500)
     dietary_dislikes: Optional[str] = Field(None, max_length=500)

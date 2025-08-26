@@ -1,8 +1,9 @@
 from decimal import Decimal
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt, HttpUrl, RootModel, model_validator, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt, HttpUrl, RootModel, model_validator, ValidationError, PositiveFloat
 from typing import Dict, Optional, List, Annotated, Union, Type
 from ..enums import DietLabel, CautionLabel, CuisineType, MealTypeEdamam, DishType, NutrientTag, UserSex, UserActivityEdamam, MealTypeSectionEdamam,DietaryApproach,LabelsForAllergens,LabelsForIntolerances,LabelsForPreferencesOrDislikes
 import json
+from ..rules_schemas import DecimalNumber
 class BaseModelConfig(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -38,10 +39,10 @@ class SourceNamePredicate(BaseModelConfig):
     source_name: Annotated[List[str], Field(alias="source-name")]
 
 class AllPredicate(BaseModelConfig):
-    all: List["Predicate"]
+    all_: Annotated[List["Predicate"], Field(alias="all")]
     
 class AnyPredicate(BaseModelConfig):
-    any: List["Predicate"]
+    any_: Annotated[List["Predicate"], Field(alias="any")]
 
 class NotPredicate(BaseModelConfig):
     not_: "Predicate" = Field(alias="not")
@@ -89,8 +90,8 @@ class Predicate(RootModel[PredicateUnion]):
         return model_class.model_validate(data)
 
 class Range(BaseModelConfig):
-    max : Optional[float] = None
-    min : Optional[float] = None
+    max : Optional[DecimalNumber] = None
+    min : Optional[DecimalNumber] = None
 
 class Section(BaseModelConfig):
     """A section of a meal plan, which can contain other sections."""
@@ -116,8 +117,8 @@ class Plan(BaseModelConfig):
 
 class Profile(BaseModelConfig):
     gender : UserSex
-    height : Annotated[Decimal, Field(gt=0, description="Height in cm", max_digits=3, decimal_places=2)]
-    weight : Annotated[Decimal, Field(gt=0, description="Weight in kg", max_digits=6, decimal_places=3)]
+    height : Annotated[DecimalNumber, Field(description="Height in cm", max_digits=5, decimal_places=2)]
+    weight : Annotated[DecimalNumber, Field(description="Weight in kg", max_digits=5, decimal_places=2)]
     age : Annotated[PositiveInt, Field(description="Age in years")]
     activity_level : Annotated[UserActivityEdamam, Field(description="Activity level", alias="activity-level")]
 

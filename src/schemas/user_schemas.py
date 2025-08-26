@@ -4,7 +4,7 @@ from typing import Optional, List, Annotated
 from datetime import datetime
 from .enums import UserActivityEdamam, UserSex, UserActivity, UserEthnicity, UserObjective, TrainingTypes, CautionLabel, DietaryApproach, Allergens
 from .nutrition_plan_schemas import NutritionPlanList
-
+from .rules_schemas import DecimalNumber
 class UserBase(BaseModel):
     """Base user schema with common fields"""
     full_name: str = Field(..., max_length=100)
@@ -12,9 +12,8 @@ class UserBase(BaseModel):
     age: Optional[int] = Field(None, ge=0, le=150)
     sex: Optional[str] = Field(None, max_length=10)
     ethnicity: Optional[str] = Field(None, max_length=50)
-    
-    height_cm: Optional[float] = Field(None, ge=0, le=260)
-    weight_kg: Optional[float] = Field(None, ge=0, le=635.5)
+    height_cm: Optional[DecimalNumber] = Field(None, ge=0, le=260)
+    weight_kg: Optional[DecimalNumber] = Field(None, ge=0, le=635.5)
     training_type: TrainingTypes
     objective : UserObjective = UserObjective.MAINTENANCE
     living_country: Optional[str] = Field(None, max_length=100)
@@ -34,8 +33,8 @@ class UserParametersInput(BaseModel):
     age: PositiveInt
     ethnicity: UserEthnicity
     
-    height_cm: Annotated[PositiveFloat, Field(lt=260)]
-    weight_kg: Annotated[PositiveFloat, Field(lt=635.5)]
+    height_cm: Annotated[DecimalNumber, Field(lt=260, max_digits=4, decimal_places=1)]
+    weight_kg: Annotated[DecimalNumber, Field(lt=635.50, max_digits=5, decimal_places=2)]
     training_type: TrainingTypes
     objective: UserObjective = UserObjective.WEIGHT_LOSS
     living_country: Annotated[str, Field(max_length=100, default=None, alias="livingCountry")] = None
@@ -48,7 +47,7 @@ class UserParametersInput(BaseModel):
     dietary_approach: Optional[str] = Field(None, max_length=100)
 
     activity: UserActivity = UserActivity.SEDENTARY
-    body_fat_percentage: Annotated[Optional[PositiveFloat], Field(gt=0, lt=100, default=None, alias="bodyFatPercentage")] = None
+    body_fat_percentage: Annotated[Optional[DecimalNumber], Field(gt=0, lt=100, default=None, alias="bodyFatPercentage")] = None
     
 
 class UserCreate(UserBase):
@@ -63,8 +62,8 @@ class UserUpdate(BaseModel):
     ethnicity: Optional[str] = Field(None, max_length=50)
     living_country: Optional[str] = Field(None, max_length=100)
     
-    height_cm: Optional[float] = Field(None, ge=0, le=260)
-    weight_kg: Optional[float] = Field(None, ge=0, le=635.5)
+    height_cm: Optional[DecimalNumber] = Field(None, ge=0, le=260)
+    weight_kg: Optional[DecimalNumber] = Field(None, ge=0, le=635.5)
     
     training_type: Optional[TrainingTypes] = None
     activity : Optional[UserActivity] = UserActivity.SEDENTARY

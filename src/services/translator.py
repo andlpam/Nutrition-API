@@ -38,7 +38,11 @@ class InformationTranslator:
                 "min": v
             }
         #Micro Nutrients
-        for k,v in nutrition_constraints["daily_micro_targets"].items():
+        for k,v in nutrition_constraints["daily_micro_targets"]["vitamins"].items():
+            base_fit["fit"][k] = {
+                "min": v
+            }
+        for k,v in nutrition_constraints["daily_micro_targets"]["minerals"].items():
             base_fit["fit"][k] = {
                 "min": v
             }
@@ -69,7 +73,11 @@ class InformationTranslator:
         }
         #FIRST ACCEPT
         for k,v in meal_type_constraints.items():
-            plan["accept"]["all"].append({k: v})
+            if isinstance(v, list):
+                string_values = [item.value for item in v]
+                plan["accept"]["all"].append({k: string_values})
+            else:
+                plan["accept"]["all"].append({k: v})
         
         for meal_name, meal_details in meals_template.items():
             plan["sections"][meal_name] = {
@@ -77,7 +85,7 @@ class InformationTranslator:
                     "all": []
                 },
                 "fit": {},
-                "exclude": {},
+                "exclude": [],
                 "sections": {}
             }
             if meal_name == MealType.SNACK or meal_name == MealType.BREAKFAST:

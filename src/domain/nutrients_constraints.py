@@ -2,13 +2,13 @@ from ..schemas.user_schemas import UserParametersInput
 from typing import  Dict, Optional, Any
 from .tdee_calculator import TdeeCalcultor
 from ..schemas.enums import TrainingTypes, NutrientTag, DietLabel, MealTypeSectionEdamam
-
+from decimal import Decimal
 """
-Conjunto de regras heuristicas dos primeiros planos nutricionais 
+Conjunto de regras heuristicas dos primeiros planos nutricionais
 """
-kcal_of_protein = 4
-kcal_of_carbs = 4
-kcal_of_fats = 9
+kcal_of_protein = Decimal(4)
+kcal_of_carbs = Decimal(4)
+kcal_of_fats = Decimal(9)
 class NutrientsConstraints:
     def __init__(self, user_information: UserParametersInput):
         self.user_information = user_information
@@ -38,36 +38,36 @@ class NutrientsConstraints:
 
         match self.user_information.training_type:
             case TrainingTypes.STRENGTH:
-                macro_nutrients_params[NutrientTag.PROTEIN] = 0.25 * self.tdee / kcal_of_protein
-                macro_nutrients_params[NutrientTag.CARBS_DIFF] = 0.5 * self.tdee / kcal_of_carbs
-                macro_nutrients_params[NutrientTag.FAT] = 0.25 * self.tdee / kcal_of_fats
+                macro_nutrients_params[NutrientTag.PROTEIN] = Decimal(0.25) * self.tdee / kcal_of_protein
+                macro_nutrients_params[NutrientTag.CARBS_DIFF] = Decimal(0.5) * self.tdee / kcal_of_carbs
+                macro_nutrients_params[NutrientTag.FAT] = Decimal(0.25) * self.tdee / kcal_of_fats
             case TrainingTypes.EXPLOSIVE:
-                macro_nutrients_params[NutrientTag.PROTEIN] = 0.20 * self.tdee / kcal_of_protein
-                macro_nutrients_params[NutrientTag.CARBS_DIFF] = 0.6 * self.tdee / kcal_of_carbs #3 to 7 g *bodyweight
-                macro_nutrients_params[NutrientTag.FAT] = 0.20 * self.tdee / kcal_of_fats
+                macro_nutrients_params[NutrientTag.PROTEIN] = Decimal(0.20) * self.tdee / kcal_of_protein
+                macro_nutrients_params[NutrientTag.CARBS_DIFF] = Decimal(0.6) * self.tdee / kcal_of_carbs #3 to 7 g *bodyweight
+                macro_nutrients_params[NutrientTag.FAT] = Decimal(0.20) * self.tdee / kcal_of_fats
             case TrainingTypes.ENDURANCE:
-                macro_nutrients_params[NutrientTag.PROTEIN] = 0.15 * self.tdee / kcal_of_protein
-                macro_nutrients_params[NutrientTag.CARBS_DIFF] = 0.65 * self.tdee / kcal_of_carbs #6 to 10 g *bodyweight
-                macro_nutrients_params[NutrientTag.FAT] = 0.20 * self.tdee / kcal_of_fats
+                macro_nutrients_params[NutrientTag.PROTEIN] = Decimal(0.15) * self.tdee / kcal_of_protein
+                macro_nutrients_params[NutrientTag.CARBS_DIFF] = Decimal(0.65) * self.tdee / kcal_of_carbs #6 to 10 g *bodyweight
+                macro_nutrients_params[NutrientTag.FAT] = Decimal(0.20) * self.tdee / kcal_of_fats
             case _:
-                macro_nutrients_params[NutrientTag.PROTEIN] = 0.25 * self.tdee / kcal_of_protein
-                macro_nutrients_params[NutrientTag.CARBS_DIFF] = 0.45 * self.tdee / kcal_of_carbs
-                macro_nutrients_params[NutrientTag.FAT] = 0.30 * self.tdee / kcal_of_fats
+                macro_nutrients_params[NutrientTag.PROTEIN] = Decimal(0.25) * self.tdee / kcal_of_protein
+                macro_nutrients_params[NutrientTag.CARBS_DIFF] = Decimal(0.45) * self.tdee / kcal_of_carbs
+                macro_nutrients_params[NutrientTag.FAT] = Decimal(0.30) * self.tdee / kcal_of_fats
         return macro_nutrients_params
     
     def daily_micro_distribution(self) -> Dict[str, float]:
         
         return {
                 "vitamins": {
-                    NutrientTag.VITA: 900,  # in micrograms
-                    NutrientTag.VITC: 90,   # in milligrams
-                    NutrientTag.VITD: 20,   # in micrograms
-                    NutrientTag.VITE: 15,   # in milligrams
-                    NutrientTag.VITK: 120   # in micrograms
+                    NutrientTag.VITA: Decimal(900),  # in micrograms
+                    NutrientTag.VITC: Decimal(90),   # in milligrams
+                    NutrientTag.VITD: Decimal(20),   # in micrograms
+                    NutrientTag.VITE: Decimal(15),   # in milligrams
+                    NutrientTag.VITK: Decimal(120)   # in micrograms
                 },
                 "minerals": {
-                    NutrientTag.IRON: 18,        # in milligrams
-                    NutrientTag.ZINC: 11         # in milligrams
+                    NutrientTag.IRON: Decimal(18),        # in milligrams
+                    NutrientTag.ZINC: Decimal(11)         # in milligrams
                 }
                 }
         
@@ -76,27 +76,27 @@ class NutrientsConstraints:
         Calculate hydration needs based on training type and body weight
         Returns water in liters and electrolyte recommendations
         """
-        base_water = self.user_information.weight_kg * 0.035  # 35ml per kg baseline
-        
+        base_water = self.user_information.weight_kg * Decimal(0.035)  # 35ml per kg baseline
+
         training_multipliers = {
             TrainingTypes.STRENGTH: 1.2,      # Moderate increase
             TrainingTypes.EXPLOSIVE: 1.3,     # Higher intensity, more sweating
             TrainingTypes.ENDURANCE: 1.8,     # Highest fluid needs
         }
         
-        multiplier = training_multipliers.get(self.user_information.training_type, 1.1)
+        multiplier = Decimal(training_multipliers.get(self.user_information.training_type, 1.1))
         total_water = base_water * multiplier
         
         # Electrolyte needs (mg per day)
         electrolytes = {
-            NutrientTag.NA : 2300 if self.user_information.training_type == TrainingTypes.ENDURANCE else 1500,
-            NutrientTag.POTASSIUM: 3500 if self.user_information.training_type in [TrainingTypes.ENDURANCE, TrainingTypes.EXPLOSIVE] else 2600,
-            NutrientTag.MG: 400 if self.user_information.training_type == TrainingTypes.STRENGTH else 320,
-            NutrientTag.CALCIUM: 1200 if self.user_information.training_type == TrainingTypes.STRENGTH else 1000
+            NutrientTag.NA : Decimal(2300) if self.user_information.training_type == TrainingTypes.ENDURANCE else Decimal(1500),
+            NutrientTag.POTASSIUM: Decimal(3500) if self.user_information.training_type in [TrainingTypes.ENDURANCE, TrainingTypes.EXPLOSIVE] else Decimal(2600),
+            NutrientTag.MG: Decimal(400) if self.user_information.training_type == TrainingTypes.STRENGTH else Decimal(320),
+            NutrientTag.CALCIUM: Decimal(1200) if self.user_information.training_type == TrainingTypes.STRENGTH else Decimal(1000)
         }
         
         return {
-            NutrientTag.WATER: round(total_water, 2),
+            NutrientTag.WATER: total_water,
             **electrolytes
         }
     

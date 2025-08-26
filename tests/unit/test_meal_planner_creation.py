@@ -27,7 +27,7 @@ class TestMealPlannerCreation:
             sex=UserSex.MALE,
             age=23,
             ethnicity=UserEthnicity.WHITE_EUROPEAN,
-            height_cm=175,
+            height_cm=175.2,
             weight_kg=70,
             training_type=TrainingTypes.EXPLOSIVE,
             objective=UserObjective.WEIGHT_LOSS,

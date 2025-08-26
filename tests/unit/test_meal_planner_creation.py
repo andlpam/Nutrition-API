@@ -2,8 +2,9 @@ from src.services.edamam_service import EdamamService
 from src.domain.dietary_constraints import DietaryConstraints
 from src.domain.nutrients_constraints import NutrientsConstraints
 from src.schemas.user_schemas import UserParametersInput
-from src.schemas.enums import UserSex, UserEthnicity,TrainingTypes, UserObjective, UserActivityEdamam, Allergens, CautionLabel, DietaryApproach, MealTypeSectionEdamam as MealType, ResponseStatusEdamam as ResponseStatus, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DietLabel, CuisineType, MealTypeEdamam as MealTypeValue, DishType, NutrientTag
+from src.schemas.enums import UserSex, UserEthnicity,TrainingTypes, UserObjective, UserActivityEdamam, Allergens, CautionLabel, DietaryApproach, MealTypeSectionEdamam as MealType, ResponseStatusEdamam as ResponseStatus, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DietLabel, CuisineType, MealTypeEdamam as MealTypeValue, DishType, NutrientTag, UserActivity
 from src.services.translator import InformationTranslator
+from src.schemas.mappings import UserActivityEdamamMap
 from src.db.models import User
 from typing import List, Dict, Any, Union
 import pytest
@@ -20,23 +21,23 @@ Primeiro passo- criar varios individuos e testar los
 class TestMealPlannerCreation:
 
     @pytest.fixture(scope="module")
-    def user_parameters(self) -> User:
+    def user_parameters(self) -> UserParametersInput:
         # Create a User instance with test data
-        user = User()
-        user.sex = UserSex.MALE
-        user.age = 23
-        user.ethnicity = UserEthnicity.WHITE_EUROPEAN
-        user.height_cm = 175
-        user.weight = 70
-        user.training_type = TrainingTypes.EXPLOSIVE
-        user.objective = UserObjective.WEIGHT_LOSS
-        user.living_country = "Portugal"
-        user.allergies = [Allergens.PEANUTS, Allergens.SOY]
-        user.intolerances = [CautionLabel.GLUTEN, CautionLabel.SHELLFISH]
-        user.dietary_approach = DietaryApproach.MEDITERRANEAN
-        user.activity_level = UserActivityEdamam.MODERATELY_ACTIVE
-        user.body_fat_percentage = 15.3
-        return user
+        return UserParametersInput(
+            sex=UserSex.MALE,
+            age=23,
+            ethnicity=UserEthnicity.WHITE_EUROPEAN,
+            height_cm=175,
+            weight_kg=70,
+            training_type=TrainingTypes.EXPLOSIVE,
+            objective=UserObjective.WEIGHT_LOSS,
+            living_country="Portugal",
+            allergies=[Allergens.PEANUTS, Allergens.SOY],
+            intolerances=[CautionLabel.GLUTEN, CautionLabel.SHELLFISH],
+            dietary_approach=DietaryApproach.MEDITERRANEAN,
+            activity=UserActivity.MODERATE_EXERCISE,
+            body_fat_percentage=15.3
+        )
 
 
     @pytest.fixture(scope="module")
@@ -48,9 +49,9 @@ class TestMealPlannerCreation:
         return NutrientsConstraints(user_parameters)
     
     @pytest.fixture(scope="module")
-    def built_request(self,dietary_constraints, nutrients_constraints):
+    def built_request(self,dietary_constraints, nutrients_constraints, user_parameters):
         translator = InformationTranslator()
-        return translator.construct_request_meal_plan(dietary_constraints, nutrients_constraints)
+        return translator.construct_request_meal_plan(dietary_constraints, nutrients_constraints, user_parameters)
 
     # Need to test the built_request too
     @pytest.fixture(scope="module")
@@ -158,10 +159,10 @@ class TestMealPlannerCreation:
         #Test meal_type_constraints
         meal_type_constraints = dietary_constraints.get_meal_type_constraints()
         assert isinstance(meal_type_constraints, dict)
-        assert set(["meal_template", "cuisine_types", "health_labels", "diet_labels"]).issubset(set(meal_type_constraints.keys()))
+        assert set(["meals_template", "cuisine_types", "health_labels", "diet_labels"]).issubset(set(meal_type_constraints.keys()))
         
         #Test meal_template
-        assert isinstance(meal_type_constraints["meal_template"], dict)
+        assert isinstance(meal_type_constraints["meals_template"], dict)
 
         print("✅ Dietary constraints validation passed")
     
@@ -174,7 +175,7 @@ class TestMealPlannerCreation:
         assert macro_dist is not None and isinstance(macro_dist, dict)
         
         assert NutrientTag.PROTEIN in macro_dist.keys()  # Protein
-        assert NutrientTag.CARBOHYDRATE_DIFF in macro_dist.keys()    # Carbs  
+        assert NutrientTag.CARBS_DIFF in macro_dist.keys()    # Carbs  
         assert NutrientTag.FAT in macro_dist.keys()       # Fat
         
         # Test micro distribution

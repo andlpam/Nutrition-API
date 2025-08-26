@@ -1,4 +1,4 @@
-from ..db.models import User
+from ..schemas.user_schemas import UserParametersInput
 from typing import  Dict, Optional, Any
 from .tdee_calculator import TdeeCalcultor
 from ..schemas.enums import TrainingTypes, NutrientTag, DietLabel, MealTypeSectionEdamam
@@ -10,12 +10,12 @@ kcal_of_protein = 4
 kcal_of_carbs = 4
 kcal_of_fats = 9
 class NutrientsConstraints:
-    def __init__(self, user_information: User):
+    def __init__(self, user_information: UserParametersInput):
         self.user_information = user_information
         self.TdeeCalculator = TdeeCalcultor(self.user_information)
         self.tdee = self.TdeeCalculator.calc_tdee()
 
-    def daily_macro_distribution(cls) -> Dict[str, Optional[float]]:
+    def daily_macro_distribution(self) -> Dict[str, Optional[float]]:
         """
         Calculate the macro distribution based on user information and TDEE.
         The rule is to make sure the person gets first all the necessary proteins
@@ -24,35 +24,35 @@ class NutrientsConstraints:
         
         macro_nutrients_params = {
             NutrientTag.PROTEIN : None,
-            NutrientTag.CARBOHYDRATE_DIFF: None,
+            NutrientTag.CARBS_DIFF: None,
             NutrientTag.FAT: None,
             NutrientTag.FIBER: None,
             NutrientTag.TRANS_FAT: None,
             NutrientTag.MONOUNSATURATED_FAT: None,
             NutrientTag.POLYUNSATURATED_FAT: None,
             NutrientTag.SATURATED_FAT: None,
-            NutrientTag.SUGARS: None,
+            NutrientTag.SUGAR_TOT: None,
             NutrientTag.ADDED_SUGAR: None,
             NutrientTag.CARBS_NET: None
         }
 
-        match cls.user_information.training_type:
+        match self.user_information.training_type:
             case TrainingTypes.STRENGTH:
-                macro_nutrients_params[NutrientTag.PROTEIN] = 0.25 * cls.tdee / kcal_of_protein
-                macro_nutrients_params[NutrientTag.CARBOHYDRATE_DIFF] = 0.5 * cls.tdee / kcal_of_carbs
-                macro_nutrients_params[NutrientTag.FAT] = 0.25 * cls.tdee / kcal_of_fats
+                macro_nutrients_params[NutrientTag.PROTEIN] = 0.25 * self.tdee / kcal_of_protein
+                macro_nutrients_params[NutrientTag.CARBS_DIFF] = 0.5 * self.tdee / kcal_of_carbs
+                macro_nutrients_params[NutrientTag.FAT] = 0.25 * self.tdee / kcal_of_fats
             case TrainingTypes.EXPLOSIVE:
-                macro_nutrients_params[NutrientTag.PROTEIN] = 0.20 * cls.tdee / kcal_of_protein
-                macro_nutrients_params[NutrientTag.CARBOHYDRATE_DIFF] = 0.6 * cls.tdee / kcal_of_carbs #3 to 7 g *bodyweight
-                macro_nutrients_params[NutrientTag.FAT] = 0.20 * cls.tdee / kcal_of_fats
+                macro_nutrients_params[NutrientTag.PROTEIN] = 0.20 * self.tdee / kcal_of_protein
+                macro_nutrients_params[NutrientTag.CARBS_DIFF] = 0.6 * self.tdee / kcal_of_carbs #3 to 7 g *bodyweight
+                macro_nutrients_params[NutrientTag.FAT] = 0.20 * self.tdee / kcal_of_fats
             case TrainingTypes.ENDURANCE:
-                macro_nutrients_params[NutrientTag.PROTEIN] = 0.15 * cls.tdee / kcal_of_protein
-                macro_nutrients_params[NutrientTag.CARBOHYDRATE_DIFF] = 0.65 * cls.tdee / kcal_of_carbs #6 to 10 g *bodyweight
-                macro_nutrients_params[NutrientTag.FAT] = 0.20 * cls.tdee / kcal_of_fats
+                macro_nutrients_params[NutrientTag.PROTEIN] = 0.15 * self.tdee / kcal_of_protein
+                macro_nutrients_params[NutrientTag.CARBS_DIFF] = 0.65 * self.tdee / kcal_of_carbs #6 to 10 g *bodyweight
+                macro_nutrients_params[NutrientTag.FAT] = 0.20 * self.tdee / kcal_of_fats
             case _:
-                macro_nutrients_params[NutrientTag.PROTEIN] = 0.25 * cls.tdee / kcal_of_protein
-                macro_nutrients_params[NutrientTag.CARBOHYDRATE_DIFF] = 0.45 * cls.tdee / kcal_of_carbs
-                macro_nutrients_params[NutrientTag.FAT] = 0.30 * cls.tdee / kcal_of_fats
+                macro_nutrients_params[NutrientTag.PROTEIN] = 0.25 * self.tdee / kcal_of_protein
+                macro_nutrients_params[NutrientTag.CARBS_DIFF] = 0.45 * self.tdee / kcal_of_carbs
+                macro_nutrients_params[NutrientTag.FAT] = 0.30 * self.tdee / kcal_of_fats
         return macro_nutrients_params
     
     def daily_micro_distribution(self) -> Dict[str, float]:
@@ -76,7 +76,7 @@ class NutrientsConstraints:
         Calculate hydration needs based on training type and body weight
         Returns water in liters and electrolyte recommendations
         """
-        base_water = self.user_information.weight * 0.035  # 35ml per kg baseline
+        base_water = self.user_information.weight_kg * 0.035  # 35ml per kg baseline
         
         training_multipliers = {
             TrainingTypes.STRENGTH: 1.2,      # Moderate increase
@@ -106,7 +106,7 @@ class NutrientsConstraints:
             case TrainingTypes.STRENGTH:
                 return {
                     "diet_labels": [DietLabel.LOW_FAT],
-                    "total_carbs_g": [self.user_information.weight, self.user_information.weight * 2],
+                    "total_carbs_g": [self.user_information.weight_kg, self.user_information.weight_kg * 2],
                     "total_protein_g": {"interval": [20, 40], "total_leucine_g": [2.5, 3.5]},
                     "total_fat_g": None,
                     "total_fiber_g": None,
@@ -116,8 +116,8 @@ class NutrientsConstraints:
             case TrainingTypes.EXPLOSIVE:
                 return {
                     "diet_labels": [DietLabel.LOW_FAT],
-                    "total_carbs_g": [self.user_information.weight*2, self.user_information.weight * 3],
-                    "total_protein_g": {"interval": [self.user_information.weight*0.15, self.user_information.weight*0.25], "total_leucine_g": [2.5, 3.0]},
+                    "total_carbs_g": [self.user_information.weight_kg * 2, self.user_information.weight_kg * 3],
+                    "total_protein_g": {"interval": [self.user_information.weight_kg * 0.15, self.user_information.weight_kg * 0.25], "total_leucine_g": [2.5, 3.0]},
                     "total_fat_g": None,
                     "total_fiber_g": None,
                     "focus": "high_carbs_moderate_protein",
@@ -126,8 +126,8 @@ class NutrientsConstraints:
             case TrainingTypes.ENDURANCE:
                 return {
                 "diet_labels": [DietLabel.LOW_FAT],
-                "total_carbs_g": [self.user_information.weight * 3, self.user_information.weight * 4],
-                "total_protein_g": {"interval": [self.user_information.weight * 0.05, self.user_information.weight * 0.10]},
+                "total_carbs_g": [self.user_information.weight_kg * 3, self.user_information.weight_kg * 4],
+                "total_protein_g": {"interval": [self.user_information.weight_kg * 0.05, self.user_information.weight_kg * 0.10]},
                 "total_fat_g": None,
                 "total_fiber_g": None,
                 "focus": "high_carbs_low_fat_low_fiber",
@@ -142,7 +142,7 @@ class NutrientsConstraints:
                 return {
                     "diet_labels": [DietLabel.HIGH_PROTEIN, DietLabel.LOW_FAT],
                     "total_protein_g": {"interval": [20, 40], "total_leucine_g": [2.5, 3.5]},
-                    "total_carbs_g": [self.user_information.weight*0.5, self.user_information.weight],  # 1:1 ratio
+                    "total_carbs_g": [self.user_information.weight_kg * 0.5, self.user_information.weight_kg],  # 1:1 ratio
                     "total_fat_g": None,
                     "total_fiber_g": None,
                     "focus": "high_protein_moderate_carbs",
@@ -151,8 +151,8 @@ class NutrientsConstraints:
             case TrainingTypes.EXPLOSIVE:
                 return {
                     "diet_labels": [DietLabel.HIGH_PROTEIN, DietLabel.LOW_FAT],
-                    "total_protein_g": {"interval": [self.user_information.weight*0.25, self.user_information.weight*0.3], "total_leucine_g": [2.5, 3.0]},
-                    "total_carbs_g": ["total_protein_g" * 3],
+                    "total_protein_g": {"interval": [self.user_information.weight_kg * 0.25, self.user_information.weight_kg * 0.3], "total_leucine_g": [2.5, 3.0]},
+                    "total_carbs_g": [self.user_information.weight_kg * 0.75, self.user_information.weight_kg * 0.9],
                     "total_fat_g": None,
                     "total_fiber_g": None,
                     "focus": "carbs_protein_3to1_ratio",
@@ -161,8 +161,8 @@ class NutrientsConstraints:
             case TrainingTypes.ENDURANCE:
                 return {
                     "diet_labels": [DietLabel.LOW_FAT],
-                    "total_carbs_g": [self.user_information.weight*3, self.user_information.weight * 4],
-                    "total_protein_g": {"interval": [self.user_information.weight*0.05, self.user_information.weight*0.1], "total_leucine_g": [2.5, 3.0]},
+                    "total_carbs_g": [self.user_information.weight_kg * 3, self.user_information.weight_kg * 4],
+                    "total_protein_g": {"interval": [self.user_information.weight_kg * 0.05, self.user_information.weight_kg * 0.1], "total_leucine_g": [2.5, 3.0]},
                     "total_fat_g": None,
                     "total_fiber_g": None,
                     "focus": "carbs_protein_4to1_ratio",
@@ -179,7 +179,7 @@ class NutrientsConstraints:
             MealTypeSectionEdamam.BREAKFAST: {"time": "07:00-9:30", "focus": "balanced_start"},
             MealTypeSectionEdamam.LUNCH: {"time": "12:00-14:00", "focus": "sustained_energy"},
             MealTypeSectionEdamam.DINNER: {"time": "19:00-21:00", "focus": "recovery"},
-            MealTypeSectionEdamam.SNACKS: {"time": "10:00-11:30, 15:00-17:30", "focus": "refueling"},
+            MealTypeSectionEdamam.SNACK: {"time": "10:00-11:30, 15:00-17:30", "focus": "refueling"},
         }
 
         focus_pre_workout = {"focus": "max glucose storage"}
@@ -268,7 +268,7 @@ class NutrientsConstraints:
                 }
             case _:
                 return base_distribution
-    @classmethod
+            
     def weekly_nutrition_constraints(self) -> Dict[str, Any]:
         """
         Define 7-day nutrition plan constraints

@@ -7,11 +7,12 @@ from ..domain.nutrients_constraints import NutrientsConstraints
 from ..schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest, Profile
 from ..schemas.fat_secret_schemas.foods import FoodsGetResponseWrapper, FoodsSearchResponseWrapper
 from ..schemas.enums import NutrientTag, MealTypeSectionEdamam as MealType
+from ..schemas.mappings import UserActivityEdamamMap
+from ..schemas.user_schemas import UserParametersInput
 from ..db.models import User, Food
 from pydantic import ValidationError
 class InformationTranslator:
     
-    @classmethod
     def construct_fit_request_meal_plan(self, nutrition_constraints : Dict[str, Any]) -> MealPlanRequest:
         
         base_fit = {
@@ -23,13 +24,13 @@ class InformationTranslator:
             "max" : nutrition_constraints["daily_calorie_target"] + nutrition_constraints["daily_calorie_variance"]
         }
         base_fit["fit"][NutrientTag.PROTEIN] = {
-            "min" : nutrition_constraints["daily_macro_targets"]["protein_g"]
+            "min" : nutrition_constraints["daily_macro_targets"][NutrientTag.PROTEIN],
         }
         base_fit["fit"][NutrientTag.FAT] = {
-            "min" : nutrition_constraints["daily_macro_targets"]["fat_g"]
+            "min" : nutrition_constraints["daily_macro_targets"][NutrientTag.FAT]
         }
-        base_fit["fit"][NutrientTag.CARBOHYDRATE_DIFF] = {
-            "min" : nutrition_constraints["daily_macro_targets"]["carbs_g"],
+        base_fit["fit"][NutrientTag.CARBS_DIFF] = {
+            "min" : nutrition_constraints["daily_macro_targets"][NutrientTag.CARBS_DIFF],
         }
         #Hydration
         for k,v in nutrition_constraints["hydration_requirements"].items():
@@ -44,21 +45,20 @@ class InformationTranslator:
         
         return base_fit
     
-    @classmethod
-    def construct_request_meal_plan(self, dietary_constraints: DietaryConstraints, nutrients_constraints: NutrientsConstraints) -> MealPlanRequest:
+    def construct_request_meal_plan(self, dietary_constraints: DietaryConstraints, nutrients_constraints: NutrientsConstraints, user : UserParametersInput) -> MealPlanRequest:
         constraints_for_fit = nutrients_constraints.weekly_nutrition_constraints()
         constructed_fit = self.construct_fit_request_meal_plan(constraints_for_fit)
         meal_type_constraints = dietary_constraints.get_meal_type_constraints()
         meals_template = meal_type_constraints.pop("meals_template", ValueError("it doesnt exist meal template in the constraints"))
         
         profile = {
-            "gender":User.sex,
-            "height": User.height_cm,
-            "weight": User.weight_kg,
-            "age": User.age,
-            "activity-level": User.activity_level
-        }        
-        
+            "gender":user.sex,
+            "height": user.height_cm,
+            "weight": user.weight_kg,
+            "age": user.age,
+            "activity-level": UserActivityEdamamMap[user.activity]
+        }
+
         plan = {
             "accept": {
                 "all": []

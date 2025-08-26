@@ -14,42 +14,42 @@ class TdeeCalcultor:
         
         def miffin_st_jeor(self) -> float:
             if self.user.sex == UserSex.MALE:
-                return 10 * self.user.weight + 6.25 * self.user.height - 5 * self.user.age + 5
+                return 10 * self.user.weight_kg + 6.25 * self.user.height_cm - 5 * self.user.age + 5
             else:
-                return 10 * self.user.weight + 6.25 * self.user.height - 5 * self.user.age - 161
+                return 10 * self.user.weight_kg + 6.25 * self.user.height_cm - 5 * self.user.age - 161
 
         def harris_benedict(self) -> float:
             if self.user.sex == UserSex.MALE:
-                return 13.397 * self.user.weight + 4.799 * self.user.height - 5.677 * self.user.age + 88.362
+                return 13.397 * self.user.weight_kg + 4.799 * self.user.height_cm - 5.677 * self.user.age + 88.362
             else:
-                return 9.247 * self.user.weight + 3.098 * self.user.height - 4.330 * self.user.age + 447.593
+                return 9.247 * self.user.weight_kg + 3.098 * self.user.height_cm - 4.330 * self.user.age + 447.593
 
         def cunningham(self) -> float:
             if self.user.body_fat_percentage is None:
                 raise ValueError("Body fat percentage is required for Cunningham equation.")
             else:
-                ffm = self.user.weight * (1 - self.user.body_fat_percentage / 100)
+                ffm = self.user.weight_kg * (1 - self.user.body_fat_percentage / 100)
                 return 370 + (21.6 * ffm)
         #Para etnias diferentes de caucasian    
         def oxford_henry(self) -> float:
             if self.user.sex == UserSex.MALE:
                 match self.user.age:
                     case age if age >= 18 and age <30:
-                        return 15.057 * self.user.weight + 692.2
+                        return 15.057 * self.user.weight_kg + 692.2
                     case age if age >= 30 and age <60:
-                        return 11.472 * self.user.weight + 873.1
+                        return 11.472 * self.user.weight_kg + 873.1
                     case age if age >= 60:
-                        return 11.711 * self.user.weight + 587.7
+                        return 11.711 * self.user.weight_kg + 587.7
                     case _:
                         raise ValueError(ERROR) 
             else:
                 match self.user.age:
                     case age if age >= 18 and age <30:
-                        return 14.818 * self.user.weight + 486.6
+                        return 14.818 * self.user.weight_kg + 486.6
                     case age if age >= 30 and age <60:
-                        return 8.126 * self.user.weight + 845.6
+                        return 8.126 * self.user.weight_kg + 845.6
                     case age if age >= 60:
-                        return 9.082 * self.user.weight + 658.5
+                        return 9.082 * self.user.weight_kg + 658.5
                     case _:
                         raise ValueError(ERROR) 
         
@@ -63,21 +63,21 @@ class TdeeCalcultor:
             if self.user.sex == UserSex.MALE:
                 match self.user.age:
                     case age if age < 3:
-                        return 59.512 * self.user.weight - 30.4
+                        return 59.512 * self.user.weight_kg - 30.4
                     case age if age < 10:
-                        return 22.706 * self.user.weight + 504.3
+                        return 22.706 * self.user.weight_kg + 504.3
                     case age if age < 18:
-                        return 17.686 * self.user.weight + 658.2
+                        return 17.686 * self.user.weight_kg + 658.2
                     case _:
                         raise ValueError(ERROR)
             else:
                 match self.user.age:
                     case age if age < 3:
-                        return 58.317 * self.user.weight - 31.1
+                        return 58.317 * self.user.weight_kg - 31.1
                     case age if age < 10:
-                        return 20.315 * self.user.weight + 485.9
+                        return 20.315 * self.user.weight_kg + 485.9
                     case age if age < 18:
-                        return 13.384 * self.user.weight + 692.6
+                        return 13.384 * self.user.weight_kg + 692.6
                     case _:
                         raise ValueError(ERROR)
                     

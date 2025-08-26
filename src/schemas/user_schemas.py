@@ -34,12 +34,12 @@ class UserParametersInput(BaseModel):
     age: PositiveInt
     ethnicity: UserEthnicity
     
-    height: Annotated[PositiveFloat, Field(lt=2.60)]
-    weight: Annotated[PositiveFloat, Field(lt=635.5)]
-    training_type : TrainingTypes
-    objective : UserObjective = UserObjective.WEIGHT_LOSS
-    living_country : Annotated[str, Field(max_length=100, default=None, alias="livingCountry")] = None
-    
+    height_cm: Annotated[PositiveFloat, Field(lt=260)]
+    weight_kg: Annotated[PositiveFloat, Field(lt=635.5)]
+    training_type: TrainingTypes
+    objective: UserObjective = UserObjective.WEIGHT_LOSS
+    living_country: Annotated[str, Field(max_length=100, default=None, alias="livingCountry")] = None
+
     
     dietary_preferences: Optional[str] = Field(None, max_length=500)
     dietary_dislikes: Optional[str] = Field(None, max_length=500)
@@ -47,7 +47,7 @@ class UserParametersInput(BaseModel):
     intolerances: Optional[List[CautionLabel]] = Field(None, max_length=500)
     dietary_approach: Optional[str] = Field(None, max_length=100)
 
-    activity: UserActivityEdamam
+    activity: UserActivity = UserActivity.SEDENTARY
     body_fat_percentage: Annotated[Optional[PositiveFloat], Field(gt=0, lt=100, default=None, alias="bodyFatPercentage")] = None
     
 

@@ -1,4 +1,4 @@
-from ..schemas.enums import CuisineType, UserActivity
+from ..schemas.enums import CuisineType, UserActivity, UserActivityEdamam
 
 # Mapping of countries to their associated cuisines
 CountryCuisineMap = {
@@ -71,3 +71,11 @@ UserActivityMap = {
         UserActivity.HEAVY_EXERCISE: 1.725,
         UserActivity.ATHLETE: 1.9
     }
+
+UserActivityEdamamMap = {
+    UserActivity.SEDENTARY: UserActivityEdamam.SEDENTARY,
+    UserActivity.LIGHT_EXERCISE: UserActivityEdamam.SEDENTARY,
+    UserActivity.MODERATE_EXERCISE: UserActivityEdamam.MODERATELY_ACTIVE,
+    UserActivity.HEAVY_EXERCISE: UserActivityEdamam.VIGOROUSLY_ACTIVE,
+    UserActivity.ATHLETE: UserActivityEdamam.EXTREMELY_ACTIVE
+}

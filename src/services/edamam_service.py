@@ -15,15 +15,15 @@ settings = get_settings()
 class EdamamService:
     
     def __init__(self):
-        self.api_key = settings.EDAMAM_API_KEY
+        self.app_key = settings.EDAMAM_API_KEY
         self.app_id = settings.EDAMAM_API_ID
+        self.edamam_account_user = settings.EDAMAM_ACCOUNT_USER
         self.client = httpx.AsyncClient(
             base_url=settings.EDAMAM_API_URL, 
             params={
-                "app_id": self.app_id,
-                "beta" : True,
-                "app_key": self.api_key,
-                "type": ["public", "edamam-generic"]
+                "beta": True,
+                "app_key": self.app_key,
+                "type": ["public"],
             }
         )
         
@@ -31,14 +31,19 @@ class EdamamService:
         """
         Get meal plan from Edamam API with comprehensive error handling
         """
+        header = {
+            'accept': 'application/json',
+            'Content-Type': 'application/json',
+            'Edamam-Account-User': self.edamam_account_user
+        }
         try:
             # Convert Pydantic model to JSON
-            request_data = data.model_dump_json(by_alias=True)
+            request_data_dict = data.model_dump(mode='json', by_alias=True)
             
             response = await self.client.post(
                 url=f"api/meal-planner/v1/{self.app_id}/select",
-                json=request_data,
-                headers={"Content-Type": "application/json"}
+                json=request_data_dict,
+                headers=header,
             )
             
             # Handle HTTP status errors
@@ -87,7 +92,13 @@ class EdamamService:
                         status_code=status.HTTP_403_FORBIDDEN,
                         detail="Access denied to Edamam API. Check your subscription plan and permissions."
                     )
-                
+
+                case 415:
+                    # Unsupported Media Type
+                    raise HTTPException(
+                        status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                        detail="Unsupported media type sent to Edamam API. Ensure the request format is correct."
+                    )
                 case 429:
                     # Too Many Requests - Rate limit exceeded
                     raise HTTPException(

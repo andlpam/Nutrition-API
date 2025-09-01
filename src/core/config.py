@@ -1,9 +1,14 @@
-from pydantic  import ValidationError
+from pydantic  import ValidationError, ConfigDict
 from pydantic_settings import BaseSettings
 from functools import lru_cache
 from urllib.parse import quote_plus
 
 class Settings(BaseSettings):
+    model_config = ConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8"
+    )
+    
     POSTGRES_USER: str
     POSTGRES_PASSWORD :str
     POSTGRES_DB : str
@@ -19,16 +24,14 @@ class Settings(BaseSettings):
     
     EDAMAM_API_KEY : str
     EDAMAM_API_ID : str
-    EDAMAM_API_URL: str = "https://platform.fatsecret.com" 
+    EDAMAM_API_URL: str
+    EDAMAM_ACCOUNT_USER: str
     
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str 
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 24 * 7 * 60
     
-    class Config:
-        env_file=".env"
-        env_file_encoding="utf-8"
-        
+
     def __init__(self, **values):
         super().__init__(**values)
         encoded_password = quote_plus(self.POSTGRES_PASSWORD)

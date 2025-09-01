@@ -272,7 +272,7 @@ class NutrientTag(EnumsCaseInsensitive):
     ADDED_SUGAR = "SUGAR.added"
     CALCIUM = "CA"
     CARBS_NET = "CHOCDF.net"
-    CARBS_DIFF = "CHOCDFF"
+    CARBS_DIFF = "CHOCDF"
     CHOLESTROL = "CHOLE"
     ENERGY = "ENERC_KCAL"
     MONOUNSATURATED_FAT = "FAMS"

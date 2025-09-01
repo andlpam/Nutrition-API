@@ -20,29 +20,35 @@ class InformationTranslator:
         }
         #Macro nutrients
         base_fit["fit"][NutrientTag.ENERGY] = {
-            "min" : nutrition_constraints["daily_calorie_target"] - nutrition_constraints["daily_calorie_variance"],
-            "max" : nutrition_constraints["daily_calorie_target"] + nutrition_constraints["daily_calorie_variance"]
+            "min" : str(nutrition_constraints["daily_calorie_target"] - nutrition_constraints["daily_calorie_variance"]),
+            "max" : str(nutrition_constraints["daily_calorie_target"] + nutrition_constraints["daily_calorie_variance"])
         }
         base_fit["fit"][NutrientTag.PROTEIN] = {
-            "min" : nutrition_constraints["daily_macro_targets"][NutrientTag.PROTEIN],
+            "min" : str(nutrition_constraints["daily_macro_targets"][NutrientTag.PROTEIN]),
         }
         base_fit["fit"][NutrientTag.FAT] = {
-            "min" : nutrition_constraints["daily_macro_targets"][NutrientTag.FAT]
+            "min" : str(nutrition_constraints["daily_macro_targets"][NutrientTag.FAT]),
         }
         base_fit["fit"][NutrientTag.CARBS_DIFF] = {
-            "min" : nutrition_constraints["daily_macro_targets"][NutrientTag.CARBS_DIFF],
+            "min" : str(nutrition_constraints["daily_macro_targets"][NutrientTag.CARBS_DIFF]),
         }
         #Hydration
         for k,v in nutrition_constraints["hydration_requirements"].items():
+            if not isinstance(v, str):
+                v = str(v)
             base_fit["fit"][k] = {
                 "min": v
             }
         #Micro Nutrients
         for k,v in nutrition_constraints["daily_micro_targets"]["vitamins"].items():
+            if not isinstance(v, str):
+                v = str(v)
             base_fit["fit"][k] = {
                 "min": v
             }
         for k,v in nutrition_constraints["daily_micro_targets"]["minerals"].items():
+            if not isinstance(v, str):
+                v = str(v)  
             base_fit["fit"][k] = {
                 "min": v
             }
@@ -57,8 +63,8 @@ class InformationTranslator:
         
         profile = {
             "gender":user.sex,
-            "height": user.height_cm,
-            "weight": user.weight_kg,
+            "height": str(user.height_cm),
+            "weight": str(user.weight_kg),
             "age": user.age,
             "activity-level": UserActivityEdamamMap[user.activity]
         }

@@ -73,8 +73,8 @@ class DietaryConstraints:
                 raise ValueError("Please provide a valid dietary approach.")
 
         return {
-            "health_labels": health_labels,
-            "diet_labels": diet_labels
+            "health": health_labels,
+            "diet": diet_labels
         }
     #User has to have min 2 cuisine types
     
@@ -106,7 +106,7 @@ class DietaryConstraints:
                         break
         
         return {
-            "cuisine_types": cuisine_types
+            "cuisine": cuisine_types
         }
     
     def get_meal_type_constraints(self) -> Dict[str, Any]:

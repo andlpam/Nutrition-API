@@ -12,12 +12,12 @@ from .translator import InformationTranslator
 from ..schemas.edamam_schemas.edamam_request_schemas import (
     MealPlanRequest, Plan, Section, Predicate, Range
 )
+from ..schemas.user_schemas import UserParametersInput
 from ..schemas.edamam_schemas.edamam_response_schemas import MealPlanResponse
 from ..schemas.enums import (
-    NutrientTag, HealthLabel, DietLabel, MealType, 
-    TrainingTypes, UserObjective, MealTypeSectionEdamam
+    NutrientTag, DietLabel,  
+    TrainingTypes, UserObjective, MealTypeSectionEdamam, ResponseStatusEdamam
 )
-from exceptions import NoMealPlanFoundException
 
 
 class NutritionPlanService:
@@ -26,9 +26,8 @@ class NutritionPlanService:
     with Edamam API to create personalized 7-day nutrition plans
     """
 
-    def __init__(self, user: User):
+    def __init__(self, user: UserParametersInput):
         self.edamam_service = EdamamService()
-        self.fat_secret_service = FatSecretService()
         self.translator = InformationTranslator()
         self.user = user
     
@@ -47,9 +46,10 @@ class NutritionPlanService:
                 
                 meal_plan_response = await self.edamam_service.get_meal_planner(builded_request)
 
-                recipes_list_uri = await self.get_recipes_from_meal_planner(meal_plan_response)
+                # From each meal plan get the uri of the recipes
+                recipes_list_uri = self.get_recipes_from_meal_planner(meal_plan_response)
 
-                detailed_recipes = self.edamam_service.get_recipes_by_uri(recipes_list_uri)
+                detailed_recipes = await self.edamam_service.get_recipes_by_uri(recipes_list_uri)
                 
                 
                 recipe_foods = self.get_foods_from_recipe(detailed_)
@@ -74,11 +74,41 @@ class NutritionPlanService:
                     detail=f"Failed to create personalized meal plan: {str(e)}"
                 )
     
-    async def get_recipes_from_meal_planner(self, meal_planner: MealPlanResponse) -> List[Any]:
+    def get_recipes_from_meal_planner(self, meal_planner: MealPlanResponse) -> List[str]:
         """Extract recipe URIs from meal plan response"""
-        # TODO: Implement recipe extraction logic
-        return []
+        
+        uris = []
+        if meal_planner.status == ResponseStatusEdamam.OK and meal_planner.selection is not None:    
+            for daily_selection in meal_planner.selection:
+                selection_dict = daily_selection.model_dump(by_alias=True)
+                uris.extend(self.aux_get_recipes(selection_dict))
+        
+        #Use 'if not uris' to check for emptiness and 'raise' the error.
+        if not uris:
+            raise ValueError
+        return uris
     
+    def aux_get_recipes(self, node:Any) -> list:
+        
+        # Base case 1: We found our target key in a dictionary.
+        if isinstance(node,dict) and "assigned" in node:
+            return [node["assigned"]]
+        
+        found_uris = []
+        # Recursive step for dictionaries: iterate over values.
+        if isinstance(node,dict):
+            for value in node.values():
+                found_uris.extend(self.aux_get_recipes(value))
+                
+        # Recursive step for lists: iterate over items
+        elif isinstance(node,list):
+            for item in node:
+                found_uris.extend(self.aux_get_recipes(item))
+        
+        # Return the list of URIs found at this level and below.
+        return found_uris
+            
+                
     async def get_foods_from_recipe(self, recipe):
         """Extract foods from recipe"""
         # TODO: Implement food extraction logic

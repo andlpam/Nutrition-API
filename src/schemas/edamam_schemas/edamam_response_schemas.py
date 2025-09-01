@@ -96,7 +96,7 @@ class HitRecipes(ResponseBaseModel):
 class Selection(ResponseBaseModel):
     assigned : Optional[HttpUrl] = None
     _links : Optional[LinkSelection] = None
-    sections : Optional[Dict[MealTypeSectionEdamam, Section]] = None
+    sections : Optional[Dict[MealTypeSectionEdamam, 'Selection']] = None
 
 class MealPlanResponse(ResponseBaseModel):
     status : Optional[ResponseStatusEdamam] = None
@@ -111,3 +111,4 @@ class RecipesGetResponse(ResponseBaseModel):
     hits : Optional[List[HitRecipes]] = None
     
 DigestEntry.model_rebuild()
+Selection.model_rebuild()

@@ -1,5 +1,6 @@
 from decimal import Decimal
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt, HttpUrl, RootModel, model_validator, ValidationError, PositiveFloat
+from .validators import val_health_labels
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt, HttpUrl, RootModel, model_validator, ValidationError, PositiveFloat, BeforeValidator
 from typing import Dict, Optional, List, Annotated, Union, Type
 from ..enums import DietLabel, CautionLabel, CuisineType, MealTypeEdamam, DishType, NutrientTag, UserSex, UserActivityEdamam, MealTypeSectionEdamam,DietaryApproach,LabelsForAllergens,LabelsForIntolerances,LabelsForPreferencesOrDislikes
 import json
@@ -12,7 +13,7 @@ class BaseModelConfig(BaseModel):
        )
 
 class HealthPredicate(BaseModelConfig):
-    health: List[Union[DietaryApproach, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes]]
+    health: Annotated[List[Union[DietaryApproach, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes]], BeforeValidator(val_health_labels)]
 
 class DietPredicate(BaseModelConfig):
     diet: List[DietLabel]
@@ -125,4 +126,4 @@ class Profile(BaseModelConfig):
 class MealPlanRequest(BaseModelConfig):
     size: PositiveInt
     plan: Plan
-    profile : Profile
+    profile : Optional[Profile] = None

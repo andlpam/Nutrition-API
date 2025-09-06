@@ -1,10 +1,10 @@
 from pydantic import BaseModel, Field, ConfigDict, model_validator
 from typing import Optional, List, Any
 from datetime import datetime
-from .enums import MealTypeSectionEdamam as MealType
+from .enums import MealTypeSectionEdamam as MealType, ModeFromMealPlanToRecipe
 from .food_schemas import FoodList
+from .edamam_schemas.edamam_response_schemas import Recipe
 from .recipe_schemas import RecipeList
-
 class MealPlanBase(BaseModel):
     """Base meal plan schema with common fields"""
     model_config = ConfigDict(from_attributes=True)
@@ -71,3 +71,11 @@ class MealPlanWithDetails(MealPlanRead):
                 raise ValueError("Both cannot be none")
             else:
                 return v
+            
+class ChangeOrGetMealPlanWithRecipe(BaseModel):
+    
+    model_config = ConfigDict(from_attributes=True, 
+                              extra = "ignore",
+                              strict=True)
+    mode: ModeFromMealPlanToRecipe
+    recipe : Optional[Recipe] = None

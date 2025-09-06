@@ -9,6 +9,7 @@ from pydantic import ValidationError, HttpUrl
 from typing import Optional, List
 from ..schemas.enums import RecipeFieldsEdamam
 import json
+from .helpers import do_chunks_for_api
 
 settings = get_settings()
 
@@ -24,6 +25,11 @@ class EdamamService:
                 "beta": True,
                 "app_key": self.app_key,
                 "type": ["public"],
+            },
+            headers={
+                'accept': 'application/json',
+                'Content-Type': 'application/json',
+                'Edamam-Account-User': self.edamam_account_user
             }
         )
         
@@ -31,11 +37,6 @@ class EdamamService:
         """
         Get meal plan from Edamam API with comprehensive error handling
         """
-        header = {
-            'accept': 'application/json',
-            'Content-Type': 'application/json',
-            'Edamam-Account-User': self.edamam_account_user
-        }
         try:
             # Convert Pydantic model to JSON
             request_data_dict = data.model_dump(mode='json', by_alias=True)
@@ -43,7 +44,7 @@ class EdamamService:
             response = await self.client.post(
                 url=f"api/meal-planner/v1/{self.app_id}/select",
                 json=request_data_dict,
-                headers=header,
+                auth=(self.app_id, self.app_key)
             )
             
             # Handle HTTP status errors
@@ -80,10 +81,17 @@ class EdamamService:
                     )
                     
                 case 401:
-                    # Unauthorized - Invalid API credentials
+                     # Unauthorized - Invalid API credentials
+                    try:
+                        # Tenta obter os detalhes do erro em formato JSON
+                        error_detail = http_error.response.json()
+                    except Exception:
+                        # Se falhar (ex: a resposta não é JSON), usa o texto bruto da resposta
+                        error_detail = http_error.response.text
+                    
                     raise HTTPException(
                         status_code=status.HTTP_401_UNAUTHORIZED,
-                        detail="Invalid Edamam API credentials. Please check your API key and app ID."
+                        detail=f"Edamam API Authorization Error: {error_detail}"
                     )
                     
                 case 403:
@@ -148,34 +156,54 @@ class EdamamService:
                 detail=f"Unexpected error while processing Edamam API request: {str(general_error)}"
             )
     async def get_recipes_by_uri(self, uri_list : List[HttpUrl], beta :Optional[bool] = True, field : Optional[List[RecipeFieldsEdamam]]= None, accept_language : Optional[str] = None) -> RecipesGetResponse:
-        #The api only accepts up to 20 recipes uris
-        params = {
-            "uri" : uri_list,
-            "beta" : beta,
-            "field" : field,
-        }
-        headers = {
-            "Accept-Language": accept_language
-        }
+        #The api only accepts up to 20 recipes uris, we need to put them in chunks
+        uri_chunks = do_chunks_for_api(lst=uri_list)
+        all_hits = []
+    
+        # Se não houver URIs, retorna uma resposta vazia
+        if len(uri_chunks) == 0:
+            return RecipesGetResponse(from_field=0, to=0, count=0, hits=[])
 
         try:
-            response = await self.client.get(
-                url=f"{self.base_url}/api/recipes/v2/by-uri",
-                params=params,
-                headers=headers
-            )
-            
-            response.raise_for_status()
-            response_data = response.json()
+            # 2. Iterar sobre cada lote de URIs
+            for chunk in uri_chunks:
+                params = {
+                    "uri": chunk,
+                    "beta": beta,
+                    "field": field,
+                    "app_id": self.app_id
+                }
+                headers = {}
+                if accept_language:
+                    headers["Accept-Language"] = accept_language
 
-            try:
-                response_schema = RecipesGetResponse.model_validate(response_data)
-                return response_schema
-            except ValidationError as validation_error:
-                raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                    detail=f"Invalid response from Edamam API: {str(validation_error)}"
+                response = await self.client.get(
+                    url="/api/recipes/v2/by-uri",
+                    params=params,
+                    headers=headers
                 )
+                response.raise_for_status()
+                response_data = response.json()
+
+                # 3. Juntar os resultados de cada chamada
+                if "hits" in response_data:
+                    all_hits.extend(response_data["hits"])
+
+            # 4. Construir o objeto de resposta final FORA do loop
+            # Usamos o `from`, `to` e `count` com base no total de 'hits' que recebemos
+            final_response_data = {
+                "from": 1,
+                "to": len(all_hits),
+                "count": len(all_hits),
+                "_links": {}, # Adicione links se necessário, ou deixe vazio
+                "hits": all_hits
+            }
+
+            # 5. Validar e retornar o objeto completo no final
+            response_obj = RecipesGetResponse.model_validate(final_response_data)
+            return response_obj
+
+        # O tratamento de erros permanece o mesmo
         except httpx.HTTPStatusError as e:
             try:
                 error = ErrorResponse.model_validate(e.response.json())
@@ -194,10 +222,9 @@ class EdamamService:
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                     detail=f"Edamam API returned invalid error response: {e.response.text}"
                 )
-                
         except httpx.RequestError as e:
             raise HTTPException(
-                status_code=e.response.status_code,
+                status_code=500, # Ou um código mais apropriado
                 detail=f"Failed to connect to Edamam API: {str(e)}"
             )
         except Exception as e:

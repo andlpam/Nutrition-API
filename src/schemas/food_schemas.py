@@ -1,7 +1,8 @@
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, HttpUrl
 from typing import Optional, List, TYPE_CHECKING
 from datetime import datetime
-from .enums import SourceTypes, MetricServingUnit
+from .enums import SourceTypes, MetricServingUnit, ModeFromMealPlanToRecipe
+from .fat_secret_schemas.foods import FoodDetails
 
 if TYPE_CHECKING:
     from .recipe_ingredient_schemas import RecipeIngredientRead
@@ -95,3 +96,19 @@ class FoodList(BaseModel):
 class FoodWithRecipes(FoodRead):
     """Schema for food item with recipes that use it"""
     used_in_recipes: List["RecipeIngredientRead"] = []
+    
+    
+class ChangeOrGetRecipeWithFood(BaseModel):
+    model_config = ConfigDict(from_attributes=True,
+                              strict=True,
+                              extra="ignore")
+    food_expression: Optional[str] = None
+    recipe: Optional[HttpUrl] = None
+    food_details: Optional[FoodDetails] = None
+    mode : Optional[ModeFromMealPlanToRecipe] = ModeFromMealPlanToRecipe.GET
+
+
+"""
+"food_expression: "chicken breast from lidl"
+"recipe uri: "http://www.edamam.com/ontologies/edamam.owl#recipe_1234567890abcdef"
+"""

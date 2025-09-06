@@ -593,7 +593,7 @@ class RecipeFieldsEdamam(EnumsCaseInsensitive):
     TAGS = "tags"
     EXTERNAL_ID = "externalId"
 
-class co2EmissionsEdamam(EnumsCaseInsensitive):
+class Co2EmissionsEdamam(EnumsCaseInsensitive):
     C02_A_PLUS = "A+"
     C02_A = "A"
     C02_B = "B"
@@ -602,3 +602,7 @@ class co2EmissionsEdamam(EnumsCaseInsensitive):
     C02_E = "E"
     C02_F = "F"
     C02_G = "G"
+
+class ModeFromMealPlanToRecipe(Enum,str):
+    GET = "get"
+    CHANGE = "change"

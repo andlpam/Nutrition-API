@@ -2,7 +2,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 from typing import Annotated, Optional, List
 from ..enums import httpResponsesEdamam
 class ErrorBaseModel(BaseModel):
-    model_config = ConfigDict(strict=True,
+    model_config = ConfigDict(strict=False,
                               populate_by_name=True,
                               extra="ignore")
 

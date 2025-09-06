@@ -1,11 +1,12 @@
-from pydantic import BaseModel, Field, ConfigDict, HttpUrl, model_validator, RootModel
+from pydantic import BaseModel, Field, ConfigDict, HttpUrl, model_validator, RootModel, PositiveInt, NonNegativeInt
 from typing import Annotated, List, Optional, Dict, Any, Union
 from ..enums import MealTypeEdamam, ResponseStatusEdamam, ImageSizesEdamam, ImageMeasurementsEdamam, DietLabel,CautionLabel, CuisineType, DishType, MetricServingUnit, co2EmissionsEdamam, MealTypeSectionEdamam, DietaryApproach, LabelsForPreferencesOrDislikes, LabelsForIntolerances, LabelsForAllergens
 from decimal import Decimal
 from .edamam_request_schemas import Section
+from ..fat_secret_schemas.foods import FoodDetails
 
 class ResponseBaseModel(BaseModel):
-    model_config = ConfigDict(strict=True,
+    model_config = ConfigDict(strict=False,
                               populate_by_name=True,
                               extra="ignore")
     
@@ -28,7 +29,7 @@ class NutrientInfo(ResponseBaseModel):
 class DigestEntry(ResponseBaseModel):
     label : Optional[str] = None
     tag : Optional[str] = None
-    schema_or_tag : Annotated[Optional[str], Field(alias=("schemaOrTag"))] = None
+    schema_org_tag : Annotated[Optional[str], Field(alias=("schemaOrgTag"))] = None
     total : Optional[float] = None
     has_rdi : Annotated[Optional[bool], Field(alias=("hasRdi"))] = None
     daily : Annotated[Optional[float], Field(alias=("daily"))] = None
@@ -39,16 +40,14 @@ class Ingredient(ResponseBaseModel):
     text : Optional[str] = None
     quantity : Optional[float] = None
     measure : Optional[MetricServingUnit] = None
-    food : Optional[str] = None
+    food_details : Annotated[Optional[Union[str, FoodDetails]], Field(alias="food")] = None
     weight : Optional[float] = None
     food_id : Annotated[Optional[str], Field(alias=("foodId"))] = None
 
-class Ingredients(ResponseBaseModel):
-    ingredients : List[Ingredient] = []
 class Recipe(ResponseBaseModel):
     uri : Optional[str] = None
     label : Optional[str] = None
-    image : Optional[ImageSizesEdamam] = None
+    image : Optional[HttpUrl] = None
     images : Optional[Dict[ImageSizesEdamam, RecipeImages]] = None
     source : Optional[str] = None
     url : Optional[HttpUrl] = None
@@ -58,7 +57,7 @@ class Recipe(ResponseBaseModel):
     health_labels : Annotated[Optional[List[Union[LabelsForAllergens,LabelsForIntolerances, LabelsForPreferencesOrDislikes, DietaryApproach]]], Field(alias=("healthLabels"))] = None
     cautions : Annotated[Optional[List[CautionLabel]], Field(alias=("cautions"))] = None
     ingredientLines : Optional[List[str]] = None
-    ingredients : Optional[Ingredients] = None
+    ingredients : Optional[List[Ingredient]] = None
     calories : Optional[float] = None
     glycemic_index : Annotated[Optional[float], Field(alias=("glycemicIndex"))] = None
     inflammatory_index : Annotated[Optional[float], Field(alias=("inflammatoryIndex"))] = None
@@ -93,22 +92,23 @@ class HitRecipes(ResponseBaseModel):
     recipe : Optional[Recipe] = None
     _links : Optional[LinkGetRecipes] = None
 
-class Selection(ResponseBaseModel):
-    assigned : Optional[HttpUrl] = None
+class RecipeLeaf(ResponseBaseModel):
+    uri_or_recipe : Annotated[Union[HttpUrl, Recipe], Field(alias="assigned")]
     _links : Optional[LinkSelection] = None
-    sections : Optional[Dict[MealTypeSectionEdamam, 'Selection']] = None
+class MealBranch(ResponseBaseModel):
+    sections : Optional[Dict[MealTypeSectionEdamam, Union[RecipeLeaf, 'MealBranch']]] = None
 
+MealBranch.model_rebuild()
 class MealPlanResponse(ResponseBaseModel):
     status : Optional[ResponseStatusEdamam] = None
     _links : Optional[LinkTop] = None
-    selection : Optional[List[Selection]] = None
+    selection : Optional[List[MealBranch]] = None
 
 class RecipesGetResponse(ResponseBaseModel):
-    from_ : Annotated[Optional[int], Field(alias=("from"), default=None)]
-    to : Optional[int] = None
-    count : Optional[int] = None
+    from_ : Annotated[Optional[NonNegativeInt], Field(alias=("from"), default=None)]
+    to : Optional[PositiveInt] = None
+    count : Optional[PositiveInt] = None
     _links : Optional[LinkGetRecipes] = None
     hits : Optional[List[HitRecipes]] = None
     
 DigestEntry.model_rebuild()
-Selection.model_rebuild()

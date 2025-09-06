@@ -2,9 +2,6 @@ import pytest
 from src.core.config import get_settings
 from urllib.parse import quote_plus
 
-@pytest.fixture(scope="module")
-def config_settings():
-    return get_settings()
 
 def test_edamam_config_loaded(config_settings):
     """Test that Edamam configuration settings are loaded correctly"""

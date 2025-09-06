@@ -9,208 +9,17 @@ from src.schemas.edamam_schemas.edamam_response_schemas import MealPlanResponse
 from src.db.models import User
 from src.services.nutrition_plan_service import NutritionPlanService
 from typing import List, Dict, Any, Union
-from pydantic import ValidationError
+from pydantic import ValidationError, HttpUrl
 import pytest
 import asyncio
 import json
+from ..conftest import built_request, build_edamam_service, dietary_constraints, nutrients_constraints,edamam_response_example, build_nutrition_plan_service
 
 """
 Test the meal planner request with constraints
 """
-
-"""
-Primeiro passo- criar varios individuos e testar los
-"""
-
-
-@pytest.fixture(scope="module")
-def user_parameters() -> UserParametersInput:
-    # Create a User instance with test data
-    return UserParametersInput(
-        sex=UserSex.MALE,
-        age=23,
-        ethnicity=UserEthnicity.WHITE_EUROPEAN,
-        height_cm=175.2,
-        weight_kg=70,
-        training_type=TrainingTypes.EXPLOSIVE,
-        objective=UserObjective.WEIGHT_LOSS,
-        living_country="Portugal",
-        allergies=[Allergens.PEANUTS, Allergens.SOY],
-        intolerances=[CautionLabel.GLUTEN, CautionLabel.SHELLFISH],
-        dietary_approach=DietaryApproach.MEDITERRANEAN,
-        activity=UserActivity.MODERATE_EXERCISE,
-        body_fat_percentage=15.3
-    )
-
-
-@pytest.fixture(scope="module")
-def dietary_constraints(user_parameters):
-    return DietaryConstraints(user_parameters)
-
-@pytest.fixture(scope="module")
-def nutrients_constraints(user_parameters):
-    return NutrientsConstraints(user_parameters)
-
-@pytest.fixture(scope="module")
-def build_information_translator():
-    return InformationTranslator()
-
-@pytest.fixture(scope="module")
-def built_request(dietary_constraints, nutrients_constraints, user_parameters, build_information_translator):
-    return build_information_translator.construct_request_meal_plan(dietary_constraints, nutrients_constraints, user_parameters)
-
-# Need to test the built_request too
-@pytest.fixture(scope="module")
-def edamam_service():
-    return EdamamService()
-
-@pytest.fixture(scope="module")
-def build_nutrition_plan_service(user_parameters):
-    return NutritionPlanService(user_parameters)
-
-@pytest.fixture(scope="module")
-def edamam_response_example() -> dict:
-    return {
-        "status": "OK",
-        "selection": [
-            {
-            "sections": {
-                "Breakfast": {
-                "assigned": "http://www.edamam.com/ontologies/edamam.owl#recipe_1",
-                "_links": {
-                    "self": {
-                    "title": "Recipe №1",
-                    "href": "https://test-cluster.edamam.com/api/recipes/v2/1?type=public"
-                    }
-                }
-                },
-                "Lunch": {
-                "sections": {
-                    "Starter": {
-                    "assigned": "http://www.edamam.com/ontologies/edamam.owl#recipe_2",
-                    "_links": {
-                        "self": {
-                        "title": "Recipe №2",
-                        "href": "https://test-cluster.edamam.com/api/recipes/v2/2?type=public"
-                        }
-                    }
-                    },
-                    "Main": {
-                    "assigned": "http://www.edamam.com/ontologies/edamam.owl#recipe_3",
-                    "_links": {
-                        "self": {
-                        "title": "Recipe №3",
-                        "href": "https://test-cluster.edamam.com/api/recipes/v2/3?type=public"
-                        }
-                    }
-                    },
-                    "Dessert": {
-                    "assigned": "http://www.edamam.com/ontologies/edamam.owl#recipe_4",
-                    "_links": {
-                        "self": {
-                        "title": "Recipe №4",
-                        "href": "https://test-cluster.edamam.com/api/recipes/v2/4?type=public"
-                        }
-                    }
-                    }
-                }
-                },
-                "Dinner": {
-                "sections": {
-                    "Main": {
-                    "assigned": "http://www.edamam.com/ontologies/edamam.owl#recipe_5",
-                    "_links": {
-                        "self": {
-                        "title": "Recipe №5",
-                        "href": "https://test-cluster.edamam.com/api/recipes/v2/5?type=public"
-                        }
-                    }
-                    },
-                    "Dessert": {
-                    "assigned": "http://www.edamam.com/ontologies/edamam.owl#recipe_6",
-                    "_links": {
-                        "self": {
-                        "title": "Recipe №6",
-                        "href": "https://test-cluster.edamam.com/api/recipes/v2/6?type=public"
-                        }
-                    }
-                    }
-                }
-                }
-            }
-            },
-            {
-            "sections": {
-                "Breakfast": {
-                "assigned": "http://www.edamam.com/ontologies/edamam.owl#recipe_7",
-                "_links": {
-                    "self": {
-                    "title": "Recipe №7",
-                    "href": "https://test-cluster.edamam.com/api/recipes/v2/7?type=public"
-                    }
-                }
-                },
-                "Lunch": {
-                "sections": {
-                    "Starter": {
-                    "assigned": "http://www.edamam.com/ontologies/edamam.owl#recipe_8",
-                    "_links": {
-                        "self": {
-                        "title": "Recipe №8",
-                        "href": "https://test-cluster.edamam.com/api/recipes/v2/8?type=public"
-                        }
-                    }
-                    },
-                    "Main": {
-                    "assigned": "http://www.edamam.com/ontologies/edamam.owl#recipe_9",
-                    "_links": {
-                        "self": {
-                        "title": "Recipe №9",
-                        "href": "https://test-cluster.edamam.com/api/recipes/v2/9?type=public"
-                        }
-                    }
-                    },
-                    "Dessert": {
-                    "assigned": "http://www.edamam.com/ontologies/edamam.owl#recipe_10",
-                    "_links": {
-                        "self": {
-                        "title": "Recipe №10",
-                        "href": "https://test-cluster.edamam.com/api/recipes/v2/10?type=public"
-                        }
-                    }
-                    }
-                }
-                },
-                "Dinner": {
-                "sections": {
-                    "Main": {
-                    "assigned": "http://www.edamam.com/ontologies/edamam.owl#recipe_11",
-                    "_links": {
-                        "self": {
-                        "title": "Recipe №11",
-                        "href": "https://test-cluster.edamam.com/api/recipes/v2/11?type=public"
-                        }
-                    }
-                    },
-                    "Dessert": {
-                    "assigned": "http://www.edamam.com/ontologies/edamam.owl#recipe_12",
-                    "_links": {
-                        "self": {
-                        "title": "Recipe №12",
-                        "href": "https://test-cluster.edamam.com/api/recipes/v2/12?type=public"
-                        }
-                    }
-                    }
-                }
-                }
-            }
-            }
-        ]
-    }
-    
-
 @pytest.mark.asyncio
-async def test_meal_planner_request(built_request, edamam_service):
+async def test_meal_planner_request(built_request, build_edamam_service):
     """Test that the meal planner request is successfully sent to Edamam API"""
     
     # Verify the built request has the required structure
@@ -367,15 +176,15 @@ def test_weekly_nutrition_constraints(nutrients_constraints):
 def test_get_recipes_from_meal(edamam_response_example, build_nutrition_plan_service):
     recipes_number = 12
     try:
-        response_json = json.dumps(edamam_response_example)
-        response = MealPlanResponse.model_validate_json(response_json)
+        response = MealPlanResponse.model_validate(edamam_response_example)
         #------DEBUGGING-----
         print(response)
         
         uris = build_nutrition_plan_service.get_recipes_from_meal_planner(response)
+
         #----------------------
         for n in range(recipes_number):
-            assert f"http://www.edamam.com/ontologies/edamam.owl#recipe_{n+1}" in uris, f"Failed to catch one or more recipes from meal plan."
+            assert HttpUrl(f"http://www.edamam.com/ontologies/edamam.owl#recipe_{n+1}") in uris, f"Failed to catch one or more recipes from meal plan."
             
     except ValidationError as e:
         pytest.fail(f"Couldn't validate meal plan response.")   

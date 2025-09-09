@@ -126,4 +126,5 @@ class Profile(BaseModelConfig):
 class MealPlanRequest(BaseModelConfig):
     size: PositiveInt
     plan: Plan
-    profile : Optional[Profile] = None
+   # Unavailable right now
+   # profile : Optional[Profile] = None 

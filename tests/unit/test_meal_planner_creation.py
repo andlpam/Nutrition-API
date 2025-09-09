@@ -49,7 +49,7 @@ async def test_meal_planner_request(built_request, build_edamam_service):
     
     # Test that the request can be sent to Edamam API
     try:
-        meal_plan_response = await edamam_service.get_meal_planner(built_request)
+        meal_plan_response = await build_edamam_service.get_meal_planner(built_request)
         
         # Verify response structure
         assert meal_plan_response is not None

@@ -10,8 +10,9 @@ router = APIRouter(
 )
 
 @router.post(path="/generate", response_model=NutritionPlanDailyPlans)
-def generate_nutrition_plan(user_params: UserParametersInput) -> NutritionPlanDailyPlans:
+async def generate_nutrition_plan(user_params: UserParametersInput) -> NutritionPlanDailyPlans:
     """Generate a personalized nutrition plan based on user parameters"""
     # TODO: Implement the actual nutrition plan generation logic
     # This is a placeholder implementation
-    pass
+    nutrition_plan_service = NutritionPlanService(user_params)
+    nutrition_plan = await nutrition_plan_service.create_personalized_meal_plan()

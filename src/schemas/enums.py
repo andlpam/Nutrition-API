@@ -603,6 +603,6 @@ class Co2EmissionsEdamam(EnumsCaseInsensitive):
     C02_F = "F"
     C02_G = "G"
 
-class ModeFromMealPlanToRecipe(Enum,str):
+class ModeFromMealPlanToRecipe(str,Enum):
     GET = "get"
     CHANGE = "change"

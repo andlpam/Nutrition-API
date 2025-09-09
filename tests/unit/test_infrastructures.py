@@ -5,8 +5,8 @@ from src.services.edamam_service import EdamamService
 from src.schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest
 from pydantic import ValidationError, HttpUrl
 from src.schemas.enums import RecipeFieldsEdamam
-from ..conftest import meal_plan_request_edamam, recipes_uris, config_settings, build_edamam_service
-
+from ..conftest import meal_plan_request_edamam, recipes_uris, config_settings, build_edamam_service, fat_secret_search_exp_simple_example, build_fat_secret_service
+from src.schemas.fat_secret_schemas.foods import FoodsSearchResponseWrapper
 @pytest.mark.asyncio
 async def test_get_meal_planner(config_settings, meal_plan_request_edamam, build_edamam_service):
     try:
@@ -55,4 +55,27 @@ async def test_get_detailed_recipes(recipes_uris, build_edamam_service):
         
     except Exception as e:
         pytest.fail(f"Couldn't get detailed recipes please try again. {e}") 
+   
+@pytest.mark.asyncio
+async def test_fat_secret_search_food(fat_secret_search_exp_simple_example, build_fat_secret_service):
+       try:
+            response= await build_fat_secret_service.search_foods(search_expression=fat_secret_search_exp_simple_example)
+            assert response
+            assert isinstance(response,dict)
+            assert "foods_search" in response
+            assert "max_results" in response["foods_search"]
+            assert "total_results" in response["foods_search"]
+            assert "results" in response["foods_search"]
+            assert "page_number" in response["foods_search"]
+            
+            try:
+                response_obj = FoodsSearchResponseWrapper.model_validate(response) 
+                assert response_obj
+                assert response_obj.foods_search.results.food[0] is not None
+                assert response_obj.foods_search.results.food[0].food_id is not None
+            except ValidationError as e :
+                pytest.fail(f"Invalid schema to fat secret response. {e}")
+       except Exception as e:
+           pytest.fail(f"Couldn't connect to fat secret. {e}")
+
   

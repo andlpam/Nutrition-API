@@ -7,10 +7,11 @@ from .fat_secret_service import FatSecretService
 from .translator import InformationTranslator
 from ..schemas.user_schemas import UserParametersInput
 from ..schemas.edamam_schemas.edamam_response_schemas import MealPlanResponse, RecipesGetResponse, Recipe, MealBranch
-from ..schemas.enums import (ResponseStatusEdamamm, ModeFromMealPlanToRecipe)
+from ..schemas.enums import ResponseStatusEdamam, ModeFromMealPlanToRecipe
 from ..schemas.fat_secret_schemas.foods import FoodsSearchResponseWrapper, FoodDetails
 from ..schemas.food_schemas import ChangeOrGetRecipeWithFood
 from ..schemas.meal_plan_schemas import ChangeOrGetMealPlanWithRecipe
+from pydantic import ValidationError
 class NutritionPlanService:
     """
     Service to manage nutrition plans, integrating FilterStartingPlans rules 
@@ -88,21 +89,24 @@ class NutritionPlanService:
         else:
             return node
             
-    def get_or_change_recipes_from_meal_planner(self, meal_planner: MealPlanResponse, mode: ChangeOrGetMealPlanWithRecipe) -> List[str]:
+    def get_or_change_recipes_from_meal_planner(self, meal_planner: MealPlanResponse, mode: ChangeOrGetMealPlanWithRecipe) -> Union[List[str], MealPlanResponse]:
         """Extract recipe URIs from meal plan response"""
         
         uris = []
-        if meal_planner.status == ResponseStatusEdamamm.OK and meal_planner.selection is not None:    
-            for daily_selection in meal_planner.selection:
-                selection_dict = daily_selection.model_dump(by_alias=True)
+        if meal_planner.status == ResponseStatusEdamam.OK and meal_planner.selection is not None:    
+            for i in range(len(meal_planner.selection)):
+                selection_dict = meal_planner.selection[i].model_dump(by_alias=True)
                 if mode.mode == ModeFromMealPlanToRecipe.GET:
-                    uris.extend(self.aux_get_recipes(selection_dict, mode))
+                    uris.extend(self.aux_get_or_change_recipes(selection_dict, mode))
                 else:
                     #Modify the selection_dict to put the recipes in there
-                    self.aux_get_recipes(selection_dict, mode)
-                    #Now I want to convert back to MealBranch
-                    daily_selection = MealBranch.model_validate(selection_dict)
-                    
+                    selection_dict = self.aux_get_or_change_recipes(selection_dict, mode)
+                    #Now I wantc to convert back to MealBranch
+                    try:
+                        meal_planner.selection[i] = MealBranch.model_validate(selection_dict)
+                    except ValidationError as e:
+                        print(e)
+                        
 
         #Use 'if not uris' to check for emptiness and 'raise' the error.
         if len(uris) == 0 and mode.mode == ModeFromMealPlanToRecipe.GET:

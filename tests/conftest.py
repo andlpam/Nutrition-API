@@ -10,6 +10,11 @@ from src.domain.nutrients_constraints import NutrientsConstraints
 from src.services.translator import InformationTranslator
 from src.services.nutrition_plan_service import NutritionPlanService
 from src.schemas.enums import MealTypeSectionEdamam as MealType, NutrientTag
+from src.services.fat_secret_service import FatSecretService
+
+@pytest.fixture(scope="session")
+def fat_secret_search_exp_simple_example():
+  return "Chicken"
 
 @pytest.fixture(scope="session")
 def edamam_response_example() -> dict:
@@ -271,11 +276,11 @@ def meal_plan_request_edamam():
 
 @pytest.fixture(scope="session")
 def recipes_uris():
-  return [HttpUrl("http://www.edamam.com/ontologies/edamam.owl#recipe_f0ae5c39b8140a2523ebb1f45ebefdf3"),
-          HttpUrl("http://www.edamam.com/ontologies/edamam.owl#recipe_4e7e04c6eb4245e62e70253ac02f24e5"),
-          HttpUrl("http://www.edamam.com/ontologies/edamam.owl#recipe_07ec7b12783881260310e343c05b76dd"),
-          HttpUrl("http://www.edamam.com/ontologies/edamam.owl#recipe_d39619365511f9248f307b498ff8d51c"),
-          HttpUrl("http://www.edamam.com/ontologies/edamam.owl#recipe_f5c48ac365db454590589b54d8f818f5")]
+  return ["http://www.edamam.com/ontologies/edamam.owl#recipe_f0ae5c39b8140a2523ebb1f45ebefdf3",
+          "http://www.edamam.com/ontologies/edamam.owl#recipe_4e7e04c6eb4245e62e70253ac02f24e5",
+          "http://www.edamam.com/ontologies/edamam.owl#recipe_07ec7b12783881260310e343c05b76dd",
+          "http://www.edamam.com/ontologies/edamam.owl#recipe_d39619365511f9248f307b498ff8d51c",
+          "http://www.edamam.com/ontologies/edamam.owl#recipe_f5c48ac365db454590589b54d8f818f5"]
 
 @pytest.fixture(scope="session")
 def build_edamam_service():
@@ -324,3 +329,7 @@ def built_request(dietary_constraints, nutrients_constraints, user_parameters, b
 @pytest.fixture(scope="session")
 def build_nutrition_plan_service(user_parameters):
     return NutritionPlanService(user_parameters)
+
+@pytest.fixture(scope="session")
+def build_fat_secret_service():
+  return FatSecretService()

@@ -87,4 +87,4 @@ class FoodAttributes(BaseModelConfig):
     allergens : Allergens
     preferences : Preferences
     
-
+ 

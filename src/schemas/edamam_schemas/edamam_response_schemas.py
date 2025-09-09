@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, ConfigDict, HttpUrl, model_validator, RootModel, PositiveInt, NonNegativeInt
 from typing import Annotated, List, Optional, Dict, Any, Union
-from ..enums import MealTypeEdamam, ResponseStatusEdamam, ImageSizesEdamam, ImageMeasurementsEdamam, DietLabel,CautionLabel, CuisineType, DishType, MetricServingUnit, co2EmissionsEdamam, MealTypeSectionEdamam, DietaryApproach, LabelsForPreferencesOrDislikes, LabelsForIntolerances, LabelsForAllergens
+from ..enums import MealTypeEdamam, ResponseStatusEdamam, ImageSizesEdamam, ImageMeasurementsEdamam, DietLabel,CautionLabel, CuisineType, DishType, MetricServingUnit, Co2EmissionsEdamam, MealTypeSectionEdamam, DietaryApproach, LabelsForPreferencesOrDislikes, LabelsForIntolerances, LabelsForAllergens
 from decimal import Decimal
 from .edamam_request_schemas import Section
 from ..fat_secret_schemas.foods import FoodDetails
@@ -62,7 +62,7 @@ class Recipe(ResponseBaseModel):
     glycemic_index : Annotated[Optional[float], Field(alias=("glycemicIndex"))] = None
     inflammatory_index : Annotated[Optional[float], Field(alias=("inflammatoryIndex"))] = None
     total_co2_emissions : Annotated[Optional[float], Field(alias=("totalCo2Emissions"))] = None
-    co2_emissions_class : Annotated[Optional[co2EmissionsEdamam], Field(alias=("co2EmissionsClass"))] = None
+    co2_emissions_class : Annotated[Optional[Co2EmissionsEdamam], Field(alias=("co2EmissionsClass"))] = None
     total_weight : Annotated[Optional[float], Field(alias=("totalWeight"))] = None
     cuisine_type : Annotated[Optional[List[CuisineType]], Field(alias=("cuisineType"))] = None
     meal_type : Annotated[Optional[List[MealTypeEdamam]], Field(alias=("mealType"))] = None

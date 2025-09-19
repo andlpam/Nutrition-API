@@ -1,12 +1,12 @@
-from pydantic import BaseModel, Field, ConfigDict, HttpUrl
-from typing import Optional, List, TYPE_CHECKING
+from pydantic import BaseModel, Field, ConfigDict, HttpUrl, BeforeValidator
+from typing import Annotated, Optional, List, TYPE_CHECKING
 from datetime import datetime
 from .enums import SourceTypes, MetricServingUnit, ModeFromMealPlanToRecipe
 from .fat_secret_schemas.foods import FoodDetails
-
+from ..schemas.edamam_schemas.edamam_response_schemas import Recipe
 if TYPE_CHECKING:
     from .recipe_ingredient_schemas import RecipeIngredientRead
-
+from .edamam_schemas.validators import val_metric_serving_unit
 class FoodBase(BaseModel):
     """Base food schema with common fields"""
     name: str = Field(..., max_length=200, description="Name of the food item")
@@ -24,7 +24,7 @@ class FoodBase(BaseModel):
 
     # Serving information
     serving_size_g: Optional[float] = Field(None, gt=0, description="Default serving size in grams")
-    serving_unit: Optional[MetricServingUnit] = Field(None, description="Unit of measurement for serving")
+    serving_unit: Annotated[Optional[MetricServingUnit], BeforeValidator(val_metric_serving_unit)] = None
 
     # Source and identification
     source_type: SourceTypes = Field(..., description="Source of the food data")
@@ -58,7 +58,7 @@ class FoodUpdate(BaseModel):
 
     # Serving information
     serving_size_g: Optional[float] = Field(None, gt=0, description="Default serving size in grams")
-    serving_unit: Optional[MetricServingUnit] = Field(None, description="Unit of measurement for serving")
+    serving_unit: Annotated[Optional[MetricServingUnit], BeforeValidator(val_metric_serving_unit)] = None
 
     # Source and identification
     source_type: Optional[SourceTypes] = Field(None, description="Source of the food data")
@@ -103,7 +103,7 @@ class ChangeOrGetRecipeWithFood(BaseModel):
                               strict=True,
                               extra="ignore")
     food_expression: Optional[str] = None
-    recipe: Optional[HttpUrl] = None
+    recipe: Optional[Recipe] = None
     food_details: Optional[FoodDetails] = None
     mode : Optional[ModeFromMealPlanToRecipe] = ModeFromMealPlanToRecipe.GET
 

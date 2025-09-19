@@ -5,8 +5,8 @@ from src.core.config import get_settings
 from pydantic import HttpUrl
 from src.db.models import User
 from src.schemas.user_schemas import UserParametersInput, UserSex, UserEthnicity, TrainingTypes, UserObjective, Allergens, CautionLabel, DietaryApproach, UserActivity
-from src.domain.dietary_constraints import DietaryConstraints
-from src.domain.nutrients_constraints import NutrientsConstraints
+from domain.dietary_profile import DietaryProfile
+from domain.nutrients_profile import NutrientsProfile
 from src.services.translator import InformationTranslator
 from src.services.nutrition_plan_service import NutritionPlanService
 from src.schemas.enums import MealTypeSectionEdamam as MealType, NutrientTag
@@ -15,6 +15,13 @@ from src.services.fat_secret_service import FatSecretService
 @pytest.fixture(scope="session")
 def fat_secret_search_exp_simple_example():
   return "Chicken"
+
+@pytest.fixture(scope="session")
+def fat_secret_auth_token_request():
+    return {
+        "grant_type": "client_credentials",
+        "scope": "premier"
+    }
 
 @pytest.fixture(scope="session")
 def edamam_response_example() -> dict:
@@ -182,9 +189,6 @@ def meal_plan_request_edamam():
       }
     },
     "exclude": [
-      "http://www.edamam.com/ontologies/edamam.owl#recipe_x",
-      "http://www.edamam.com/ontologies/edamam.owl#recipe_y",
-      "http://www.edamam.com/ontologies/edamam.owl#recipe_z"
     ],
     "sections": {
       "Breakfast": {
@@ -210,7 +214,7 @@ def meal_plan_request_edamam():
         "fit": {
           "ENERC_KCAL": {
             "min": 100,
-            "max": 600
+            "max": 800
           }
         }
       },
@@ -311,11 +315,11 @@ def user_parameters() -> UserParametersInput:
     
 @pytest.fixture(scope="session")
 def dietary_constraints(user_parameters):
-    return DietaryConstraints(user_parameters)
+    return DietaryProfile(user_parameters)
 
 @pytest.fixture(scope="session")
 def nutrients_constraints(user_parameters):
-    return NutrientsConstraints(user_parameters)
+    return NutrientsProfile(user_parameters)
 
 @pytest.fixture(scope="session")
 def build_information_translator():

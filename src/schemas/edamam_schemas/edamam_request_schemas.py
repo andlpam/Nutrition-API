@@ -109,13 +109,6 @@ AnyPredicate.model_rebuild()
 NotPredicate.model_rebuild()
 WhenClause.model_rebuild()
 
-
-class Plan(BaseModelConfig):
-    accept : Optional[Predicate] = None
-    fit : Optional[Dict[NutrientTag, Range]] = None
-    exclude : Optional[List[HttpUrl]] = None
-    sections : Optional[Dict[MealTypeSectionEdamam, Section]] = None
-
 class Profile(BaseModelConfig):
     gender : UserSex
     height : Annotated[DecimalNumber, Field(description="Height in cm", max_digits=5, decimal_places=2)]
@@ -125,6 +118,6 @@ class Profile(BaseModelConfig):
 
 class MealPlanRequest(BaseModelConfig):
     size: PositiveInt
-    plan: Plan
+    plan: Section
    # Unavailable right now
    # profile : Optional[Profile] = None 

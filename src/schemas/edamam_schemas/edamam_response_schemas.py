@@ -1,10 +1,10 @@
-from pydantic import BaseModel, Field, ConfigDict, HttpUrl, model_validator, RootModel, PositiveInt, NonNegativeInt
+from pydantic import BaseModel, Field, ConfigDict, HttpUrl, model_validator, RootModel, PositiveInt, NonNegativeInt, BeforeValidator
 from typing import Annotated, List, Optional, Dict, Any, Union
 from ..enums import MealTypeEdamam, ResponseStatusEdamam, ImageSizesEdamam, ImageMeasurementsEdamam, DietLabel,CautionLabel, CuisineType, DishType, MetricServingUnit, Co2EmissionsEdamam, MealTypeSectionEdamam, DietaryApproach, LabelsForPreferencesOrDislikes, LabelsForIntolerances, LabelsForAllergens
 from decimal import Decimal
 from .edamam_request_schemas import Section
 from ..fat_secret_schemas.foods import FoodDetails
-
+from .validators import val_metric_serving_unit
 class ResponseBaseModel(BaseModel):
     model_config = ConfigDict(strict=False,
                               populate_by_name=True,
@@ -24,7 +24,7 @@ class RecipeImages(ResponseBaseModel):
 class NutrientInfo(ResponseBaseModel):
     label : Optional[str] = None
     quantity : Optional[float] = None
-    unit : Optional[MetricServingUnit] = None
+    unit : Annotated[Optional[MetricServingUnit], BeforeValidator(val_metric_serving_unit)] = None
 
 class DigestEntry(ResponseBaseModel):
     label : Optional[str] = None
@@ -33,13 +33,13 @@ class DigestEntry(ResponseBaseModel):
     total : Optional[float] = None
     has_rdi : Annotated[Optional[bool], Field(alias=("hasRdi"))] = None
     daily : Annotated[Optional[float], Field(alias=("daily"))] = None
-    unit : Optional[MetricServingUnit] = None
+    unit : Annotated[Optional[MetricServingUnit], BeforeValidator(val_metric_serving_unit)] = None
     sub : Optional[List["DigestEntry"]] = None
     
 class Ingredient(ResponseBaseModel):
     text : Optional[str] = None
     quantity : Optional[float] = None
-    measure : Optional[MetricServingUnit] = None
+    measure : Annotated[Optional[MetricServingUnit], BeforeValidator(val_metric_serving_unit)] = None
     food_details : Annotated[Optional[Union[str, FoodDetails]], Field(alias="food")] = None
     weight : Optional[float] = None
     food_id : Annotated[Optional[str], Field(alias=("foodId"))] = None

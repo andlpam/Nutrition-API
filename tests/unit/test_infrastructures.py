@@ -5,7 +5,7 @@ from src.services.edamam_service import EdamamService
 from src.schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest
 from pydantic import ValidationError, HttpUrl
 from src.schemas.enums import RecipeFieldsEdamam
-from ..conftest import meal_plan_request_edamam, recipes_uris, config_settings, build_edamam_service, fat_secret_search_exp_simple_example, build_fat_secret_service
+from ..conftest import meal_plan_request_edamam, recipes_uris, config_settings, build_edamam_service, fat_secret_search_exp_simple_example, build_fat_secret_service, fat_secret_auth_token_request
 from src.schemas.fat_secret_schemas.foods import FoodsSearchResponseWrapper
 @pytest.mark.asyncio
 async def test_get_meal_planner(config_settings, meal_plan_request_edamam, build_edamam_service):
@@ -77,5 +77,39 @@ async def test_fat_secret_search_food(fat_secret_search_exp_simple_example, buil
                 pytest.fail(f"Invalid schema to fat secret response. {e}")
        except Exception as e:
            pytest.fail(f"Couldn't connect to fat secret. {e}")
+           
+@pytest.mark.asyncio
+async def test_auth_token_fat_secret(build_fat_secret_service, fat_secret_auth_token_request):
+    print("Testing FatSecretService.get_auth_token...")
+    try:
+        response = await build_fat_secret_service.get_valid_token(
+            grant_type=fat_secret_auth_token_request["grant_type"],
+            scope=fat_secret_auth_token_request["scope"]
+        )
+        print(f"The response is this: {response.model_dump()}")
+        assert response is not None
+        assert hasattr(response, "access_token")
+        assert hasattr(response, "token_type")
+        assert hasattr(response, "expires_in")
+        print(f"Access Token: {response.access_token}")
+    except Exception as e:
+        pytest.fail(f"FatSecretService.get_auth_token failed: {e}")
 
   
+@pytest.mark.asyncio
+async def test_search_foods(fat_secret_search_exp_simple_example, build_fat_secret_service):
+    print("Testing FatSecretService.search_foods...")
+    try:
+        response = await build_fat_secret_service.search_foods(
+            search_expression=fat_secret_search_exp_simple_example,
+            max_results=5,
+            page_number=1
+        )
+        print(f"The response is this: {response.model_dump()}")
+        assert response is not None
+        assert hasattr(response, "foods_search")
+        assert hasattr(response.foods_search, "results")
+        assert len(response.foods_search.results.food) > 0
+        print(f"First Food Item: {response.foods_search.results.food[0].food_name}")
+    except Exception as e:
+        pytest.fail(f"FatSecretService.search_foods failed: {e}")

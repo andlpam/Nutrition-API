@@ -13,6 +13,10 @@ class EnumsCaseInsensitive(str,Enum):
             for member in cls:
                 if value.lower() == member.value.lower():
                     return member
+                if " " in value:
+                    if value.replace(" ", "-").lower() == member.value.lower():
+                        return member
+        
         return None
 class UserActivity(int, Enum):
     SEDENTARY = 1
@@ -162,8 +166,10 @@ class LabelsForPreferencesOrDislikes(EnumsCaseInsensitive):
     FISH_FREE = "fish-free"
     SHELLFISH_FREE = "shellfish-free"
     CRUSTACEAN_FREE = "crustacean-free"
+    MUSTARD_FREE = "mustard-free"
     MOLLUSK_FREE = "mollusk-free"
     PORK_FREE = "pork-free"
+    CELERY_FREE = "celery-free"
     RED_MEAT_FREE = "red-meat-free"
     ALCOHOL_FREE = "alcohol-free"
     ALCOHOL_COCKTAIL = "alcohol-cocktail"
@@ -175,6 +181,7 @@ class LabelsForPreferencesOrDislikes(EnumsCaseInsensitive):
     LOW_POTASSIUM = "low-potassium"
     KIDNEY_FRIENDLY = "kidney-friendly"
     IMMUNO_SUPPORTIVE = "immuno-supportive"
+    
 
 class ImageType(EnumsCaseInsensitive):
     ISOLATED = "2"
@@ -254,20 +261,35 @@ class ImageSizesEdamam(EnumsCaseInsensitive):
     REGULAR = "Regular"
     LARGE = "Large"
 
-class ImageMeasurementsEdamam(EnumsCaseInsensitive):
-    THUMBNAIL = "100"
-    SMALL = "200"
-    REGULAR = "300"
-    LARGE = "600"
+class ImageMeasurementsEdamam(int, Enum):
+    THUMBNAIL = 100
+    SMALL = 200
+    REGULAR = 300
+    LARGE = 600
 
 class MetricServingUnit(EnumsCaseInsensitive):
     GRAMS = "g"
     MILLILITERS = "ml"
+    MICROGRAMS = "µg"
+    MILLIGRAMS = "mg"
+    ENERGY_KILOCALORIES = "kcal"
+    PERCENTAGE = "%"
     OZ = "oz"
     KILOGRAMS = "kg"
     CUP = "cup"
-    TABLESPOON = "tbsp"
-    TEASPOON = "tsp"
+    POUND = "pound"
+    TABLESPOON = "tablespoon"
+    PINCH = "pinch"
+    CLOVE = "clove"
+    STALK = "stalk"
+    TEASPOON = "teaspoon"
+    UNIT = "<unit>"
+    SLICE = "slice"
+    BUNCH = "bunch"
+    HEAD = "head"
+    WEDGE = "wedge"
+    LEAF = "leaf"
+    SERVING = "serving"
 class NutrientTag(EnumsCaseInsensitive):
     ADDED_SUGAR = "SUGAR.added"
     CALCIUM = "CA"

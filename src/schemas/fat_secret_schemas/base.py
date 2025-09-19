@@ -1,8 +1,8 @@
-from pydantic import BaseModel, Field, ConfigDict, HttpUrl
-from typing import List, Optional, Annotated
+from pydantic import BaseModel, Field, ConfigDict, HttpUrl, BeforeValidator
+from typing import List, Optional, Annotated, Union
 from decimal import Decimal
-from ..enums import MetricServingUnit, FoodPreferences, ValuesFatSecret, FoodTypeFatSecret
-
+from ..enums import MetricServingUnit, FoodPreferences, ValuesFatSecret, FoodTypeFatSecret, Allergens
+from ..edamam_schemas.validators import val_metric_serving_unit
 
 class BaseModelConfig(BaseModel):
     model_config = ConfigDict(
@@ -25,7 +25,7 @@ class Serving(BaseModelConfig):
     
     # Measurement fields
     metric_serving_amount: Optional[Decimal] = None
-    metric_serving_unit: Optional[MetricServingUnit] = None
+    metric_serving_unit: Annotated[Optional[MetricServingUnit], BeforeValidator(val_metric_serving_unit)] = None
     number_of_units: Optional[Decimal]
     measurement_description : Optional[str]
     
@@ -69,7 +69,7 @@ class FoodSubCategories(BaseModelConfig):
     
 class PreferenceOrAllergen(BaseModelConfig):
     id_ : Annotated[int, Field(alias="id")]
-    name : FoodPreferences
+    name : Union[FoodPreferences, Allergens]
     value : ValuesFatSecret
 
 class Preferences(BaseModelConfig):
@@ -86,5 +86,10 @@ class Allergens(BaseModelConfig):
 class FoodAttributes(BaseModelConfig):
     allergens : Allergens
     preferences : Preferences
+    
+class JsonWebToken(BaseModelConfig):
+    access_token: str
+    token_type: str
+    expires_in: int 
     
  

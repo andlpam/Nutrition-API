@@ -1,10 +1,10 @@
 """
 The objective of the translator is to ensure that we can pass the code from app schemas to external apis safely
 """
-from typing import Dict, Any
-from src.domain.dietary_constraints import DietaryConstraints
-from ..domain.nutrients_constraints import NutrientsConstraints
-from ..schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest, Profile
+from typing import Dict, Any, List
+from domain.dietary_profile import DietaryProfile
+from ..domain.nutrients_profile import NutrientsProfile
+from ..schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest, Profile, Section, Predicate
 from ..schemas.fat_secret_schemas.foods import FoodsGetResponseWrapper, FoodsSearchResponseWrapper
 from ..schemas.enums import NutrientTag, MealTypeSectionEdamam as MealType
 from ..schemas.mappings import UserActivityEdamamMap
@@ -13,117 +13,118 @@ from ..db.models import User, Food
 from pydantic import ValidationError
 class InformationTranslator:
     
-    def construct_fit_request_meal_plan(self, nutrition_constraints : Dict[str, Any]) -> MealPlanRequest:
+    def _add_min_constraints(self, fit_dict : Dict[str,Any], constraints: Dict[str,Any]) -> Dict[str,Any]:
+        for key,value in constraints.items():
+            fit_dict[key] = {"min": str(value)}
+    
+    def build_global_fit(self, nutrition_constraints : Dict[str, Any]) -> MealPlanRequest:
         
-        base_fit = {
-            "fit" : {}
-        }
+        fit = {}
         #Macro nutrients
-        base_fit["fit"][NutrientTag.ENERGY] = {
+        fit[NutrientTag.ENERGY] = {
             "min" : str(nutrition_constraints["daily_calorie_target"] - nutrition_constraints["daily_calorie_variance"]),
             "max" : str(nutrition_constraints["daily_calorie_target"] + nutrition_constraints["daily_calorie_variance"])
         }
-        base_fit["fit"][NutrientTag.PROTEIN] = {
-            "min" : str(nutrition_constraints["daily_macro_targets"][NutrientTag.PROTEIN]),
-        }
-        base_fit["fit"][NutrientTag.FAT] = {
-            "min" : str(nutrition_constraints["daily_macro_targets"][NutrientTag.FAT]),
-        }
-        base_fit["fit"][NutrientTag.CARBS_DIFF] = {
-            "min" : str(nutrition_constraints["daily_macro_targets"][NutrientTag.CARBS_DIFF]),
-        }
+        fit[NutrientTag.PROTEIN] = {"min" : str(nutrition_constraints["daily_macro_targets"][NutrientTag.PROTEIN]),}
+        fit[NutrientTag.FAT] = {"min" : str(nutrition_constraints["daily_macro_targets"][NutrientTag.FAT]),}
+        fit[NutrientTag.CARBS_DIFF] = {"min" : str(nutrition_constraints["daily_macro_targets"][NutrientTag.CARBS_DIFF]),}
         #Hydration
-        for k,v in nutrition_constraints["hydration_requirements"].items():
-            if not isinstance(v, str):
-                v = str(v)
-            base_fit["fit"][k] = {
-                "min": v
-            }
+        self._add_min_constraints(fit, nutrition_constraints["hydration_requirements"])
         #Micro Nutrients
-        for k,v in nutrition_constraints["daily_micro_targets"]["vitamins"].items():
-            if not isinstance(v, str):
-                v = str(v)
-            base_fit["fit"][k] = {
-                "min": v
-            }
-        for k,v in nutrition_constraints["daily_micro_targets"]["minerals"].items():
-            if not isinstance(v, str):
-                v = str(v)  
-            base_fit["fit"][k] = {
-                "min": v
-            }
-        
-        return base_fit
+        self._add_min_constraints(fit, nutrition_constraints["daily_micro_targets"]["vitamins"])
+        self._add_min_constraints(fit, nutrition_constraints["daily_micro_targets"]["minerals"])
+            
+        return fit
     
-    def construct_request_meal_plan(self, dietary_constraints: DietaryConstraints, nutrients_constraints: NutrientsConstraints, user : UserParametersInput) -> MealPlanRequest:
-        constraints_for_fit = nutrients_constraints.weekly_nutrition_constraints()
-        constructed_fit = self.construct_fit_request_meal_plan(constraints_for_fit)
-        meal_type_constraints = dietary_constraints.get_meal_type_constraints()
-        meals_template = meal_type_constraints.pop("meals_template", ValueError("it doesnt exist meal template in the constraints"))
-        
-        profile = {
-            "gender":user.sex,
-            "height": str(user.height_cm),
-            "weight": str(user.weight_kg),
-            "age": user.age,
-            "activity-level": UserActivityEdamamMap[user.activity]
-        }
-
-        plan = {
-            "accept": {
-                "all": []
-            },
-            "fit" : constructed_fit["fit"],
-            "exclude" : [],
-            "sections" : {}
-        }
-        #FIRST ACCEPT
-        for k,v in meal_type_constraints.items():
-            if isinstance(v, list):
-                string_values = [item.value for item in v]
-                plan["accept"]["all"].append({k: string_values})
-            else:
-                plan["accept"]["all"].append({k: v})
-        
+    def _build_plan_sections(self, meals_template : Dict[str,Any]) -> Dict[str,Section]:
+        """Builds the nested 'sections' object for the meal plan."""
+        sections = {}
         for meal_name, meal_details in meals_template.items():
-            plan["sections"][meal_name] = {
-                "accept": {
-                    "all": []
-                },
-                "fit": {},
-                "exclude": [],
-                "sections": {}
-            }
-            if meal_name == MealType.SNACK or meal_name == MealType.BREAKFAST:
-                for constraint_type, value in meal_details.items():
-                    plan["sections"][meal_name]["accept"]["all"].append({constraint_type: value})
-            #put the dish types in breakfast or need to nest into dessert,start,main
-            else:
-                for meal_part, meal_part_details in meal_details.items():
-                    #if it is a part of a meal and not the meal type category
-                    if meal_part != "meal":    
-                        plan["sections"][meal_name]["sections"][meal_part] = {
-                            "accept": {
-                                "all": []
-                            },
-                        }
-                        for d_type, value in meal_part_details.items():
-                            plan["sections"][meal_name]["sections"][meal_part]["accept"]["all"].append({d_type: value})
-                    else:
-                        plan["sections"][meal_name]["accept"]["all"].append({meal_part: meal_part_details})
-        meal_planner = {
-            "profile": profile,
-            "plan": plan,
-            "size" : constraints_for_fit["plan_duration_days"]
-        }
+            section_accept_predicates = []
+            nested_sections = {}
 
+            # Logic for complex meals like Lunch/Dinner
+            if meal_name not in [MealType.SNACK, MealType.BREAKFAST]:
+                for part, part_details in meal_details.items():
+                    if part == "meal":
+                        section_accept_predicates.append({part: part_details})
+                    else: # starter, main, dessert
+                        nested_sections[part] = Section(
+                            accept=Predicate(root={"any": [{dtype: val} for dtype, val in part_details.items()]})
+                        )
+            # Logic for simple meals like Breakfast/Snack
+            else:
+                for constraint, value in meal_details.items():
+                    section_accept_predicates.append({constraint: value})
+
+            sections[meal_name] = Section(
+                accept=Predicate(root={"any": section_accept_predicates}),
+                sections=nested_sections if nested_sections else None
+            )
+        return sections
+        
+        
+    
+    def construct_request_meal_plan(self, dietary_constraints: DietaryProfile, nutrients_constraints: NutrientsProfile, user : UserParametersInput) -> MealPlanRequest:
+        """
+        Constructs the complete MealPlanRequest object from internal data schemas,
+        """
+        constraints_for_fit = nutrients_constraints.weekly_nutrition_constraints()
+        
+        meal_constraints = dietary_constraints.get_meal_type_constraints()
+        
         try:
-            meal_planner_obj = MealPlanRequest.model_validate(meal_planner)
+            meals_template = meal_constraints.pop("meals_template")
+        except KeyError:
+            raise ValueError("The 'meals_template' is missing from dietary constraints.")
+
+        # Build request parts using Pydantic models
+        profile = Profile(
+            gender=user.sex,
+            height=str(user.height_cm),
+            weight=str(user.weight_kg),
+            age=user.age,
+            activity_level=UserActivityEdamamMap[user.activity].value
+        )
+        
+        #ACCEPT LOGIC-----------------------------
+        top_level_accept_predicates : List[Dict[str, Any]] = []
+        if 'cuisine' in meal_constraints and meal_constraints['cuisine']:
+            top_level_accept_predicates.append(
+                {"any": [{"cuisine": [c.value for c in meal_constraints.pop('cuisine')]}]}
+            )
+        
+        all_other_constraints = [
+            {key: [item.value for item in value] if isinstance(value, list) else value}
+            for key, value in meal_constraints.items() if value # Ignora listas vazias como 'diet': []
+        ]
+
+        if all_other_constraints:
+            top_level_accept_predicates.append({"all": all_other_constraints})
+        
+        # A lógica final será: (any cuisine) AND (all other constraints)
+        final_accept_logic = {"all": top_level_accept_predicates}
+            
+        #------------------------------------------------------------- 
+        fit_dict = self.build_global_fit(constraints_for_fit)
+        plan = Section(
+            accept=Predicate.model_validate(final_accept_logic),
+            fit=fit_dict,
+            sections=self._build_plan_sections(meals_template)
+        )
+        
+        try:
+            # The final object is created from the Pydantic component models
+            meal_planner_obj = MealPlanRequest(
+                profile=profile,
+                plan=plan,
+                size=constraints_for_fit["plan_duration_days"]
+            )
             return meal_planner_obj
         
         except ValidationError as e:
-            raise ValueError(f"Invalid profile data: {e}")
-    
+            # This validation is now more of a final sanity check
+            raise ValueError(f"Invalid meal plan data constructed: {e}")
 
 
     def construct_request_food_search(self, food : Food) -> FoodsSearchResponseWrapper:

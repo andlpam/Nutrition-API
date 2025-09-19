@@ -1,7 +1,9 @@
-
 from fastapi import HTTPException, status
-from typing import List, Any, Union
-from ..domain.nutrients_constraints import NutrientsConstraints
+from typing import List, Any, Union, Dict
+from pydantic import ValidationError, BaseModel
+
+from ..domain.nutrients_profile import NutrientsProfile
+from ..domain.dietary_profile import DietaryProfile
 from .edamam_service import EdamamService
 from .fat_secret_service import FatSecretService
 from .translator import InformationTranslator
@@ -11,41 +13,36 @@ from ..schemas.enums import ResponseStatusEdamam, ModeFromMealPlanToRecipe
 from ..schemas.fat_secret_schemas.foods import FoodsSearchResponseWrapper, FoodDetails
 from ..schemas.food_schemas import ChangeOrGetRecipeWithFood
 from ..schemas.meal_plan_schemas import ChangeOrGetMealPlanWithRecipe
-from pydantic import ValidationError
+
+
 class NutritionPlanService:
     """
     Service to manage nutrition plans, integrating FilterStartingPlans rules 
-    with Edamam API to create personalized 7-day nutrition plans
+    with Edamam API to create personalized 7-day nutrition plans.
     """
 
     def __init__(self, user: UserParametersInput):
         self.edamam_service = EdamamService()
+        self.user = user
+        self.dietary_constraints = DietaryProfile(self.user)
+        self.nutrients_constraints = NutrientsProfile(self.user)
         self.translator = InformationTranslator()
         self.fat_secret = FatSecretService()
-        self.user = user
     
     async def create_personalized_meal_plan(self) -> MealPlanResponse:
         """
-        Create a complete 7-day personalized meal plan using FilterStartingPlans rules
-        and Edamam API integration
+        Creates a complete 7-day personalized meal plan by fetching a basic plan
+        and then enriching it with detailed recipe and ingredient data.
         """
         try:
-            # Initialize the filter with user information
-            filter_plans = NutrientsConstraints(self.user)
+            # 1. Get nutrition constraints based on user profile
+            builded_request = self.translator.construct_request_meal_plan(self.dietary_constraints,self.nutrients_constraints,self.user)
             
-            # Get nutrition constraints based on user profile
-            builded_request = self.translator.construct_request_meal_plan(filter_plans)
-            
+            # 2. Get the basic meal plan structure with recipe URIs from Edamam
             meal_plan_response = await self.edamam_service.get_meal_planner(builded_request)
 
-            # From each meal plan get the uri of the recipes
-            recipes_list_uri = self.get_or_change_recipes_from_meal_planner(meal_plan_response, ChangeOrGetMealPlanWithRecipe(mode=ModeFromMealPlanToRecipe.GET, recipe=None))
-
-            detailed_recipes = await self.edamam_service.get_recipes_by_uri(recipes_list_uri)
-
-            meal_plan_updated = await self.change_meal_plan_details(detailed_recipes=detailed_recipes, meal_planner=meal_plan_response)
-            
-            await self.close()
+            # 3. Enrich the meal plan with detailed recipe and ingredient info
+            meal_plan_updated = await self.get_meal_planner_details(meal_plan_response)
             
             return meal_plan_updated
 
@@ -54,136 +51,117 @@ class NutritionPlanService:
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail=f"Failed to create personalized meal plan: {str(e)}"
             )
+        finally:
+            # 4. Ensure clients are closed
+            await self.close()
 
-    def aux_get_or_change_recipes(self, node:Any, mode : ChangeOrGetMealPlanWithRecipe) -> Union[list,Any]:
+    def find_and_collect_recipe_placeholders(self, node: Any, targets: List[Dict]) -> None:
+        """
+        Recursively traverses a nested dictionary/list structure to find all 
+        dictionary nodes that act as recipe placeholders (i.e., contain the 'assigned' key)
+        and collects direct references to them.
+        """
+        # Base case: we found our target key in a dictionary.
+        if isinstance(node, dict) and "assigned" in node:
+            targets.append(node)
+            return # Stop further recursion in this branch
 
-        # Base case 1: We found our target key in a dictionary.
-        if isinstance(node,dict) and "assigned" in node:
-            if mode.mode == ModeFromMealPlanToRecipe.GET:
-                return [node["assigned"]]
-            elif mode.mode == ModeFromMealPlanToRecipe.CHANGE and mode.recipe.uri and mode.recipe.uri == node["assigned"]:
-                node["assigned"] = mode.recipe
-                return node
-            
-        found_uris = []
         # Recursive step for dictionaries: iterate over values.
-        if isinstance(node,dict):
-            for key,value in node.items():
-                if mode.mode == ModeFromMealPlanToRecipe.GET:
-                    found_uris.extend(self.aux_get_or_change_recipes(value, mode))
-                else:
-                    node[key] = self.aux_get_or_change_recipes(value, mode)
+        if isinstance(node, dict):
+            for value in node.values():
+                self.find_and_collect_recipe_placeholders(value, targets)
+        # Recursive step for lists: iterate over items.
+        elif isinstance(node, list):
+            for item in node:
+                self.find_and_collect_recipe_placeholders(item, targets)
 
-        # Recursive step for lists: iterate over items
-        elif isinstance(node,list):
-            if mode.mode == ModeFromMealPlanToRecipe.GET:
-                for item in node:
-                    found_uris.extend(self.aux_get_or_change_recipes(item, mode))
-            else:
-                for i in range(len(node)):
-                    node[i] = self.aux_get_or_change_recipes(node[i], mode)
+    async def get_meal_planner_details(self, meal_planner: MealPlanResponse) -> MealPlanResponse:
+        """
+        Enriches a MealPlanResponse with detailed recipe and ingredient information.
 
-        # Return the list of URIs found at this level and below.
-        if mode.mode == ModeFromMealPlanToRecipe.GET:
-            return found_uris
-        else:
-            return node
+        This method orchestrates the enrichment process:
+        1. Converts the Pydantic model to a dictionary for easy manipulation.
+        2. Traverses the structure to find all recipe URI placeholders.
+        3. Fetches all recipes in a single batch request from the Edamam API.
+        4. For each recipe, fetches detailed nutritional data for its ingredients via the FatSecret API.
+        5. Injects the fully enriched recipe objects back into the original structure.
+        6. Validates and returns the final, enriched meal plan object.
+        """
+        # 1. Convert to dict to allow in-place modification
+        meal_plan_dict = meal_planner.model_dump()
+
+        # 2. Find all recipe placeholder nodes in the meal plan structure
+        recipe_placeholders = []
+        self.find_and_collect_recipe_placeholders(meal_plan_dict, recipe_placeholders)
+
+        if not recipe_placeholders:
+            return meal_planner  # Return original if no recipes found
+
+        # 3. Extract unique URIs and fetch all recipes in one batch
+        recipe_uris = list(set([node['assigned'] for node in recipe_placeholders]))
+        detailed_recipes_response = await self.edamam_service.get_recipes_by_uri(recipe_uris)
+
+        if not detailed_recipes_response or not detailed_recipes_response.hits:
+            return meal_planner # Return original if Edamam finds no recipes
+
+        # 4. Enrich each recipe with ingredient details and create a URI-to-recipe map
+        enriched_recipe_map: Dict[str, Recipe] = {}
+        for hit in detailed_recipes_response.hits:
+            if hit and hit.recipe and hit.recipe.uri:
+                # Fetch detailed food info for each ingredient in the recipe
+                enriched_recipe = await self.enrich_recipe_with_food_details(hit.recipe)
+                enriched_recipe_map[hit.recipe.uri] = enriched_recipe
             
-    def get_or_change_recipes_from_meal_planner(self, meal_planner: MealPlanResponse, mode: ChangeOrGetMealPlanWithRecipe) -> Union[List[str], MealPlanResponse]:
-        """Extract recipe URIs from meal plan response"""
-        
-        uris = []
-        if meal_planner.status == ResponseStatusEdamam.OK and meal_planner.selection is not None:    
-            for i in range(len(meal_planner.selection)):
-                selection_dict = meal_planner.selection[i].model_dump(by_alias=True)
-                if mode.mode == ModeFromMealPlanToRecipe.GET:
-                    uris.extend(self.aux_get_or_change_recipes(selection_dict, mode))
-                else:
-                    #Modify the selection_dict to put the recipes in there
-                    selection_dict = self.aux_get_or_change_recipes(selection_dict, mode)
-                    #Now I wantc to convert back to MealBranch
-                    try:
-                        meal_planner.selection[i] = MealBranch.model_validate(selection_dict)
-                    except ValidationError as e:
-                        print(e)
-                        
+        # 5. Inject the enriched recipes back into the meal plan structure
+        for placeholder in recipe_placeholders:
+            uri = placeholder.get("assigned")
+            if uri in enriched_recipe_map:
+                # The placeholder is a direct reference to a dict within meal_plan_dict.
+                # Clearing and updating it modifies the main dict in place.
+                placeholder.clear()
+                placeholder.update(enriched_recipe_map[uri].model_dump())
 
-        #Use 'if not uris' to check for emptiness and 'raise' the error.
-        if len(uris) == 0 and mode.mode == ModeFromMealPlanToRecipe.GET:
-            raise ValueError
-        elif mode.mode == ModeFromMealPlanToRecipe.GET:
-            return uris
-        else:
-            return meal_planner
+        # 6. Re-parse the modified dictionary back into a Pydantic model for validation
+        try:
+            return MealPlanResponse.model_validate(meal_plan_dict)
+        except ValidationError as e:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Failed to validate the enriched meal plan: {str(e)}"
+            )
 
-    """Extract the foods from the recipe or change a recipe with food details"""
-    def get_or_change_foods_from_recipe(self, recipe: Recipe, mode : ChangeOrGetRecipeWithFood) -> Union[List[ChangeOrGetRecipeWithFood], Recipe]:
-        """Extract foods from recipe"""
-        if recipe is not None and isinstance(recipe,dict):
-            if mode.mode == ModeFromMealPlanToRecipe.GET:
-                foods_expression = [ChangeOrGetRecipeWithFood(food_expression=ingredient.text, recipe=recipe) if ingredient else ValueError("One or more ingredients are null") for ingredient in recipe.ingredients]
-                return foods_expression
-            elif mode.mode == ModeFromMealPlanToRecipe.CHANGE and mode.food_details is not None:
-                recipe.ingredients.food_details = mode.food_details
-                return recipe
-                
-        raise ValueError("Extracting the foods or changing the recipe went wrong.")
+    async def enrich_recipe_with_food_details(self, recipe: Recipe) -> Recipe:
+        """
+        Enriches a single recipe by searching for detailed nutritional information
+        for each of its ingredients using the FatSecret service.
+        """
+        if not recipe or not recipe.ingredients:
+            return recipe
 
-    def get_or_change_foods_from_recipes(self, recipes: RecipesGetResponse, mode : ChangeOrGetRecipeWithFood) -> Union[List[ChangeOrGetRecipeWithFood], RecipesGetResponse]:
-        foods = []
-        if recipes is not None and isinstance(recipes,dict):
-            if recipes.hits is not None and isinstance(recipes.hits, list):
-                
-                if mode.mode == ModeFromMealPlanToRecipe.GET:
-                    foods.extend(self.get_or_change_foods_from_recipe(hit.recipe, mode) 
-                                 for hit in recipes.hits if hit and hit.recipe)
-                    return foods
-                
-                else:
-                    for i in range(len(recipes.hits)):
-                        if recipes.hits[i] and recipes.hits[i].recipe:
-                            recipes.hits[i].recipe = self.get_or_change_foods_from_recipe(recipes.hits[i].recipe, mode)
-                    return recipes
-        return ValueError("Response is null or hits is null!")
-    
-    
-    def get_best_food_by_search(foods_found: FoodsSearchResponseWrapper) -> FoodDetails:
-        """For simplicity we choose the first one, that's better related to what we want"""
+        for ingredient in recipe.ingredients:
+            try:
+                food_candidates = await self.fat_secret.search_foods(search_expression=ingredient.text)
+                # Assign the best food match, which can be None if nothing is found
+                ingredient.food_details = self.get_best_food_by_search(food_candidates)
+            except Exception:
+                # For robustness, we assign None and continue to the next ingredient
+                ingredient.food_details = None
+        return recipe
+
+    def get_best_food_by_search(self, foods_found: FoodsSearchResponseWrapper) -> Union[FoodDetails, None]:
+        """
+        Selects the most relevant food item from a search result.
+        For simplicity, it returns the first result. Returns None if no results.
+        """
         if foods_found and foods_found.foods_search and foods_found.foods_search.results and foods_found.foods_search.results.food:
             return foods_found.foods_search.results.food[0]
-            
-            
-    async def change_meal_plan_details(self, detailed_recipes: RecipesGetResponse, meal_planner: MealPlanResponse) -> MealPlanResponse:
-        expressions_for_foods = self.get_or_change_foods_from_recipes(detailed_recipes, mode=ChangeOrGetRecipeWithFood())
-    
-        if len(expressions_for_foods) == 0:
-            ValueError("No foods inside the recipes. Somethin is wrong")
-            
-        #Create a copy of the mealplanner to update
-        meal_planner_updated = meal_planner
-        #Loop for changing the meal planner
-        for exp in expressions_for_foods:
-            #Search for the details of the best food
-            response_search = await self.fat_secret.search_foods(search_expression=exp.foods_expression)
-            food_details = self.get_best_food_by_search(response_search)
-            #put the details in the schema to change
-            exp.food_details = food_details
-            exp.mode = ModeFromMealPlanToRecipe.CHANGE
-            #change the food in the recipe schema
-            recipe_response = self.get_or_change_foods_from_recipe(exp.recipe, mode=exp)
-            #change the recipe in the meal plan
-            meal_planner_updated = self.get_or_change_recipes_from_meal_planner(meal_planner=meal_planner_updated, mode =ChangeOrGetMealPlanWithRecipe(mode=ModeFromMealPlanToRecipe.CHANGE, recipe=recipe_response))
+        return None
         
-        return meal_planner_updated
-            
     async def close(self):
-        """Close the Edamam service client"""
+        """Closes the HTTP clients for Edamam and FatSecret services."""
         try:
             await self.edamam_service.close_client()
             await self.fat_secret.close_client()
         except Exception as e:
-            raise HTTPException(
-                status_code=status.WS_1006_ABNORMAL_CLOSURE,
-                detail=f"Couldn't close the edamam or fat secret client. {str(e)}"
-            )
-            
+            # In a real application, you would log this error.
+            print(f"Failed to close HTTP clients: {str(e)}")

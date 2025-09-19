@@ -9,7 +9,7 @@ Conjunto de regras heuristicas dos primeiros planos nutricionais
 kcal_of_protein = Decimal(4)
 kcal_of_carbs = Decimal(4)
 kcal_of_fats = Decimal(9)
-class NutrientsConstraints:
+class NutrientsProfile:
     def __init__(self, user_information: UserParametersInput):
         self.user_information = user_information
         self.TdeeCalculator = TdeeCalcultor(self.user_information)
@@ -21,7 +21,6 @@ class NutrientsConstraints:
         The rule is to make sure the person gets first all the necessary proteins
         Ideally we want 50% carbs, 25% protein, 12.5% fats, 6.25% fruits, 6.25% vegetables
         """
-        
         macro_nutrients_params = {
             NutrientTag.PROTEIN : None,
             NutrientTag.CARBS_DIFF: None,

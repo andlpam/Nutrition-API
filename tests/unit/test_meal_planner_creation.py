@@ -1,6 +1,6 @@
 from src.services.edamam_service import EdamamService
-from src.domain.dietary_constraints import DietaryConstraints
-from src.domain.nutrients_constraints import NutrientsConstraints
+from domain.dietary_profile import DietaryProfile
+from domain.nutrients_profile import NutrientsProfile
 from src.schemas.user_schemas import UserParametersInput
 from src.schemas.enums import UserSex, UserEthnicity,TrainingTypes, UserObjective, UserActivityEdamam, Allergens, CautionLabel, DietaryApproach, MealTypeSectionEdamam as MealType, ResponseStatusEdamam as ResponseStatus, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DietLabel, CuisineType, MealTypeEdamam as MealTypeValue, DishType, NutrientTag, UserActivity
 from src.services.translator import InformationTranslator
@@ -93,7 +93,7 @@ async def test_meal_planner_request(built_request, build_edamam_service):
 def test_dietary_constraints_creation(dietary_constraints):
     """Test that dietary constraints are properly created"""
     assert dietary_constraints is not None
-    assert isinstance(dietary_constraints, DietaryConstraints)
+    assert isinstance(dietary_constraints, DietaryProfile)
     
     # Test dietary approaches
     diet_characteristics = dietary_constraints.get_dietary_approaches_characteristics()
@@ -173,20 +173,56 @@ def test_weekly_nutrition_constraints(nutrients_constraints):
     
     print("✅ Weekly nutrition constraints validation passed")
 
-def test_get_recipes_from_meal(edamam_response_example, build_nutrition_plan_service):
+def test_find_and_collect_recipe_placeholders(edamam_response_example, build_nutrition_plan_service):
     recipes_number = 12
     try:
-        response = MealPlanResponse.model_validate(edamam_response_example)
         #------DEBUGGING-----
-        print(response)
-        
-        uris = build_nutrition_plan_service.get_recipes_from_meal_planner(response)
-
+        uris = []
+        build_nutrition_plan_service.find_and_collect_recipe_placeholders(edamam_response_example,uris)
+        assert len(uris) > 0
+        print(uris)
+        assigned_uris = [uri["assigned"] for uri in uris]
         #----------------------
         for n in range(recipes_number):
-            assert HttpUrl(f"http://www.edamam.com/ontologies/edamam.owl#recipe_{n+1}") in uris, f"Failed to catch one or more recipes from meal plan."
+            assert f"http://www.edamam.com/ontologies/edamam.owl#recipe_{n+1}" in assigned_uris, f"Failed to catch one or more recipes from meal plan."
             
     except ValidationError as e:
         pytest.fail(f"Couldn't validate meal plan response.")   
     except ValueError as e:
         pytest.fail(f"Recipes not found in the meal. {e}")
+
+
+def test_construct_request_meal_plan(build_nutrition_plan_service):
+    dietary_constraints = build_nutrition_plan_service.dietary_constraints
+    nutrition_constraints = build_nutrition_plan_service.nutrients_constraints
+    try:
+        builded_request = build_nutrition_plan_service.translator.construct_request_meal_plan(dietary_constraints, nutrition_constraints, build_nutrition_plan_service.user)
+        print(builded_request)
+        assert builded_request
+    except Exception:
+        pytest.fail("Couldn't build meal plan resquest.")
+        
+@pytest.mark.asyncio
+async def test_get_meal_planner(build_nutrition_plan_service):
+    dietary_constraints = build_nutrition_plan_service.dietary_constraints
+    nutrition_constraints = build_nutrition_plan_service.nutrients_constraints
+    try:
+        builded_request = build_nutrition_plan_service.translator.construct_request_meal_plan(dietary_constraints, nutrition_constraints, build_nutrition_plan_service.user)
+        print(builded_request.model_dump_json())
+        meal_plan_response = await build_nutrition_plan_service.edamam_service.get_meal_planner(builded_request)
+        print(meal_plan_response.model_dump_json())
+        assert meal_plan_response
+    except Exception:
+        pytest.fail("Couldn't build meal plan response.")
+    
+@pytest.mark.asyncio
+async def test_create_personalized_meal_plan(build_nutrition_plan_service):
+    
+    try:
+        response = await build_nutrition_plan_service.create_personalized_meal_plan()
+        assert response
+        assert response.selection
+        print(response)
+        
+    except Exception as e:
+        pytest.fail(f"Meal creation failed. {e}")    

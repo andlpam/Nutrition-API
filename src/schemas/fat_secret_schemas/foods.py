@@ -1,11 +1,11 @@
 from .base import BaseFood, FoodAttributes, FoodImages, Serving, PaginatedResponse, BaseModelConfig, FoodSubCategories, Servings
-from typing import List
+from typing import List, Optional
 
 class FoodDetails(BaseFood):
-    food_sub_categories : FoodSubCategories
-    food_images : FoodImages
-    food_attributes : FoodAttributes
-    servings : Servings 
+    food_sub_categories : Optional[FoodSubCategories] = None
+    food_images : Optional[FoodImages] = None
+    food_attributes : Optional[FoodAttributes] = None
+    servings : Optional[Servings] = None
 
 class FoodGetDetails(FoodDetails):
     brand_name: str

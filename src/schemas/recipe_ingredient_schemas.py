@@ -1,7 +1,8 @@
-from pydantic import BaseModel, Field, ConfigDict
-from typing import Optional, List, TYPE_CHECKING
+from pydantic import BaseModel, Field, ConfigDict, BeforeValidator
+from typing import Optional, List, TYPE_CHECKING, Annotated
 from ..schemas.enums import MetricServingUnit
 from datetime import datetime
+from .edamam_schemas.validators import val_metric_serving_unit
 
 if TYPE_CHECKING:
     from .food_schemas import FoodList
@@ -11,7 +12,7 @@ class RecipeIngredientBase(BaseModel):
     food_id: int = Field(..., description="ID of the food item")
     recipe_id: int = Field(..., description="ID of the recipe")
     quantity: float = Field(..., gt=0, description="Quantity of the ingredient")
-    unit: MetricServingUnit = Field(..., description="Unit of measurement")
+    unit: Annotated[Optional[MetricServingUnit], BeforeValidator(val_metric_serving_unit)] = None
     notes: Optional[str] = Field(None, max_length=500, description="Additional notes about the ingredient")
 
 class RecipeIngredientCreate(RecipeIngredientBase):
@@ -21,7 +22,7 @@ class RecipeIngredientCreate(RecipeIngredientBase):
 class RecipeIngredientUpdate(BaseModel):
     """Schema for updating a recipe ingredient"""
     quantity: Optional[float] = Field(None, gt=0, description="Quantity of the ingredient")
-    unit: Optional[MetricServingUnit] = Field(None, description="Unit of measurement")
+    unit: Annotated[Optional[MetricServingUnit], BeforeValidator(val_metric_serving_unit)] = None
     notes: Optional[str] = Field(None, max_length=500, description="Additional notes about the ingredient")
 
 class RecipeIngredientRead(RecipeIngredientBase):
@@ -40,7 +41,7 @@ class RecipeIngredientList(BaseModel):
     food_id: int
     recipe_id: int
     quantity: float
-    unit: MetricServingUnit
+    unit: Annotated[Optional[MetricServingUnit], BeforeValidator(val_metric_serving_unit)]
     notes: Optional[str] = None
 
 # Schema that includes food information

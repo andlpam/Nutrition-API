@@ -168,12 +168,16 @@ class EdamamService:
         try:
             # 2. Iterar sobre cada lote de URIs
             for chunk in uri_chunks:
+                
                 params = {
-                    "uri": chunk,
-                    "beta": beta,
-                    "field": field,
                     "app_id": self.app_id
                 }
+                params["uri"] = [str(u) for u in chunk]
+                if field:
+                    params["field"] = [f.value for f in field]
+                
+                if beta is not None:
+                    params["beta"] = beta
                 headers = {}
                 if accept_language:
                     headers["Accept-Language"] = accept_language
@@ -200,9 +204,15 @@ class EdamamService:
                 "hits": all_hits
             }
 
+            try:
             # 5. Validar e retornar o objeto completo no final
-            response_obj = RecipesGetResponse.model_validate(final_response_data)
-            return response_obj
+                response_obj = RecipesGetResponse.model_validate(final_response_data)
+                return response_obj
+            except ValidationError as e:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=f"Invalid response format from Edamam API: {e}"
+                )
 
         # O tratamento de erros permanece o mesmo
         except httpx.HTTPStatusError as e:

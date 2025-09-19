@@ -19,8 +19,9 @@ class Settings(BaseSettings):
     CITTATION_NEEDED : str
     
     FAT_SECRET_CLIENT_KEY : str
-    FAT_SECRET_CLIENT_ID_KEY : str
+    FAT_SECRET_CLIENT_ID : str
     FAT_SECRET_API_URL: str
+    FAT_SECRET_AUTH_URL : str
     
     EDAMAM_API_KEY : str
     EDAMAM_API_ID : str

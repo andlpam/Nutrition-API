@@ -2,7 +2,7 @@ from typing import List, Optional, Dict, Any
 from src.db.models import User
 from ..schemas.enums import CautionLabel, DietaryApproach, CuisineType, MealTypeSectionEdamam as MealType, MealTypeEdamam, DietLabel as MealTypeDiet, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DishType
 from ..schemas.mappings import CountryCuisineMap as country_cuisine_map, EthnicityCuisineMap as ethnicity_cuisine_map
-class DietaryConstraints:
+class DietaryProfile:
     """
     Adding constraints based on user eating life-style
     Edamam needs caution labels, cuisinetypes, types of meal diets, health labels
@@ -18,7 +18,7 @@ class DietaryConstraints:
     
     def get_dietary_approaches_characteristics(self) -> Dict[str, List[Any]]:
       #basic health labels first  
-        health_labels = [LabelsForPreferencesOrDislikes.NO_OIL_ADDED, LabelsForPreferencesOrDislikes.SUGAR_CONSCIOUS, LabelsForPreferencesOrDislikes.IMMUNO_SUPPORTIVE]
+        health_labels = [LabelsForPreferencesOrDislikes.SUGAR_CONSCIOUS]
         diet_labels = []
       
         match self.user_information.dietary_approach:
@@ -117,25 +117,25 @@ class DietaryConstraints:
         lunch_dinner_template = {
             MealType.STARTER: {dish_type: [DishType.STARTER, DishType.SOUPS]},
             MealType.MAIN: {
-                dish_type: [DishType.ALCOHOL_COCKTAIL,
-                            DishType.CONDIMENTS_AND_SAUCES,
-                            DishType.EGGS,
+                dish_type: [#DishType.ALCOHOL_COCKTAIL,
+                            #DishType.CONDIMENTS_AND_SAUCES,
+                            #DishType.EGGS,
                             DishType.SANDWICHES,
                             DishType.PASTA,
                             DishType.PIZZA,
                             DishType.SALAD,
                             DishType.SANDWICHES,
-                            DishType.PIES_AND_TARTS, 
-                            DishType.DRINKS,
-                            DishType.SIDE_DISHES,
+                            #DishType.PIES_AND_TARTS, 
+                           # DishType.DRINKS,
+                            #DishType.SIDE_DISHES,
                             DishType.SEAFOOD, 
                             DishType.SPECIAL_OCCASIONS]
             },
             MealType.DESSERT: {
                 dish_type: [DishType.DESSERTS, 
-                            DishType.ICE_CREAM_AND_CUSTARD, 
-                            DishType.BISCUITS_AND_COOKIES, 
-                            DishType.SWEETS],
+                            DishType.ICE_CREAM_AND_CUSTARD] 
+                            #DishType.BISCUITS_AND_COOKIES, 
+                            #DishType.SWEETS],
             },
            meal : [MealTypeEdamam.LUNCH_OR_DINNER]
         }
@@ -145,7 +145,7 @@ class DietaryConstraints:
                         DishType.CEREAL,
                         DishType.EGGS,
                         DishType.PANCAKES,
-                        DishType.DRINKS,
+                        #DishType.DRINKS,
                         DishType.PASTRY,
                         DishType.PRESERVE],
            meal : [MealTypeEdamam.BREAKFAST, MealTypeEdamam.SNACK]

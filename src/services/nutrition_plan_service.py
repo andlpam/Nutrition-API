@@ -1,18 +1,18 @@
 from fastapi import HTTPException, status
 from typing import List, Any, Union, Dict
-from pydantic import ValidationError, BaseModel
+from pydantic import ValidationError
 import asyncio
 from ..domain.nutrients_profile import NutrientsProfile
 from ..domain.dietary_profile import DietaryProfile
 from .edamam_service import EdamamService
 from .fat_secret_service import FatSecretService
+from src.schemas.enums import FoodTypeFatSecret, MetricServingUnit
 from .translator import InformationTranslator
 from ..schemas.user_schemas import UserParametersInput
-from ..schemas.edamam_schemas.edamam_response_schemas import MealPlanResponse, RecipesGetResponse, Recipe, MealBranch
-from ..schemas.enums import ResponseStatusEdamam, ModeFromMealPlanToRecipe
+from ..schemas.edamam_schemas.edamam_response_schemas import MealPlanResponse, Recipe
 from ..schemas.fat_secret_schemas.foods import FoodsSearchResponseWrapper, FoodDetails
-from ..schemas.food_schemas import ChangeOrGetRecipeWithFood
-from ..schemas.meal_plan_schemas import ChangeOrGetMealPlanWithRecipe
+from thefuzz import fuzz
+
 
 
 class NutritionPlanService:
@@ -140,20 +140,60 @@ class NutritionPlanService:
                 food_candidates = await self.fat_secret.search_foods(search_expression=ingredient.text)
                 # Assign the best food match, which can be None if nothing is found
                 ingredient.food_details = self.get_best_food_by_search(food_candidates)
+                #An ingredient can be without details
+                
             except Exception:
                 # For robustness, we assign None and continue to the next ingredient
                 ingredient.food_details = None
         return recipe
 
-    def get_best_food_by_search(self, foods_found: FoodsSearchResponseWrapper) -> Union[FoodDetails, None]:
+    #Fuzzy finding implementation hybrid with simple logic for now
+    def get_best_food_by_search(self, foods_found: FoodsSearchResponseWrapper, original_text: str) -> Union[FoodDetails, None]:
         """
-        Selects the most relevant food item from a search result.
-        For simplicity, it returns the first result. Returns None if no results.
+        Select the best food matching based on the original text
         """
-        if foods_found and foods_found.foods_search and foods_found.foods_search.results and foods_found.foods_search.results.food:
-            return foods_found.foods_search.results.food[0]
-        return None
-        
+        if not (foods_found and foods_found.foods_search and foods_found.foods_search.results and foods_found.foods_search.results.food):
+            return None
+
+        best_candidate = None
+        highest_confidence_score = 0
+        MINIMUM_CONFIDENCE_THRESHOLD = 85 # Limiar de confiança final
+        stop_words = {'cup', 'shredded', 'of', 'a', 'whole', 'diced', 'chopped', 'fresh', 'sliced'}
+        # Pre-processar o texto original para extrair palavras-chave
+        keywords = [word for word in original_text.lower().split() if word not in stop_words]
+
+        for food in foods_found.foods_search.results.food:
+            current_score = 0
+            food_name_lower = food.food_name.lower()
+
+            # 1. Pontuação baseada na similaridade (peso principal)
+            fuzzy_score = fuzz.token_set_ratio(original_text.lower(), food_name_lower)
+            current_score += fuzzy_score
+
+            # 2. Bónus significativo se for do tipo "Generic"
+            if food.food_type == FoodTypeFatSecret.GENERIC:
+                current_score += 20 # Aumenta a probabilidade de escolher um ingrediente base
+
+            # 3. Bónus por cada palavra-chave encontrada
+            for keyword in keywords:
+                if keyword in food_name_lower:
+                    current_score += 10
+
+            # Atualizar o melhor candidato se a pontuação atual for maior
+            if current_score > highest_confidence_score:
+                highest_confidence_score = current_score
+                best_candidate = food
+                
+        # Devolver o melhor candidato apenas se a sua pontuação de confiança for suficientemente alta
+        if highest_confidence_score >= MINIMUM_CONFIDENCE_THRESHOLD:
+            print(f"Match found for '{original_text}': '{best_candidate.food_name}' with score {highest_confidence_score}")
+            return best_candidate
+
+        print(f"No confident match found for '{original_text}'. Best attempt: '{best_candidate.food_name if best_candidate else 'None'}' with score {highest_confidence_score}")
+        #if no confident match found, return the first one as fallback
+        return foods_found.foods_search.results.food[0]
+                
+            
     async def close(self):
         """Closes the HTTP clients for Edamam and FatSecret services."""
         try:

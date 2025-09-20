@@ -1,12 +1,12 @@
 import pytest
-from src.core.config import get_settings
+from server.core.config import get_settings
 import asyncio
-from src.services.edamam_service import EdamamService
-from src.schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest
+from server.services.edamam_service import EdamamService
+from server.schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest
 from pydantic import ValidationError, HttpUrl
-from src.schemas.enums import RecipeFieldsEdamam
+from server.schemas.enums import RecipeFieldsEdamam
 from ..conftest import meal_plan_request_edamam, recipes_uris, config_settings, build_edamam_service, fat_secret_search_exp_simple_example, build_fat_secret_service, fat_secret_auth_token_request
-from src.schemas.fat_secret_schemas.foods import FoodsSearchResponseWrapper
+from server.schemas.fat_secret_schemas.foods import FoodsSearchResponseWrapper
 @pytest.mark.asyncio
 async def test_get_meal_planner(config_settings, meal_plan_request_edamam, build_edamam_service):
     try:

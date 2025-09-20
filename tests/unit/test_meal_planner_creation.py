@@ -1,13 +1,13 @@
-from src.services.edamam_service import EdamamService
-from domain.dietary_profile import DietaryProfile
-from domain.nutrients_profile import NutrientsProfile
-from src.schemas.user_schemas import UserParametersInput
-from src.schemas.enums import UserSex, UserEthnicity,TrainingTypes, UserObjective, UserActivityEdamam, Allergens, CautionLabel, DietaryApproach, MealTypeSectionEdamam as MealType, ResponseStatusEdamam as ResponseStatus, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DietLabel, CuisineType, MealTypeEdamam as MealTypeValue, DishType, NutrientTag, UserActivity
-from src.services.translator import InformationTranslator
-from src.schemas.mappings import UserActivityEdamamMap
-from src.schemas.edamam_schemas.edamam_response_schemas import MealPlanResponse
-from src.db.models import User
-from src.services.nutrition_plan_service import NutritionPlanService
+from server.services.edamam_service import EdamamService
+from server.domain.dietary_profile import DietaryProfile
+from server.domain.nutrients_profile import NutrientsProfile
+from server.schemas.user_schemas import UserParametersInput
+from server.schemas.enums import UserSex, UserEthnicity,TrainingTypes, UserObjective, UserActivityEdamam, Allergens, CautionLabel, DietaryApproach, MealTypeSectionEdamam as MealType, ResponseStatusEdamam as ResponseStatus, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DietLabel, CuisineType, MealTypeEdamam as MealTypeValue, DishType, NutrientTag, UserActivity
+from server.services.translator import InformationTranslator
+from server.schemas.mappings import UserActivityEdamamMap
+from server.schemas.edamam_schemas.edamam_response_schemas import MealPlanResponse
+from server.db.models import User
+from server.services.nutrition_plan_service import NutritionPlanService
 from typing import List, Dict, Any, Union
 from pydantic import ValidationError, HttpUrl
 import pytest

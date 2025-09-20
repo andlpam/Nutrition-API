@@ -1,16 +1,16 @@
 import pytest
-from src.services.edamam_service import EdamamService
-from src.schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest
-from src.core.config import get_settings
+from server.services.edamam_service import EdamamService
+from server.schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest
+from server.core.config import get_settings
 from pydantic import HttpUrl
-from src.db.models import User
-from src.schemas.user_schemas import UserParametersInput, UserSex, UserEthnicity, TrainingTypes, UserObjective, Allergens, CautionLabel, DietaryApproach, UserActivity
-from domain.dietary_profile import DietaryProfile
-from domain.nutrients_profile import NutrientsProfile
-from src.services.translator import InformationTranslator
-from src.services.nutrition_plan_service import NutritionPlanService
-from src.schemas.enums import MealTypeSectionEdamam as MealType, NutrientTag
-from src.services.fat_secret_service import FatSecretService
+from server.db.models import User
+from server.schemas.user_schemas import UserParametersInput, UserSex, UserEthnicity, TrainingTypes, UserObjective, Allergens, CautionLabel, DietaryApproach, UserActivity
+from server.domain.dietary_profile import DietaryProfile
+from server.domain.nutrients_profile import NutrientsProfile
+from server.services.translator import InformationTranslator
+from server.services.nutrition_plan_service import NutritionPlanService
+from server.schemas.enums import MealTypeSectionEdamam as MealType, NutrientTag
+from server.services.fat_secret_service import FatSecretService
 
 @pytest.fixture(scope="session")
 def fat_secret_search_exp_simple_example():

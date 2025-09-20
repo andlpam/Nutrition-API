@@ -1,9 +1,9 @@
 import pytest
 from tests.unit.test_infrastructures import test_get_detailed_recipes, test_get_meal_planner
 import asyncio
-from src.schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest
-from src.schemas.enums import RecipeFieldsEdamam, ModeFromMealPlanToRecipe
-from src.schemas.meal_plan_schemas import ChangeOrGetMealPlanWithRecipe
+from server.schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest
+from server.schemas.enums import RecipeFieldsEdamam, ModeFromMealPlanToRecipe
+from server.schemas.meal_plan_schemas import ChangeOrGetMealPlanWithRecipe
 @pytest.mark.asyncio
 async def test_integration_get_meal_recipes(meal_plan_request_edamam, build_nutrition_plan_service):
 

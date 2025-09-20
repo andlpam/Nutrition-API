@@ -1,5 +1,5 @@
 import pytest
-from src.core.config import get_settings
+from server.core.config import get_settings
 from urllib.parse import quote_plus
 
 

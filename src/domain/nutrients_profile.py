@@ -1,7 +1,7 @@
-from ..schemas.user_schemas import UserParametersInput
+from src.schemas.user_schemas import UserParametersInput
 from typing import  Dict, Optional, Any
 from .tdee_calculator import TdeeCalcultor
-from ..schemas.enums import TrainingTypes, NutrientTag, DietLabel, MealTypeSectionEdamam
+from src.schemas.enums import TrainingTypes, NutrientTag, DietLabel, MealTypeSectionEdamam
 from decimal import Decimal
 """
 Conjunto de regras heuristicas dos primeiros planos nutricionais
@@ -279,7 +279,7 @@ class NutrientsProfile:
         meal_distribution = self.meal_calorie_distribution()
         
         return {
-            "plan_duration_days": 7,
+            "plan_duration_days": 3,
             "daily_calorie_target": self.tdee,
             "daily_calorie_variance": 150,  # Allow 150 cal variance per day
             "daily_macro_targets": daily_macros,

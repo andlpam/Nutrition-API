@@ -1,5 +1,6 @@
-from ..schemas.user_schemas import UserParametersInput, UserSex, UserEthnicity, UserObjective
-from ..schemas.mappings import UserActivityMap
+from src.schemas.enums import UserSex, UserEthnicity, UserObjective
+from src.schemas.user_schemas import UserParametersInput
+from src.schemas.mappings import UserActivityMap
 from decimal import Decimal
 
 ERROR = "The person is not a child or teenager, so Schofield equation is not applicable."

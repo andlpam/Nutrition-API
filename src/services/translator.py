@@ -25,14 +25,14 @@ class InformationTranslator:
             "min" : str(nutrition_constraints["daily_calorie_target"] - nutrition_constraints["daily_calorie_variance"]),
             "max" : str(nutrition_constraints["daily_calorie_target"] + nutrition_constraints["daily_calorie_variance"])
         }
-        fit[NutrientTag.PROTEIN] = {"min" : str(nutrition_constraints["daily_macro_targets"][NutrientTag.PROTEIN]),}
-        fit[NutrientTag.FAT] = {"min" : str(nutrition_constraints["daily_macro_targets"][NutrientTag.FAT]),}
-        fit[NutrientTag.CARBS_DIFF] = {"min" : str(nutrition_constraints["daily_macro_targets"][NutrientTag.CARBS_DIFF]),}
+       # fit[NutrientTag.PROTEIN] = {"min" : str(nutrition_constraints["daily_macro_targets"][NutrientTag.PROTEIN]),}
+        #fit[NutrientTag.FAT] = {"min" : str(nutrition_constraints["daily_macro_targets"][NutrientTag.FAT]),}
+        #fit[NutrientTag.CARBS_DIFF] = {"min" : str(nutrition_constraints["daily_macro_targets"][NutrientTag.CARBS_DIFF]),}
         #Hydration
-        self._add_min_constraints(fit, nutrition_constraints["hydration_requirements"])
+        #self._add_min_constraints(fit, nutrition_constraints["hydration_requirements"])
         #Micro Nutrients
-        self._add_min_constraints(fit, nutrition_constraints["daily_micro_targets"]["vitamins"])
-        self._add_min_constraints(fit, nutrition_constraints["daily_micro_targets"]["minerals"])
+        #self._add_min_constraints(fit, nutrition_constraints["daily_micro_targets"]["vitamins"])
+        #self._add_min_constraints(fit, nutrition_constraints["daily_micro_targets"]["minerals"])
             
         return fit
     

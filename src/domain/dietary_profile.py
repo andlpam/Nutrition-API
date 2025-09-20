@@ -1,7 +1,7 @@
 from typing import List, Optional, Dict, Any
-from src.db.models import User
-from ..schemas.enums import CautionLabel, DietaryApproach, CuisineType, MealTypeSectionEdamam as MealType, MealTypeEdamam, DietLabel as MealTypeDiet, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DishType
-from ..schemas.mappings import CountryCuisineMap as country_cuisine_map, EthnicityCuisineMap as ethnicity_cuisine_map
+from src.schemas.user_schemas import UserParametersInput
+from src.schemas.enums import DietaryApproach, CuisineType, MealTypeSectionEdamam as MealType, MealTypeEdamam, DietLabel as MealTypeDiet, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DishType
+from src.schemas.mappings import CountryCuisineMap as country_cuisine_map, EthnicityCuisineMap as ethnicity_cuisine_map
 class DietaryProfile:
     """
     Adding constraints based on user eating life-style
@@ -13,12 +13,12 @@ class DietaryProfile:
     when :
     """
     
-    def __init__(self,user_information : User):
+    def __init__(self,user_information : UserParametersInput):
         self.user_information = user_information
     
     def get_dietary_approaches_characteristics(self) -> Dict[str, List[Any]]:
       #basic health labels first  
-        health_labels = [LabelsForPreferencesOrDislikes.SUGAR_CONSCIOUS]
+        health_labels = []
         diet_labels = []
       
         match self.user_information.dietary_approach:
@@ -69,18 +69,19 @@ class DietaryProfile:
             case DietaryApproach.PLANT_BASED:
                 health_labels.append(DietaryApproach.PLANT_BASED)
             
+            #If the user does not have a rigid diet approach and just wants to eat better
             case _:
-                raise ValueError("Please provide a valid dietary approach.")
-
+                health_labels.append(LabelsForPreferencesOrDislikes.NO_OIL_ADDED)
+        
         return {
             "health": health_labels,
-            "diet": diet_labels
+            "diet": diet_labels,
+            **self.get_user_cuisine_types()
         }
     #User has to have min 2 cuisine types
-    
+
     def get_user_cuisine_types(self) -> Dict[str, List[CuisineType]]:
-       
-          
+
         cuisine_types = []
         
         # Step 1: Add cuisine based on living country
@@ -95,14 +96,36 @@ class DietaryProfile:
             if ethnicity_cuisine and ethnicity_cuisine not in cuisine_types:
                 cuisine_types.append(ethnicity_cuisine)
         
-        # Ensure minimum of 2 cuisine types as required
-        if len(cuisine_types) < 2:
-            # Add some default popular cuisines if we don't have enough
-            default_cuisines = [CuisineType.MEDITERRANEAN, CuisineType.ASIAN, CuisineType.AMERICAN, CuisineType.ITALIAN]
+        # Ensure minimum of 3 cuisine types as required
+        if len(cuisine_types) < 3:
+            # If less than 3, add some popular cuisines based on dietarty approach
+            default_cuisines = []
+            match self.user_information.dietary_approach:
+                case DietaryApproach.VEGAN:
+                    default_cuisines = [CuisineType.MIDDLE_EASTERN, CuisineType.INDIAN, CuisineType.MEDITERRANEAN, CuisineType.MEXICAN]
+                case DietaryApproach.VEGETARIAN:
+                    default_cuisines = [CuisineType.MEDITERRANEAN, CuisineType.INDIAN, CuisineType.ITALIAN, CuisineType.MEXICAN]
+                case DietaryApproach.PESCATARIAN:
+                    default_cuisines = [CuisineType.MEDITERRANEAN, CuisineType.JAPANESE, CuisineType.SOUTHEAST_ASIAN, CuisineType.NORDIC]
+                case DietaryApproach.MEDITERRANEAN:
+                    default_cuisines = [CuisineType.MEDITERRANEAN, CuisineType.ITALIAN, CuisineType.GREEK, CuisineType.MIDDLE_EASTERN]
+                case DietaryApproach.KETO_FRIENDLY:
+                    default_cuisines = [CuisineType.AMERICAN, CuisineType.MEDITERRANEAN, CuisineType.FRENCH, CuisineType.GREEK]
+                case DietaryApproach.DASH:
+                    default_cuisines = [CuisineType.MEDITERRANEAN, CuisineType.JAPANESE, CuisineType.GREEK, CuisineType.SOUTH_EAST_ASIAN]
+                case DietaryApproach.KOSHER:
+                    default_cuisines = [CuisineType.KOSHER, CuisineType.MIDDLE_EASTERN]
+                case DietaryApproach.PALEO:
+                    default_cuisines = [CuisineType.AMERICAN, CuisineType.MEDITERRANEAN, CuisineType.GREEK, CuisineType.SOUTH_EAST_ASIAN]
+                case DietaryApproach.PLANT_BASED:
+                    default_cuisines = [CuisineType.MEDITERRANEAN, CuisineType.INDIAN, CuisineType.MEXICAN, CuisineType.MIDDLE_EASTERN]
+                case _:
+                    default_cuisines = [CuisineType.MEDITERRANEAN, CuisineType.ITALIAN, CuisineType.AMERICAN, CuisineType.MEXICAN]
             for default_cuisine in default_cuisines:
                 if default_cuisine not in cuisine_types:
                     cuisine_types.append(default_cuisine)
-                    if len(cuisine_types) >= 2:
+                    #Some can't be 3
+                    if len(cuisine_types) >= 3:
                         break
         
         return {
@@ -139,24 +162,33 @@ class DietaryProfile:
             },
            meal : [MealTypeEdamam.LUNCH_OR_DINNER]
         }
-        breakfast_snacks_template = {
-            dish_type: [DishType.BISCUITS_AND_COOKIES,
-                        DishType.BREAD,
+        breakfast_template = {
+            dish_type: [DishType.BREAD,
                         DishType.CEREAL,
                         DishType.EGGS,
                         DishType.PANCAKES,
                         #DishType.DRINKS,
                         DishType.PASTRY,
-                        DishType.PRESERVE],
-           meal : [MealTypeEdamam.BREAKFAST, MealTypeEdamam.SNACK]
+                        DishType.DRINKS],
+           meal : [MealTypeEdamam.BREAKFAST]
+        }
+        snacks_template = {
+            dish_type: [DishType.BISCUITS_AND_COOKIES,
+                        DishType.SWEETS,
+                        DishType.PIES_AND_TARTS,
+                        DishType.PIZZA,
+                        DishType.SANDWICHES,
+                        DishType.DESSERTS,
+                        ],
+            meal : [MealTypeEdamam.SNACK]
         }
         
         return {
             "meals_template": {
-                MealType.BREAKFAST: breakfast_snacks_template,
+                MealType.BREAKFAST: breakfast_template,
                 MealType.LUNCH: lunch_dinner_template,
                 MealType.DINNER: lunch_dinner_template,
-                MealType.SNACK: breakfast_snacks_template
+                MealType.SNACK: snacks_template
             },
             **cuisine_types,
             **diet_labels

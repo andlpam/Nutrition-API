@@ -1,7 +1,7 @@
 from fastapi import HTTPException, status
 from typing import List, Any, Union, Dict
 from pydantic import ValidationError, BaseModel
-
+import asyncio
 from ..domain.nutrients_profile import NutrientsProfile
 from ..domain.dietary_profile import DietaryProfile
 from .edamam_service import EdamamService
@@ -88,7 +88,7 @@ class NutritionPlanService:
         6. Validates and returns the final, enriched meal plan object.
         """
         # 1. Convert to dict to allow in-place modification
-        meal_plan_dict = meal_planner.model_dump()
+        meal_plan_dict = meal_planner.model_dump(by_alias=True)
 
         # 2. Find all recipe placeholder nodes in the meal plan structure
         recipe_placeholders = []
@@ -98,7 +98,7 @@ class NutritionPlanService:
             return meal_planner  # Return original if no recipes found
 
         # 3. Extract unique URIs and fetch all recipes in one batch
-        recipe_uris = list(set([node['assigned'] for node in recipe_placeholders]))
+        recipe_uris = list(set([str(node['assigned']) for node in recipe_placeholders]))
         detailed_recipes_response = await self.edamam_service.get_recipes_by_uri(recipe_uris)
 
         if not detailed_recipes_response or not detailed_recipes_response.hits:
@@ -114,12 +114,9 @@ class NutritionPlanService:
             
         # 5. Inject the enriched recipes back into the meal plan structure
         for placeholder in recipe_placeholders:
-            uri = placeholder.get("assigned")
+            uri = str(placeholder.get("assigned"))
             if uri in enriched_recipe_map:
-                # The placeholder is a direct reference to a dict within meal_plan_dict.
-                # Clearing and updating it modifies the main dict in place.
-                placeholder.clear()
-                placeholder.update(enriched_recipe_map[uri].model_dump())
+                placeholder['assigned'] = enriched_recipe_map[uri].model_dump(by_alias=True)
 
         # 6. Re-parse the modified dictionary back into a Pydantic model for validation
         try:

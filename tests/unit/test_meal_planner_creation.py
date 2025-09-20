@@ -214,6 +214,7 @@ async def test_get_meal_planner(build_nutrition_plan_service):
         assert meal_plan_response
     except Exception:
         pytest.fail("Couldn't build meal plan response.")
+
     
 @pytest.mark.asyncio
 async def test_create_personalized_meal_plan(build_nutrition_plan_service):

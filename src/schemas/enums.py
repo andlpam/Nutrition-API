@@ -290,6 +290,13 @@ class MetricServingUnit(EnumsCaseInsensitive):
     WEDGE = "wedge"
     LEAF = "leaf"
     SERVING = "serving"
+    LITERS = "l"
+    LOAF = "loaf"
+    HANDFUL = "handful"
+    BAG = "bag"
+    BULB = "bulb"
+    HEART = "heart"
+    EAR = "ear"
 class NutrientTag(EnumsCaseInsensitive):
     ADDED_SUGAR = "SUGAR.added"
     CALCIUM = "CA"

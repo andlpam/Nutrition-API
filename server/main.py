@@ -16,14 +16,4 @@ app = FastAPI(title="Food API",
 def read_root():
     return {"message": "API de nutricao para atletas"}
 
-# Mount static files
-app.mount("/static", StaticFiles(directory="static"), name="static")
-
-# Templates
-templates = Jinja2Templates(directory="templates")
-
-@app.get("/", response_class=HTMLResponse)
-async def read_root(request: Request):
-    return templates.TemplateResponse("user_form.html", {"request": request})
-
 app.include_router(nutrition_plan.router)

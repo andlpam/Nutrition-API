@@ -5,7 +5,7 @@ from ..schemas.user_schemas import UserParametersInput
 from ..schemas.nutrition_plan_schemas import NutritionPlanDailyPlans
 
 router = APIRouter(
-    prefix="/nutrition-plan",
+    prefix="/api/v1/nutrition-plan",
     tags=["Nutrition Plan"]
 )
 
@@ -16,3 +16,4 @@ async def generate_nutrition_plan(user_params: UserParametersInput) -> Nutrition
     # This is a placeholder implementation
     nutrition_plan_service = NutritionPlanService(user_params)
     nutrition_plan = await nutrition_plan_service.create_personalized_meal_plan()
+    return nutrition_plan

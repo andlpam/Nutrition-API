@@ -6,12 +6,18 @@ import { ShoppingList } from "./components/ShoppingList";
 import { GeneratePlan } from "./components/GeneratePlan";
 import { UserProfile } from "./components/UserProfile";
 import { BottomNavigation } from "./components/BottomNavigation";
+import { LoginScreen } from "./components/LoginScreen";
 
 export default function App() {
-  const [currentScreen, setCurrentScreen] = useState<string>("onboarding");
+  const [currentScreen, setCurrentScreen] = useState<string>("login");
   const [activeTab, setActiveTab] = useState<string>("home");
   const [userPreferences, setUserPreferences] = useState<any>(null);
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
 
+  const handleLogin = () => {
+    setIsLoggedIn(true);
+    setCurrentScreen("onboarding");
+  }
   const handleOnboardingComplete = (preferences: any) => {
     setUserPreferences(preferences);
     setCurrentScreen("main");
@@ -50,6 +56,14 @@ export default function App() {
   const handleEditPreferences = () => {
     setCurrentScreen("onboarding");
   };
+  // Show login screen if not logged in
+  if (!isLoggedIn || currentScreen === "login") {
+    return (
+      <div className="max-w-md mx-auto min-h-screen bg-white">
+        <LoginScreen onLogin={handleLogin} />
+      </div>
+    );
+  }
 
   // Show onboarding if no user preferences or specifically navigated there
   if (!userPreferences || currentScreen === "onboarding") {

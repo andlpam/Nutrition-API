@@ -24,6 +24,8 @@ interface MealPlannerOnboardingProps {
 export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps) {
   const [step, setStep] = useState(1);
   const [data, setData] = useState<OnboardingData>({
+    userSex: "",
+    userAge: 18,
     dietaryRestrictions: [],
     goals: [],
     cookingTime: 30,
@@ -32,6 +34,7 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
     allergies: [],
     dislikedFoods: []
   });
+  const userSex = ["Male", "Female"]
 
   const dietaryOptions = [
     "Vegetarian", "Vegan", "Keto", "Paleo", "Mediterranean", 
@@ -74,6 +77,65 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
           <div className="space-y-6">
             <div className="text-center">
               <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                What is your sex?
+              </h2>
+              <p className="text-gray-600">
+                This information helps us tailor your meal plans
+              </p>
+            </div>
+            
+            <div className="flex justify-center gap-4 pt-4">
+              {userSex.map((option) => (
+                <Badge
+                  key={option}
+                  variant={data.userSex === option ? "default" : "outline"}
+                  className="px-8 py-4 text-base cursor-pointer transition-all duration-200 hover:scale-105"
+                  onClick={() => setData({ ...data, userSex: option })}
+                >
+                  {/* Pode traduzir aqui se quiser, ex: {option === 'Male' ? 'Masculino' : 'Feminino'} */}
+                  {option} 
+                </Badge>
+              ))}
+            </div>
+          </div>
+        );
+      case 2:
+        return (
+          <div className="space-y-6">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                How old are you?
+              </h2>
+              <p className="text-gray-600">
+                This helps us better calculate your nutritional needs.
+              </p>
+            </div>
+            
+            <div className="pt-4">
+              <Label className="text-base mb-3 block text-center">
+                Selected age: <span className="font-bold">{data.userAge} years</span>
+              </Label>
+              <Slider
+                value={[data.userAge]} // The slider value is an array
+                // onValueChange returns an array, so we use value[0]
+                onValueChange={(value) => setData({ ...data, userAge: value[0] })}
+                max={100}   // Maximum age
+                min={14}   // Minimum age
+                step={1}   // Increment by 1 year
+                className="w-full"
+              />
+              <div className="flex justify-between text-sm text-gray-500 mt-2">
+                <span>14 years</span>
+                <span>100 years</span>
+              </div>
+            </div>
+          </div>
+        );
+      case 3:
+        return (
+          <div className="space-y-6">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
                 What's your dietary style?
               </h2>
               <p className="text-gray-600">
@@ -99,7 +161,7 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
           </div>
         );
 
-      case 2:
+      case 4:
         return (
           <div className="space-y-6">
             <div className="text-center">
@@ -129,7 +191,7 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
           </div>
         );
 
-      case 3:
+      case 5:
         return (
           <div className="space-y-6">
             <div className="text-center">
@@ -183,7 +245,7 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
           </div>
         );
 
-      case 4:
+      case 6:
         return (
           <div className="space-y-6">
             <div className="text-center">
@@ -223,7 +285,7 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
           </div>
         );
 
-      case 5:
+      case 7:
         return (
           <div className="space-y-6">
             <div className="text-center">

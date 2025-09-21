@@ -3,7 +3,7 @@ from typing import Annotated, Optional, List, TYPE_CHECKING
 from datetime import datetime
 from .enums import SourceTypes, MetricServingUnit, ModeFromMealPlanToRecipe
 from .fat_secret_schemas.foods import FoodDetails
-from ..schemas.edamam_schemas.edamam_response_schemas import Recipe
+from .edamam_schemas.edamam_response_schemas import Recipe
 if TYPE_CHECKING:
     from .recipe_ingredient_schemas import RecipeIngredientRead
 from .edamam_schemas.validators import val_metric_serving_unit

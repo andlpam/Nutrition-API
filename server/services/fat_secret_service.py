@@ -2,7 +2,7 @@
 from fastapi import HTTPException, status
 import httpx
 from pydantic import ValidationError
-from server.core.config import get_settings
+from ..core.config import get_settings
 from typing import Optional
 import json
 from ..schemas.enums import RegionsFatSecret, LanguagesFatSecret, FormatFatSecret, BrandTypeFatSecret

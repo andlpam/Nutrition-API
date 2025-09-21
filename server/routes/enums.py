@@ -6,7 +6,7 @@ router = APIRouter(
     tags=["Enums"]
 )
 
-router.get("/", summary="Get all enum values")
+@router.get("/", summary="Get all enum values")
 async def get_all_enums():
     
     return{

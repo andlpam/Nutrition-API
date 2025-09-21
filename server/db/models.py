@@ -5,7 +5,7 @@ from typing import List, Optional, Union
 from sqlalchemy import Column, Integer, ForeignKey, DateTime, String, Float, Boolean, func, Enum as SQLEnum, Text, Numeric
 from sqlalchemy.orm import relationship, mapped_column, Mapped, declarative_base
 from ..schemas.enums import TrainingTypes, SourceTypes, UserObjective, Allergens, DietaryApproach, CautionLabel, UserSex, MealTypeSectionEdamam as MealType
-from .database import Base
+from ..db.database import Base
 
 class Food(Base):
 

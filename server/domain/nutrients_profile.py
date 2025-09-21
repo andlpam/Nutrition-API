@@ -1,7 +1,7 @@
-from server.schemas.user_schemas import UserParametersInput
+from ..schemas.user_schemas import UserParametersInput
 from typing import  Dict, Optional, Any
 from .tdee_calculator import TdeeCalcultor
-from server.schemas.enums import TrainingTypes, NutrientTag, DietLabel, MealTypeSectionEdamam
+from ..schemas.enums import TrainingTypes, NutrientTag, DietLabel, MealTypeSectionEdamam
 from decimal import Decimal
 """
 Conjunto de regras heuristicas dos primeiros planos nutricionais

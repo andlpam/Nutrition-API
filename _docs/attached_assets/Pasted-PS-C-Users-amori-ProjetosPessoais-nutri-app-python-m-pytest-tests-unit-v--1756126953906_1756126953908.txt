@@ -1,4 +1,8 @@
-PS C:\Users\amori\ProjetosPessoais\nutri_app> python -m pytest tests/unit/ -v
+mas' (C:\Users\amori\ProjetosPessoais\nutri_app\server\schemas\nutrition_plan_schemas.py)  
+WARNING:  StatReload detected changes in 'routes\nutrition_plan.py'. Reloading...
+ INFO:     Started server process [3912]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.PS C:\Users\amori\ProjetosPessoais\nutri_app> python -m pytest tests/unit/ -v
 ================================================================= test session starts ==================================================================
 platform win32 -- Python 3.11.9, pytest-8.4.1, pluggy-1.6.0 -- C:\Users\amori\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\python.exe
 cachedir: .pytest_cache

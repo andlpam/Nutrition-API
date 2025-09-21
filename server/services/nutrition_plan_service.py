@@ -6,8 +6,8 @@ from ..domain.nutrients_profile import NutrientsProfile
 from ..domain.dietary_profile import DietaryProfile
 from .edamam_service import EdamamService
 from .fat_secret_service import FatSecretService
-from server.schemas.enums import FoodTypeFatSecret, MetricServingUnit
-from .translator import InformationTranslator
+from ..schemas.enums import FoodTypeFatSecret, MetricServingUnit
+from ..services.translator import InformationTranslator
 from ..schemas.user_schemas import UserParametersInput
 from ..schemas.edamam_schemas.edamam_response_schemas import MealPlanResponse, Recipe
 from ..schemas.fat_secret_schemas.foods import FoodsSearchResponseWrapper, FoodDetails

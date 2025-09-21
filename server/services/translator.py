@@ -2,7 +2,7 @@
 The objective of the translator is to ensure that we can pass the code from app schemas to external apis safely
 """
 from typing import Dict, Any, List
-from server.domain.dietary_profile import DietaryProfile
+from ..domain.dietary_profile import DietaryProfile
 from ..domain.nutrients_profile import NutrientsProfile
 from ..schemas.edamam_schemas.edamam_request_schemas import MealPlanRequest, Profile, Section, Predicate
 from ..schemas.fat_secret_schemas.foods import FoodsGetResponseWrapper, FoodsSearchResponseWrapper

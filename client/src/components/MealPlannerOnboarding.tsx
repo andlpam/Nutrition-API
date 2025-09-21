@@ -8,6 +8,8 @@ import { Slider } from "./ui/slider";
 import { CheckCircle2, Circle, ChevronRight } from "lucide-react";
 
 interface OnboardingData {
+  userSex: string;
+  userAge: number;
   dietaryRestrictions: string[];
   goals: string[];
   cookingTime: number;

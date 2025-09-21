@@ -1,7 +1,7 @@
 from typing import List, Optional, Dict, Any
-from server.schemas.user_schemas import UserParametersInput
-from server.schemas.enums import DietaryApproach, CuisineType, MealTypeSectionEdamam as MealType, MealTypeEdamam, DietLabel as MealTypeDiet, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DishType
-from server.schemas.mappings import CountryCuisineMap as country_cuisine_map, EthnicityCuisineMap as ethnicity_cuisine_map
+from ..schemas.user_schemas import UserParametersInput
+from ..schemas.enums import DietaryApproach, CuisineType, MealTypeSectionEdamam as MealType, MealTypeEdamam, DietLabel as MealTypeDiet, LabelsForAllergens, LabelsForIntolerances, LabelsForPreferencesOrDislikes, DishType
+from ..schemas.mappings import CountryCuisineMap as country_cuisine_map, EthnicityCuisineMap as ethnicity_cuisine_map
 class DietaryProfile:
     """
     Adding constraints based on user eating life-style

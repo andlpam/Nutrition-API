@@ -1,4 +1,4 @@
-from ..schemas.enums import CuisineType, UserActivity, UserActivityEdamam
+from .enums import CuisineType, UserActivity, UserActivityEdamam
 
 # Mapping of countries to their associated cuisines
 CountryCuisineMap = {

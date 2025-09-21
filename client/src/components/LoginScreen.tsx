@@ -43,12 +43,12 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
           <span className="text-white text-2xl">🍽️</span>
         </div>
         <h1 className="text-3xl font-semibold text-gray-900 mb-2">
-          {isSignUp ? "Criar Conta" : "Bem-vindo"}
+          {isSignUp ? "Welcome!" : "Welcome Back!"}
         </h1>
         <p className="text-gray-600">
-          {isSignUp 
-            ? "Junte-se a nós para planejar suas refeições" 
-            : "Entre para continuar planejando suas refeições"
+          {isSignUp
+            ? "Join us to plan your meals"
+            : "Log in to continue planning your meals"
           }
         </p>
       </div>
@@ -64,7 +64,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
             <Input
               id="email"
               type="email"
-              placeholder="seu@email.com"
+              placeholder="your@email.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="h-14 rounded-xl border-gray-200 bg-gray-50 px-4 focus:bg-white focus:border-blue-500 transition-all"
@@ -75,13 +75,13 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
           {/* Password Field */}
           <div className="space-y-2">
             <Label htmlFor="password" className="text-gray-700">
-              Senha
+              Password
             </Label>
             <div className="relative">
               <Input
                 id="password"
                 type={showPassword ? "text" : "password"}
-                placeholder="Digite sua senha"
+                placeholder="write your password here"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="h-14 rounded-xl border-gray-200 bg-gray-50 px-4 pr-12 focus:bg-white focus:border-blue-500 transition-all"
@@ -108,7 +108,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                 type="button"
                 className="text-blue-600 hover:text-blue-700 transition-colors"
               >
-                Esqueceu a senha?
+                Forgot your password?
               </button>
             </div>
           )}
@@ -122,17 +122,17 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
             {isLoading ? (
               <div className="flex items-center gap-2">
                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                {isSignUp ? "Criando conta..." : "Entrando..."}
+                {isSignUp ? "Creating account..." : "Logging in..."}
               </div>
             ) : (
-              isSignUp ? "Criar Conta" : "Entrar"
+              isSignUp ? "Create Account" : "Login"
             )}
           </Button>
 
           {/* Divider */}
           <div className="flex items-center gap-4 py-4">
             <Separator className="flex-1" />
-            <span className="text-gray-400 text-sm">ou continue com</span>
+            <span className="text-gray-400 text-sm">other options</span>
             <Separator className="flex-1" />
           </div>
 
@@ -166,14 +166,14 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
           {/* Switch between Login/Signup */}
           <div className="text-center pt-6">
             <span className="text-gray-600">
-              {isSignUp ? "Já tem uma conta?" : "Não tem uma conta?"}
+              {isSignUp ? "Already have an account?" : "You don't have an account?"}
             </span>
             <button
               type="button"
               onClick={() => setIsSignUp(!isSignUp)}
               className="ml-2 text-blue-600 hover:text-blue-700 transition-colors"
             >
-              {isSignUp ? "Entre aqui" : "Criar conta"}
+              {isSignUp ? "Login here" : "Create Account"}
             </button>
           </div>
         </form>

@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    // --- Configurações Base para Ambiente Moderno ---
+    "target": "ESNext", // Compila para a versão mais recente do JavaScript
+    "module": "ESNext", // Usa módulos ES modernos
+    "lib": ["DOM", "DOM.Iterable", "ESNext"], // Bibliotecas de tipos a incluir (para `document`, etc.)
+    "jsx": "react-jsx", // Essencial se estiver a usar React. Se não, pode remover.
+
+    // --- Resolução de Módulos (Como o TS encontra os ficheiros) ---
+    "moduleResolution": "bundler", // Modo moderno, ideal para Vite/Webpack
+    
+    // --- Regras de Qualidade de Código (Strictness) ---
+    "strict": true, // Ativa todas as verificações de tipo estritas (altamente recomendado)
+    "forceConsistentCasingInFileNames": true, // Evita problemas entre maiúsculas/minúsculas nos nomes dos ficheiros
+    "noFallthroughCasesInSwitch": true, // Exige `break` ou `return` nos `case` do switch
+
+    // --- Interoperabilidade com Módulos ---
+    "esModuleInterop": true, // Permite uma melhor interação entre módulos CommonJS e ES
+    "allowSyntheticDefaultImports": true, // Permite `import React from 'react'` em vez de `import * as React from 'react'`
+    "resolveJsonModule": true, // Permite importar ficheiros .json
+    "isolatedModules": true, // Garante que cada ficheiro pode ser compilado de forma isolada
+    
+    // --- Configuração de Build ---
+    "noEmit": true, // O TypeScript não gera ficheiros .js, o Vite faz isso.
+    "skipLibCheck": true, // Pula a verificação de tipos em ficheiros de declaração (.d.ts)
+
+    // 👇 AQUI ESTÁ A SOLUÇÃO PARA O SEU PROBLEMA ORIGINAL 👇
+    // Diz ao TypeScript para reconhecer os tipos específicos do Vite, como `import.meta.env`
+    "types": ["vite/client"]
+  },
+  // Diz ao TypeScript para incluir todos os ficheiros dentro da pasta 'src'
+  "include": ["src"]
+}

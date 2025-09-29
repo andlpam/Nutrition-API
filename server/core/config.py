@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str 
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 24 * 7 * 60
     
+    LOCAL_HOST_CLIENT: str
+    
 
     def __init__(self, **values):
         super().__init__(**values)

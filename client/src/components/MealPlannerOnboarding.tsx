@@ -3,60 +3,70 @@ import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
+import { BodyFatInput } from "./ui/body-fat-input";
+import { HeightWeightInput, HeightWeightData} from "./ui/height-weight-input";
+import { EthnicityInput, UserEthnicity} from "./ui/ethnicity-input"
 import { Label } from "./ui/label";
 import { Slider } from "./ui/slider";
-import { CheckCircle2, Circle, ChevronRight } from "lucide-react";
-
+import { CheckCircle2, Circle, ChevronRight, User } from "lucide-react";
+import {getAllEnums} from "../services/enums";
+import { number } from "zod";
 interface OnboardingData {
-  userSex: string;
-  userAge: number;
-  dietaryRestrictions: string[];
+  userSex: string;//1.
+  userAge: number;//2.
+  userEthnicity: { value: string; label: string; };//NEW
+  dietaryApproach: string[];//3
   goals: string[];
-  cookingTime: number;
-  servings: number;
-  budget: string;
+  trainingTypes: string[];
+  activityLevel : number;
   allergies: string[];
-  dislikedFoods: string[];
+  bodyFatPercentage: number | null,
+  heightAndWeight: HeightWeightData;
+  //cookingTime: number;
+  //servings: number;
+  //budget: string;
 }
+
+const enums = await getAllEnums();
 
 interface MealPlannerOnboardingProps {
   onComplete: (data: OnboardingData) => void;
 }
 
 export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps) {
+  const ethnicityOptions = Object.values(enums?.UserEthnicity ?? {}).map(
+    (ethnicity) => ({
+      value: ethnicity,
+      label: ethnicity,
+    })
+  );
   const [step, setStep] = useState(1);
   const [data, setData] = useState<OnboardingData>({
-    userSex: "",
+    userSex: "Male",
+    userEthnicity: ethnicityOptions[0],
+    heightAndWeight: { height: null, weight: null },
     userAge: 18,
-    dietaryRestrictions: [],
+    dietaryApproach: [],
     goals: [],
-    cookingTime: 30,
-    servings: 2,
-    budget: "moderate",
+    trainingTypes: [],
+    activityLevel: 1,
     allergies: [],
-    dislikedFoods: []
+    bodyFatPercentage: null,
+    //cookingTime: 30,
+    //servings: 2,
+    //budget: "moderate",
   });
-  const userSex = ["Male", "Female"]
 
-  const dietaryOptions = [
-    "Vegetarian", "Vegan", "Keto", "Paleo", "Mediterranean", 
-    "Low Carb", "High Protein", "Gluten Free", "Dairy Free"
-  ];
+  const numberOfQuestions = Object.keys(data).length;
+  const cautionItems = [...Object.values(enums?.CautionLabel ?? []), ...Object.values(enums?.Allergens ?? [])];
+  const allCautionItems = [...new Set(cautionItems)].filter((item) => item != "Egg" && item != "Nuts");
 
-  const goalOptions = [
-    "Weight Loss", "Muscle Gain", "Maintenance", "Heart Health",
-    "Energy Boost", "Better Digestion", "Save Time", "Save Money"
-  ];
-
+  /*
   const budgetOptions = [
     { value: "low", label: "Budget-friendly", description: "$5-8 per serving" },
     { value: "moderate", label: "Moderate", description: "$8-12 per serving" },
     { value: "high", label: "Premium", description: "$12+ per serving" }
-  ];
-
-  const allergyOptions = [
-    "Nuts", "Shellfish", "Eggs", "Soy", "Fish", "Sesame", "Milk", "Wheat"
-  ];
+  ];*/
 
   const toggleSelection = (array: string[], item: string) => {
     return array.includes(item)
@@ -65,7 +75,7 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
   };
 
   const handleNext = () => {
-    if (step < 5) {
+    if (step < numberOfQuestions) {
       setStep(step + 1);
     } else {
       onComplete(data);
@@ -87,7 +97,7 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
             </div>
             
             <div className="flex justify-center gap-4 pt-4">
-              {userSex.map((option) => (
+              {Object.values(enums?.UserSex ?? []).map((option) => (
                 <Badge
                   key={option}
                   variant={data.userSex === option ? "default" : "outline"}
@@ -101,7 +111,53 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
             </div>
           </div>
         );
+      
       case 2:
+        return (
+          <div className="space-y-6">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                What is your height and weight?
+              </h2>
+              <p className="text-gray-600">
+                This information helps us with the calories calculation and size of portions.
+              </p>
+            </div>
+            
+            <div className="flex justify-center gap-4 pt-4">
+              <HeightWeightInput
+                onValueChange={(value) => setData({ ...data, heightAndWeight: value })}
+                initialHeight={data.heightAndWeight.height}
+                initialWeight={data.heightAndWeight.weight}
+              />
+            </div>
+          </div>
+        );
+
+      case 3:
+        return (
+          <div className="space-y-6">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                What is your ethnicity?
+              </h2>
+              <p className="text-gray-600">
+                This information helps us tailor your meal plans with greater accuracy.
+              </p>
+            </div>
+            
+            <div className="flex justify-center gap-4 pt-4">
+              <EthnicityInput
+                options={ethnicityOptions}
+                initialValue={data.userEthnicity["value"]}
+                onValueChange={(value) =>
+                  setData({ ...data, userEthnicity: { value: value ?? "", label: value ?? "" } })
+                }
+              />
+            </div>
+          </div>
+        );
+      case 4:
         return (
           <div className="space-y-6">
             <div className="text-center">
@@ -120,7 +176,7 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
               <Slider
                 value={[data.userAge]} // The slider value is an array
                 // onValueChange returns an array, so we use value[0]
-                onValueChange={(value) => setData({ ...data, userAge: value[0] })}
+                onValueChange={(value:number[]) => setData({ ...data, userAge: value[0] })}
                 max={100}   // Maximum age
                 min={14}   // Minimum age
                 step={1}   // Increment by 1 year
@@ -133,27 +189,27 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
             </div>
           </div>
         );
-      case 3:
+      case 5:
         return (
           <div className="space-y-6">
             <div className="text-center">
               <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                What's your dietary style?
+                What's your dietary approach?
               </h2>
               <p className="text-gray-600">
-                Select any that apply to you
+                Select one that applies to you
               </p>
             </div>
             
             <div className="grid grid-cols-2 gap-3">
-              {dietaryOptions.map((option) => (
+              {Object.values(enums?.DietaryApproach ?? []).map((option) => (
                 <Badge
                   key={option}
-                  variant={data.dietaryRestrictions.includes(option) ? "default" : "outline"}
+                  variant={data.dietaryApproach.includes(option) ? "default" : "outline"}
                   className="p-3 justify-center cursor-pointer transition-all duration-200 hover:scale-105"
                   onClick={() => setData({
                     ...data,
-                    dietaryRestrictions: toggleSelection(data.dietaryRestrictions, option)
+                    dietaryApproach: toggleSelection(data.dietaryApproach, option)
                   })}
                 >
                   {option}
@@ -163,7 +219,7 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
           </div>
         );
 
-      case 4:
+      case 6:
         return (
           <div className="space-y-6">
             <div className="text-center">
@@ -176,7 +232,7 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
             </div>
             
             <div className="grid grid-cols-2 gap-3">
-              {goalOptions.map((goal) => (
+              {Object.values(enums?.UserObjective ?? []).map((goal) => (
                 <Badge
                   key={goal}
                   variant={data.goals.includes(goal) ? "default" : "outline"}
@@ -192,8 +248,172 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
             </div>
           </div>
         );
+      
+      case 7:
+        return (
+          <div className="space-y-6">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                What type of training do you do?
+              </h2>
+              <p className="text-gray-600">
+                Help us creating your meal plans carefully
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-3">
+              {Object.values(enums?.TrainingTypes ?? []).map((trainingType) => (
+                <Badge
+                  key={trainingType}
+                  variant={data.trainingTypes.includes(trainingType) ? "default" : "outline"}
+                  className="p-3 justify-center cursor-pointer transition-all duration-200 hover:scale-105"
+                  onClick={() => setData({
+                    ...data,
+                    trainingTypes: toggleSelection(data.trainingTypes, trainingType)
+                  })}
+                >
+                  {trainingType}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        );
+      //Sempre que mete um activity level diferente ele explica la em cima
+      case 8:
+        return (
+          <div className="space-y-6">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                What's your activity level?
+              </h2>
+              <p className="text-gray-600">
+                This helps us better calculate your nutritional needs.
+              </p>
+            </div>
+            
+            <div className="pt-4">
+              <Label className="text-base mb-3 block text-center">
+                Selected level of activity: <span className="font-bold">Level {data.activityLevel}</span>
+              </Label>
+              <Slider
+                value={[data.activityLevel]} // The slider value is an array
+                // onValueChange returns an array, so we use value[0]
+                onValueChange={(value:number[]) => setData({ ...data, activityLevel: value[0] })}
+                max={5}   // Maximum level
+                min={1}   // Minimum level
+                step={1}   // Increment by 1 level  
+                className="w-full"
+              />
+              <div className="flex justify-between text-sm text-gray-500 mt-2">
+                <span>Level 1</span>
+                <span>Level 5</span>
+              </div>
+            </div>
+          </div>
+        );
 
-      case 5:
+
+        case 9:
+          return (
+            <div className="space-y-6">
+              <div className="text-center">
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                  Any allergies or dislikes?
+                </h2>
+                <p className="text-gray-600">
+                  We'll make sure to avoid these
+                </p>
+              </div>
+              
+              <div>
+                <Label className="text-base mb-3 block">Allergies</Label>
+                <div className="grid grid-cols-2 gap-2 mb-4">
+                  {allCautionItems.map((allergy) => (
+                    <Badge
+                      key={allergy}
+                      variant={data.allergies.includes(allergy) ? "destructive" : "outline"}
+                      className="p-2 justify-center cursor-pointer transition-all duration-200"
+                      onClick={() => setData({
+                        ...data,
+                        allergies: toggleSelection(data.allergies, allergy)
+                      })}
+                    >
+                      {allergy}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+   
+          case 10:
+          return (
+            <div className="space-y-6">
+              <div className="text-center">
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                  What's your body fat percentage level?
+                </h2>
+                <p className="text-gray-600">
+                  This helps us better calculate do some nutritional adjustments.
+                </p>
+              </div>
+              
+              <div className="pt-4">
+                <BodyFatInput
+                  initialValue={data.bodyFatPercentage ?? undefined}
+                  onValueChange={(value) => setData({ ...data, bodyFatPercentage: value })}
+                />
+              </div>
+            </div>
+          );
+   
+        default:
+          return null;
+      }
+    };
+    console.log(data);
+    return (
+      <div className="min-h-screen bg-gray-50 p-4">
+        <div className="max-w-md mx-auto">
+          <div className="mb-6">
+            <div className="flex justify-between items-center mb-4">
+              <h1 className="text-lg font-semibold">Meal Planner Setup</h1>
+              <span className="text-sm text-gray-500">{step}/{numberOfQuestions}</span>
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div 
+                className="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                style={{ width: `${(step / numberOfQuestions) * 100}%` }}
+              />
+            </div>
+          </div>
+   
+          <Card className="p-6 mb-6">
+            {renderStep()}
+          </Card>
+   
+          <Button 
+            onClick={handleNext}
+            className="w-full py-3 text-base"
+            size="lg"
+          >
+            {step < numberOfQuestions ? (
+              <>
+                Continue
+                <ChevronRight className="ml-2" size={20} />
+              </>
+            ) : (
+              "Create My Meal Plan"
+            )}
+          </Button>
+        </div>
+      </div>
+    );
+   }
+
+
+        /*
+      case 7:
         return (
           <div className="space-y-6">
             <div className="text-center">
@@ -212,7 +432,7 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
                 </Label>
                 <Slider
                   value={[data.cookingTime]}
-                  onValueChange={(value) => setData({ ...data, cookingTime: value[0] })}
+                  onValueChange={(value: number[]) => setData({ ...data, cookingTime: value[0] })}
                   max={120}
                   min={10}
                   step={10}
@@ -231,7 +451,7 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
                 </Label>
                 <Slider
                   value={[data.servings]}
-                  onValueChange={(value) => setData({ ...data, servings: value[0] })}
+                  onValueChange={(value: number[]) => setData({ ...data, servings: value[0] })}
                   max={8}
                   min={1}
                   step={1}
@@ -246,8 +466,9 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
             </div>
           </div>
         );
-
-      case 6:
+      */
+      /*
+      case 8:
         return (
           <div className="space-y-6">
             <div className="text-center">
@@ -286,95 +507,4 @@ export function MealPlannerOnboarding({ onComplete }: MealPlannerOnboardingProps
             </div>
           </div>
         );
-
-      case 7:
-        return (
-          <div className="space-y-6">
-            <div className="text-center">
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                Any allergies or dislikes?
-              </h2>
-              <p className="text-gray-600">
-                We'll make sure to avoid these
-              </p>
-            </div>
-            
-            <div>
-              <Label className="text-base mb-3 block">Allergies</Label>
-              <div className="grid grid-cols-2 gap-2 mb-4">
-                {allergyOptions.map((allergy) => (
-                  <Badge
-                    key={allergy}
-                    variant={data.allergies.includes(allergy) ? "destructive" : "outline"}
-                    className="p-2 justify-center cursor-pointer transition-all duration-200"
-                    onClick={() => setData({
-                      ...data,
-                      allergies: toggleSelection(data.allergies, allergy)
-                    })}
-                  >
-                    {allergy}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <Label htmlFor="dislikes" className="text-base mb-3 block">
-                Foods you don't like (optional)
-              </Label>
-              <Input
-                id="dislikes"
-                placeholder="e.g., mushrooms, spinach, spicy food..."
-                value={data.dislikedFoods.join(", ")}
-                onChange={(e) => setData({
-                  ...data,
-                  dislikedFoods: e.target.value.split(",").map(item => item.trim()).filter(Boolean)
-                })}
-              />
-            </div>
-          </div>
-        );
-
-      default:
-        return null;
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-gray-50 p-4">
-      <div className="max-w-md mx-auto">
-        <div className="mb-6">
-          <div className="flex justify-between items-center mb-4">
-            <h1 className="text-lg font-semibold">Meal Planner Setup</h1>
-            <span className="text-sm text-gray-500">{step}/5</span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
-            <div 
-              className="bg-blue-500 h-2 rounded-full transition-all duration-300"
-              style={{ width: `${(step / 5) * 100}%` }}
-            />
-          </div>
-        </div>
-
-        <Card className="p-6 mb-6">
-          {renderStep()}
-        </Card>
-
-        <Button 
-          onClick={handleNext}
-          className="w-full py-3 text-base"
-          size="lg"
-        >
-          {step < 5 ? (
-            <>
-              Continue
-              <ChevronRight className="ml-2" size={20} />
-            </>
-          ) : (
-            "Create My Meal Plan"
-          )}
-        </Button>
-      </div>
-    </div>
-  );
-}
+      */

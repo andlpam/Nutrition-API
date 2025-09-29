@@ -12,7 +12,6 @@ interface GeneratePlanProps {
 }
 
 export function GeneratePlan({ onGenerate }: GeneratePlanProps) {
-  const [generating, setGenerating] = useState(false);
   const [options, setOptions] = useState({
     duration: 7, // days
     budget: "moderate",
@@ -39,13 +38,9 @@ export function GeneratePlan({ onGenerate }: GeneratePlanProps) {
   ];
 
   const handleGenerate = async () => {
-    setGenerating(true);
-    
-    // Simulate API call to backend
-    setTimeout(() => {
-      onGenerate(options);
-      setGenerating(false);
-    }, 3000);
+    // In a real app, this would send the options to your backend
+    // and immediately navigate to loading while the backend processes
+    onGenerate(options);
   };
 
   const varietyLabels = ["Simple", "Basic", "Balanced", "Diverse", "Adventurous"];
@@ -244,21 +239,13 @@ export function GeneratePlan({ onGenerate }: GeneratePlanProps) {
         <div className="pt-4">
           <Button
             onClick={handleGenerate}
-            disabled={generating}
             className="w-full py-4 text-lg font-semibold bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 transition-all duration-200"
             size="lg"
           >
-            {generating ? (
-              <div className="flex items-center gap-2">
-                <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
-                Generating Your Perfect Plan...
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <Sparkles size={20} />
-                Generate Meal Plan
-              </div>
-            )}
+            <div className="flex items-center gap-2">
+              <Sparkles size={20} />
+              Generate Meal Plan
+            </div>
           </Button>
         </div>
 

@@ -1,12 +1,9 @@
 from fastapi import APIRouter
 from ..schemas.enums import UserEthnicity, UserSex, UserActivity, Allergens, TrainingTypes, UserObjective, CautionLabel, DietaryApproach
 from typing import Dict, Union
-router = APIRouter(
-    prefix="/api/v1/enums",
-    tags=["Enums"]
-)
+router = APIRouter()
 
-@router.get("/", summary="Get all enum values")
+@router.get("/get", summary="Get all enum values")
 async def get_all_enums():
     
     return{

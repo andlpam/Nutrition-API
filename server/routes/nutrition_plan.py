@@ -4,10 +4,7 @@ from ..services.nutrition_plan_service import NutritionPlanService
 from ..schemas.user_schemas import UserParametersInput
 from ..schemas.edamam_schemas.edamam_response_schemas import MealPlanResponse
 
-router = APIRouter(
-    prefix="/api/v1/nutrition-plan",
-    tags=["Nutrition Plan"]
-)
+router = APIRouter()
 
 @router.post(path="/generate", response_model=MealPlanResponse)
 async def generate_nutrition_plan(user_params: UserParametersInput) -> MealPlanResponse:

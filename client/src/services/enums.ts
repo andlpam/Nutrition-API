@@ -1,10 +1,11 @@
 import apiClient from "./apiClient";
 import { AllEnums, EnumsFromServer } from "../schemas/enumsSchemas";
 
+let cachedAlready : boolean = false;
 let cachedEnums: AllEnums | null = null;
 async function callAllEnums(): Promise<AllEnums | null> {
     if (cachedEnums) {
-        return cachedEnums;
+        return cachedEnums; // Return cached value
     }
     const response = await apiClient.get("/api/v1/enums/get");
     try {
@@ -25,12 +26,18 @@ function toTitleCase(str:string) {
 //Put all the enums in Title case
 export async function getAllEnums(): Promise<AllEnums | null> {
     const enums = await callAllEnums();
+    //If no enums
     if (!enums) return null;
-
+    //If is already cached
+    if (cachedAlready) {
+        return enums; // Already processed
+    }
+    //If is the first time processing
     Object.entries(enums).filter(([key, _]) => key !== 'UserActivity').forEach(([_, record]) => {
         Object.entries(record).forEach(([enumKey, enumValue]) => {
             record[enumKey] = toTitleCase(enumValue);
         });
     });
+    cachedAlready = true;
     return enums;
 }

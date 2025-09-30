@@ -1,9 +1,7 @@
 from pydantic import BaseModel, Field, ConfigDict, HttpUrl, BeforeValidator
 from typing import List, Optional, Annotated, Union
 from decimal import Decimal
-from ..enums import MetricServingUnit, FoodPreferences, ValuesFatSecret, FoodTypeFatSecret, Allergens
-from ..edamam_schemas.validators import val_metric_serving_unit
-
+from ..enums import FoodPreferences, ValuesFatSecret, FoodTypeFatSecret, Allergens
 class BaseModelConfig(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -25,7 +23,7 @@ class Serving(BaseModelConfig):
     
     # Measurement fields
     metric_serving_amount: Optional[Decimal] = None
-    metric_serving_unit: Annotated[Optional[MetricServingUnit], BeforeValidator(val_metric_serving_unit)] = None
+    metric_serving_unit: Optional[str] = None
     number_of_units: Optional[Decimal]
     measurement_description : Optional[str]
     
